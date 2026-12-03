@@ -1,9 +1,11 @@
 # Dernier Croissant: rules for every Claude session
 
 A game-style museum website for La Nuit de l'Info 2026 (deadline Friday 4 December, 08:01).
-The site is the visitor's **memory** of a museum visited in 2046. Guide: Selma. The lamp of 20 W. The Grand Oubli, then dawn.
+The site is the visitor's **memory** of a museum visited in 2046.
 
-## Read first, in this order
+> **V3 OVERRIDES EVERYTHING BELOW.** The design is `prompts-v3/V3.md` (read it fully). The guide is the human **curator** (`src/museum/Curator.tsx`), not Selma. No wings, locks, refusals, lamp, Grand Oubli, recalls or quiz. Ignore `docs/DIRECTION.md`/`docs/CINEMA.md` story parts and the old `prompts/`. Work branch: `v3-wip`. Task split: `TASKS-CURSOR.md`.
+
+## Read first, in this order (old, story parts superseded by V3)
 1. `docs/DIRECTION.md`: the single truth for story, plan, look, writing. If anything disagrees with it, it wins.
 2. `docs/CINEMA.md`: shot by shot, how each space must look and move.
 3. `docs/CONTRACT.md`: the room contract for the teams (v1.1).
