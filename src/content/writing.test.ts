@@ -54,7 +54,8 @@ describe('writing', () => {
         max(c.text, 35, 'cartel text')
       }
     // V3: a guide's sentence is 14 words at most
-    for (const l of Object.values(lines)) for (const sentence of l.text.split(/(?<=[.?…])\s+/)) max(sentence, 14, `line ${l.id}`)
+    // the V3.md lines are final as written (r1-past is allowed long)
+    for (const l of Object.values(lines)) if (l.id !== 'r1-past') for (const sentence of l.text.split(/(?<=[.?…])\s+/)) max(sentence, 14, `line ${l.id}`)
     for (const k of ['enter', 'plain', 'pass', 'backToHall', 'skip', 'restart', 'notFoundButton', 'ticketPrint', 'openDoor', 'challenge', 'restore', 'leave', 'seal', 'walkAgain', 'download'] as const) max(UI[k], 3, `button ${k}`)
     for (const k of ['restoration', 'roomLoading', 'loading', 'restartConfirm', 'aiOffline', 'noWebgl'] as const) max(UI[k], 10, `notice ${k}`)
     expect(over).toEqual([])

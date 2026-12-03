@@ -148,7 +148,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'La réserve. Des formes sous des draps.',
     oneLine: 'Rien de tout ça n’était prévu.',
     fragment: 'Des étagères. Quatre formes sous des draps blancs.',
-    refusLine: 'no-first', lines: ['hh-in', 'hh-at'], endLine: 'hh-out', year: '2007–2044',
+    refusLine: '', lines: ['r5-past'], endLine: 'r5-done', year: '2007–2044',
     keywords: 'hasard whatsapp instagram alexnet carte graphique foldit galaxy zoo hanny reserve',
     people: ['Jan Koum et Brian Acton', 'Kevin Systrom et Mike Krieger', 'Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton', 'Hanny van Arkel', 'Les joueurs de Foldit'],
     archives: [
@@ -207,7 +207,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'Une galerie très longue. Un seul ruban de lumière.',
     oneLine: 'Faites défiler. Il y a un bout.',
     fragment: 'Un ruban de lumière au plafond, de plus en plus vite.',
-    refusLine: 'no-first', lines: ['vc-in', 'vc-at'], year: '2007–2040',
+    refusLine: '', lines: ['r1-past'], endLine: 'r1-done', year: '2007–2040',
     keywords: 'smartphone application m-pesa uber vtc airbnb carte appel video scroll infini attention',
     people: ['Nick Hughes et Susie Lonie', 'Un chauffeur', 'Une hôte', 'Une grand-mère'],
     archives: [
@@ -270,7 +270,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'Une pièce blanche, trop grande.',
     oneLine: 'Regardez bien. Il ne s’est rien passé.',
     fragment: 'Une pièce blanche. Un calendrier. Une chaise de cuisine.',
-    refusLine: 'no-first', lines: ['pv-in', 'pv-at'], endLine: 'pv-out', year: '1995–2041',
+    refusLine: '', lines: ['r2-past-1', 'r2-past-2'], endLine: 'r2-done', year: '1995–2041',
     keywords: 'sante vaccin arn messager kariko weissman genome zhang biontech covid pandemie',
     people: ['Katalin Karikó et Drew Weissman', 'Zhang Yongzhen et son équipe', 'Uğur Şahin et Özlem Türeci'],
     archives: [
@@ -322,7 +322,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'Des machines noires. Une ampoule.',
     oneLine: 'Tout ça, pour finir une phrase.',
     fragment: 'Des coques noires. Au fond, une petite lumière chaude.',
-    refusLine: 'no-first', lines: ['vw-in', 'vw-glass', 'vw-at'], year: '2007–2045',
+    refusLine: '', lines: ['r3-past'], endLine: 'r3-done', year: '2007–2045',
     keywords: 'ia generative imagenet fei-fei li annotateurs 20 watts cerveau energie label humain',
     people: ['Fei-Fei Li', 'Les annotateurs d’ImageNet'],
     archives: [
@@ -377,7 +377,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     defi: 'Capgemini, Casse-site',
     oneLine: 'Ici, on a le droit de tout casser.',
     fragment: 'Un atelier. Des chaînes. Un mur qui clignote.',
-    refusLine: 'no-s3', lines: ['s3-in'], endLine: 's3-lamp', year: '',
+    refusLine: '', lines: ['s3-in'], endLine: 's3-lamp', year: '',
     keywords: 'casse briques mur web atelier capgemini',
   }),
   'passe-3': {
@@ -386,7 +386,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'Une salle ronde. La mer aux fenêtres.',
     oneLine: 'Asseyez-vous. Elle est petite, c’est normal.',
     fragment: 'Une salle ronde. La mer aux fenêtres. Une petite chaise.',
-    refusLine: 'no-first', lines: ['ch-in', 'ch-at'], endLine: 'ch-out', year: '2015–2039',
+    refusLine: '', lines: ['r4-past'], endLine: 'r4-done', year: '2015–2039',
     keywords: 'climat accord de paris tony de brum iles marshall generations futures pays de galles chaise',
     people: ['Tony de Brum', 'Selina Leem', 'Sophie Howe'],
     archives: [
@@ -439,7 +439,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     subtitle: 'Un tunnel dans la roche. Des tiroirs.',
     oneLine: 'Vous pouvez aussi vous arrêter là.',
     fragment: 'Une porte ronde en acier. Derrière, du noir.',
-    refusLine: 'no-first', lines: ['cf-in'], endLine: 'last', year: '2008–2046',
+    refusLine: '', lines: ['letter-ask'], endLine: 'office-read', year: '2008–2046',
     keywords: 'chambre forte lettre 2046 svalbard tiroirs pensee humaine fin',
     people: ['Vous'],
     archives: [

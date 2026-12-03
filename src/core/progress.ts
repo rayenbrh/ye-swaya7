@@ -128,6 +128,7 @@ export function seeRoom(p: Progress, id: RoomId): Progress {
 
 /** The name on the ticket: trimmed, at most 30 characters, plain text. */
 export function cleanName(s: string): string {
+  // eslint-disable-next-line no-control-regex
   return s.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, NAME_MAX)
 }
 export const ticketName = (p: Progress) => p.name || DEFAULT_NAME
@@ -136,6 +137,7 @@ export const signature = (p: Progress) => p.name || 'Un visiteur, 2026'
 
 export function writeLetter(p: Progress, text: string, card: string | null, now = new Date()): Progress {
   if (p.letter) return p
+  // eslint-disable-next-line no-control-regex
   return { ...p, letter: { text: text.replace(/[\u0000-\u0008]/g, '').slice(0, LETTER_MAX), card, date: now.toISOString() } }
 }
 
