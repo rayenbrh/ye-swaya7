@@ -95,7 +95,6 @@ function downloadTicket() {
 }
 
 export function OfficeOverlay() {
-  const p = useProgress((s) => s.p)
   const stage = useOfficeStage()
   const [text, setText] = useState('')
   const [card, setCard] = useState<string | null>(null)
