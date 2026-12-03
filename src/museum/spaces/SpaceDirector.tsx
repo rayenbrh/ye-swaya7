@@ -8,6 +8,7 @@ import { surfaceTextures } from '../../kit/three/surface'
 import { poseOf, stationOf, useCamera, isPortrait } from '../camera/store'
 import { axonePath, axonePoint, thread, AXONE } from './axone'
 import { SPACES, spaceMemory, type SpaceId } from './index'
+import { setSpaceSound } from '../../core/audio'
 
 declare global {
   interface Window {
@@ -48,18 +49,21 @@ export function SpaceDirector({ id }: { id: SpaceId }) {
     }
     cam.set({ frozen: searchParam('capture') === 'first-frame' })
     if (first || !space.entrance || cam.cut) {
+      setSpaceSound(id, first ? 0.5 : 2)
       cam.setShotlist(shots)
       playCue(space.light, first ? 0 : 1.2)
       void gl.compileAsync(scene, camera).then(() => (frames.current = 0))
       return
     }
-    // walk out of the passage: start in its dark beginning
+    // walk out of the passage: start in its dark beginning; the next room is heard before it is seen
+    let cancelled = false
+    setSpaceSound('axone', 1)
+    setTimeout(() => !cancelled && setSpaceSound(id, 4), 3500)
     cam.setShotlist(shots)
     const s0 = 0.3
     cam.snap({ eye: axonePoint(s0, 1.6).p, look: axonePoint(s0 + 3.5, 1.5).p, lens: 28 }, null)
     playCue('axone', 0)
     thread.wait = 1
-    let cancelled = false
     void gl.compileAsync(scene, camera).then(() => {
       if (cancelled) return
       frames.current = 0

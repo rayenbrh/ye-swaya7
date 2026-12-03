@@ -15,6 +15,8 @@ const BY_SLUG = Object.fromEntries(Object.entries(MEMORY_SLUGS).map(([id, slug])
 
 export type Route =
   | { name: 'map' }
+  /** the temporary exhibition « 20 ans de Nuit de l’Info » */
+  | { name: 'gallery' }
   | { name: 'room'; room: RoomId }
   /** an old address (/passe/N, /futur/N): replaced by the new one */
   | { name: 'redirect'; to: string }
@@ -31,6 +33,7 @@ export function parseRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return { name: 'map' }
   if (path === '/plan') return { name: 'plan' }
+  if (path === '/galerie') return { name: 'gallery' }
   if (path === '/credits') return { name: 'credits' }
   if (path === '/dev') return { name: 'dev' }
   if (path === '/dev/kit') return { name: 'dev-kit' }

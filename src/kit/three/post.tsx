@@ -10,7 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { useUi } from '../../core/ui'
 
-const SCENES = { trace: 0, refus: 1, alerte: 2, 'grand-oubli': 3 } as const
+const SCENES = { trace: 0, refus: 1, alerte: 2, 'grand-oubli': 3, door: 0 } as const
 
 /** A memory failing, not a broken television: smears like wet paint, drifting frames, lost colour, points. */
 const GlitchShader = {

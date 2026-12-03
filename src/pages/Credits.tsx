@@ -19,11 +19,13 @@ export function Credits() {
         {expo.filter((c) => c.source).map((c) => <li key={c.id}><strong>{c.title}</strong> : <a href={c.source!.url} target="_blank" rel="noreferrer">{c.source!.title}</a></li>)}
       </ul>
       <h2>Ce qui est inventé</h2>
-      <p>Tout ce qui se passe après 2026 est une fiction, marquée « Souvenir de 2046 ». Selma, l’inspecteur Turing-46, l’ampoule de 20 W et le musée lui-même sont inventés. Aucune citation n’est attribuée à une personne réelle.</p>
-      <h2>Voix</h2>
-      <p>Les voix de Selma et de l’inspecteur sont enregistrées ou synthétisées pour ce site. Aucune voix de personne réelle n’a été imitée.</p>
+      <p>Tout ce qui se passe après 2026 est une fiction, marquée « Souvenir de 2046 ». Le guide, l’inspecteur Turing-46 et le musée lui-même sont inventés. Aucune citation n’est attribuée à une personne réelle.</p>
+      <h2>Une voix humaine</h2>
+      <p>Le narrateur et le guide sont une seule voix, enregistrée par une vraie personne (docs/VOIX.md). Tant qu’une ligne n’est pas enregistrée, elle s’écrit seulement. Aucune voix de synthèse, aucune voix de personne réelle imitée.</p>
+      <h2>L’équipe</h2>
+      <p>ya_swaya7.</p>
       <h2>Intelligence artificielle</h2>
-      <p>Le Salon de la Roulette et le Poste de Contrôle peuvent utiliser l’API Claude d’Anthropic. Ce que vous y écrivez est envoyé à ce service pour la réponse du personnage, et n’est pas conservé. N’y écrivez pas d’informations personnelles. Sans service, une version écrite à l’avance prend le relais (« mode hors ligne »). La lettre de la chambre forte, elle, n’est jamais envoyée : elle reste sur votre appareil.</p>
+      <p>Le Salon de la Roulette et le Poste de Contrôle peuvent utiliser l’API Claude d’Anthropic. Ce que vous y écrivez est envoyé à ce service pour la réponse du personnage, et n’est pas conservé. N’y écrivez pas d’informations personnelles. Sans service, une version écrite à l’avance prend le relais (« mode hors ligne »). La lettre à 2046, elle, n’est jamais envoyée : elle reste sur votre appareil.</p>
       <h2>Polices</h2>
       <p>Young Serif (Bastien Sozeau) et Atkinson Hyperlegible (Braille Institute), sous licence SIL Open Font.</p>
       <Button onClick={() => navigate('/')}>Retour au musée</Button>

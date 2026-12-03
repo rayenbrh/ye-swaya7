@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { lines } from '../core/voices'
 import { actionCards, expo, memoryRooms, rooms } from './rooms'
-import { OPENING, TICKETS, UI } from './texts'
+import { OPENING, UI } from './texts'
 
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, "'")
@@ -19,14 +19,14 @@ const roomTexts = () =>
   Object.values(rooms).flatMap((r) => [
     r.title, r.subtitle, r.oneLine, r.fragment,
     ...('archives' in r ? [...r.archives, ...r.futur].flatMap((c) => [c.title, c.text, c.more ?? '', c.who]) : []),
-    ...('interaction' in r ? [r.interaction.title, r.interaction.text, r.endScreen ?? '', r.recall?.question ?? '', ...(r.recall?.choices ?? []), r.recall?.hint ?? ''] : []),
+    ...('interaction' in r ? [r.interaction.title, r.interaction.text, r.endScreen ?? ''] : []),
   ])
 const all = () => [
   ...roomTexts(),
   ...Object.values(lines).map((l) => l.text),
   ...actionCards().flatMap((a) => [a.title, a.text]),
   ...expo.flatMap((e) => [e.title, e.text]),
-  OPENING, ...Object.values(TICKETS).flatMap((t) => [t.title, t.text]), ...Object.values(UI),
+  OPENING, ...Object.values(UI),
 ].filter(Boolean)
 
 describe('writing', () => {
@@ -53,9 +53,10 @@ describe('writing', () => {
         max(c.title, 5, 'cartel title')
         max(c.text, 35, 'cartel text')
       }
-    for (const l of Object.values(lines)) max(l.text, 12, `line ${l.id}`)
-    for (const k of ['enter', 'plain', 'pass', 'backToHall', 'followLamp', 'lookAround', 'next', 'ok', 'replay', 'skip', 'restart', 'notFoundButton', 'placeLamp', 'say', 'sendLetter'] as const) max(UI[k], 3, `button ${k}`)
-    for (const k of ['restoration', 'roomLoading', 'loading', 'emptyRoom', 'refusLost', 'searchNone', 'warnText', 'greyNote', 'restartConfirm'] as const) max(UI[k], 10, `notice ${k}`)
+    // V3: a guide's sentence is 14 words at most
+    for (const l of Object.values(lines)) for (const sentence of l.text.split(/(?<=[.?…])\s+/)) max(sentence, 14, `line ${l.id}`)
+    for (const k of ['enter', 'plain', 'pass', 'backToHall', 'skip', 'restart', 'notFoundButton', 'ticketPrint', 'openDoor', 'challenge', 'restore', 'leave', 'seal', 'walkAgain', 'download'] as const) max(UI[k], 3, `button ${k}`)
+    for (const k of ['restoration', 'roomLoading', 'loading', 'restartConfirm', 'aiOffline', 'noWebgl'] as const) max(UI[k], 10, `notice ${k}`)
     expect(over).toEqual([])
   })
 

@@ -1,101 +1,108 @@
-// /plan: the complete museum as a clear HTML page, no 3D. Same rooms, texts, progress, trials and ending.
+// /plan: the museum without 3D, as the printed catalogue of the exhibition. Same rooms, same data, same ending.
 import { useState } from 'react'
-import { BRANCHES, doorState, kindOf, ROOMS, shouldStartGrandOubli, type MemoryId, type RoomId, type TrialId } from '../core/progress'
-import { speakAll } from '../core/speak'
+import { LETTER_MAX, VISIT, memory, signature, type TrialId, type VisitRoom } from '../core/progress'
 import { useRoomContext } from '../core/roomContext'
 import { navigate } from '../core/router'
+import { speakAll } from '../core/speak'
 import { useProgress } from '../core/store'
-import { expo, rooms, WINGS } from '../content/rooms'
-import { OPENING } from '../content/texts'
-import { Button } from '../kit'
+import { useUi } from '../core/ui'
+import { actionCards, expo, rooms, type MemoryRoom } from '../content/rooms'
+import { OPENING, UI } from '../content/texts'
 import { Dialogue } from '../kit/Dialogue'
-import { Quiz } from '../museum/Quiz'
-import { useTrialModule, RoomBoundary } from '../museum/RoomScene'
-import { MemoryOverlay } from '../museum/RoomOverlay'
-import { stateLabel } from '../museum/navigation'
-import { Carnet, Onboarding, SettingsPanel, TopBar } from '../museum/Overlays'
-import { LampInPocket } from '../museum/StoryOverlays'
-import { finishTrial } from '../museum/unlock'
+import { InkLink, PaperButton, Stamp } from '../kit/paper'
+import { RoomBoundary, useTrialModule } from '../museum/RoomScene'
+import { MemoryText, restoreRoom } from '../museum/RoomOverlay'
+import { AudioGuide, Notebook, Transcript } from '../museum/Paperwork'
 
-function TrialPlain({ id }: { id: TrialId }) {
-  const ctx = useRoomContext(id, { onComplete: finishTrial })
-  const { mod, error } = useTrialModule(id)
+function ChallengePlain({ room }: { room: VisitRoom }) {
+  const entry = VISIT.find((v) => v.room === room)!
+  const team = entry.challenge.startsWith('salle') ? (entry.challenge as TrialId) : null
+  const ctx = useRoomContext((team ?? 'salle-1') as TrialId, { onComplete: () => restoreRoom(room, 'completed'), onExit: () => restoreRoom(room, 'left') })
+  const { mod, error } = useTrialModule(team)
   const Project = mod?.Project
-  if (error) return <p>Salle en restauration. Le gardien cherche la clé.</p>
-  return Project ? <RoomBoundary resetKey={id} fallback={<p>Salle en restauration.</p>}><Project ctx={ctx} /></RoomBoundary> : <p>Le gardien ouvre la porte…</p>
+  const fallback = <PaperButton onClick={() => restoreRoom(room, 'stand-in')}>{UI.restore}</PaperButton>
+  return (
+    <div className="plan__inside">
+      {team && !error && Project ? <RoomBoundary resetKey={team} fallback={fallback}><Project ctx={ctx} /></RoomBoundary> : fallback}
+      <p><InkLink onClick={() => restoreRoom(room, 'left')}>{UI.leave}</InkLink></p>
+    </div>
+  )
+}
+
+function LetterPlain() {
+  const p = useProgress((s) => s.p)
+  const [text, setText] = useState('')
+  const [card, setCard] = useState<string | null>(null)
+  if (p.letter)
+    return (
+      <article className="p-oldletter p-oldletter--plain">
+        <p dir="auto">{p.letter.text || ' '}</p>
+        <p dir="auto">{signature(p)}</p>
+        <Stamp tone="red">100 % humain</Stamp>
+      </article>
+    )
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); useProgress.getState().writeLetter(text, card); void speakAll(['letter-sealed', 'office-read']) }}>
+      <label htmlFor="plan-letter">Écrivez à 2046. Et s’il vous plaît, écrivez-le vous-même.</label>
+      <textarea id="plan-letter" dir="auto" maxLength={LETTER_MAX} rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+      <fieldset>
+        <legend>Une promesse, si vous voulez</legend>
+        {actionCards().map((a) => (
+          <label key={a.id} className="p-letter__card"><input type="radio" name="plan-card" checked={card === a.id} onChange={() => setCard(a.id)} /> <strong>{a.title}.</strong> {a.text}</label>
+        ))}
+      </fieldset>
+      <PaperButton type="submit">{UI.seal}</PaperButton>
+    </form>
+  )
 }
 
 export function PlanPage() {
   const p = useProgress((s) => s.p)
-  const jury = useProgress((s) => s.jury)
-  const [open, setOpen] = useState<RoomId | null>(null)
+  const [open, setOpen] = useState<VisitRoom | null>(null)
   return (
     <main className="plan">
-      <TopBar />
+      <p className="plan__tools">
+        <InkLink onClick={() => useUi.getState().set({ panel: 'carnet' })}>Carnet</InkLink>{' · '}
+        <InkLink onClick={() => useUi.getState().set({ panel: 'settings' })}>Audioguide</InkLink>
+      </p>
       <header>
         <h1>Dernier Croissant</h1>
         <p className="plan__lead">Le musée des réussites de l’Humanité, de 2006 à 2046.</p>
         <p>{OPENING}</p>
         <p>
-          En 2046, vous avez visité un musée. Selma, la guide, vous attendait. Ses salles rendent un souvenir chacune.
-          Neuf salles : trois épreuves, six souvenirs. On entre en 2006, on ressort en 2046.
-          Le vrai est daté et sourcé, marqué « Archives ». L’inventé porte « Souvenir de 2046 ».
+          Vous êtes tombé à travers le temps, dans un musée de 2046. Un guide humain vous fait visiter cinq salles.
+          Le passé est vrai, daté et sourcé : « Archives ». Ce qui vient après 2026 s’efface ; un défi le restaure : « Souvenir de 2046 ».
         </p>
-        <p>Version texte, sans 3D. Mêmes salles, même fin.</p>
-        {p.finale === 'forgotten' && <p className="plan__oubli">Tout est oublié. Seule l’ampoule, dans votre poche, brille encore.</p>}
-        {p.finale === 'restored' && <p className="plan__oubli">L’aube est entrée dans le musée.</p>}
-        <p><a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Aller au musée en 3D</a></p>
+        <p>Mémoire : {memory(p)} %. <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Aller au musée en 3D</a></p>
       </header>
-      <section aria-labelledby="hall-h">
-        <h2 id="hall-h">La salle des Pas perdus</h2>
-        <p>Une nef ronde de vingt mètres. Des colonnes vivantes qui se ramifient. Le bureau de Selma. Au plafond, un lustre éteint : chaque souvenir en allume une branche.</p>
-        <h3>Exposition temporaire : 20 ans de Nuit de l’Info, jusqu’à l’aube</h3>
+      <ol className="plan__rooms">
+        {VISIT.map((v, i) => {
+          const r = rooms[v.room] as MemoryRoom
+          const phase = p.phases[v.room]
+          return (
+            <li key={v.room} className={`plan__room is-${phase}`}>
+              <h2>{i + 1}. {v.title}</h2>
+              <MemoryText room={r} future={phase === 'restored' ? 'clear' : 'hidden'} />
+              {phase !== 'restored' && (
+                open === v.room ? <ChallengePlain room={v.room} /> : <PaperButton onClick={() => { useProgress.getState().setPhase(v.room, 'challenge'); setOpen(v.room) }}>{UI.challenge}</PaperButton>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      <section aria-labelledby="expo-h">
+        <h2 id="expo-h">20 ans de Nuit de l’Info</h2>
         <ul>{expo.map((c) => <li key={c.id}><strong>{c.title}</strong> ({c.year}, {c.mark}). {c.text}</li>)}</ul>
       </section>
-      {BRANCHES.map((b) => (
-        <section key={b} aria-labelledby={`b${b}`}>
-          <h2 id={`b${b}`}>Aile {b} : {WINGS[b]}</h2>
-          <ol className="plan__rooms">
-            {ROOMS.filter((id) => rooms[id].branch === b).map((id) => {
-              const r = rooms[id]
-              const s = doorState(p, id, { jury })
-              const enterable = s === 'open' || s === 'shell'
-              return (
-                <li key={id} className={`plan__room is-${s}`}>
-                  <h3>{r.title}{r.year && <span className="plan__year"> {r.year}</span>}</h3>
-                  <p>{stateLabel(s)}. {enterable ? `${r.subtitle} « ${r.oneLine} »` : r.fragment}</p>
-                  {enterable ? (
-                    <Button variant={open === id ? 'plain' : 'primary'} aria-expanded={open === id} onClick={() => {
-                      if (shouldStartGrandOubli(useProgress.getState().p, id, { jury })) {
-                        // the Grand Oubli, as text: every room is lost, only the lamp remains
-                        useProgress.getState().grandOubli()
-                        void speakAll(['oubli-1', 'oubli-2', 'oubli-3', 'oubli-4'])
-                      }
-                      setOpen(open === id ? null : id)
-                    }}>
-                      {open === id ? 'Sortir de la salle' : 'Entrer'}
-                    </Button>
-                  ) : r.kind !== 'trial' ? (
-                    <p className="plan__hint">{s === 'ajar' ? `Visitez d’abord ${rooms[`passe-${b}` as RoomId].title}.` : `${rooms[`salle-${b}` as RoomId].title} pourrait réveiller ce souvenir.`}</p>
-                  ) : <p className="plan__hint">Il faut deux lumières pour ouvrir cette porte.</p>}
-                  {open === id && (
-                    <div className="plan__inside">
-                      {kindOf(id) === 'trial' ? <TrialPlain id={id as TrialId} /> : <MemoryOverlay id={id as MemoryId} />}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
-        </section>
-      ))}
+      <section aria-labelledby="bureau-h">
+        <h2 id="bureau-h">Privé</h2>
+        <LetterPlain />
+      </section>
       <footer><a href="/credits" onClick={(e) => { e.preventDefault(); navigate('/credits') }}>Crédits et sources</a></footer>
       <Dialogue />
-      <LampInPocket />
-      <Quiz />
-      <Carnet />
-      <SettingsPanel />
-      <Onboarding />
+      <Notebook />
+      <AudioGuide />
+      <Transcript />
     </main>
   )
 }

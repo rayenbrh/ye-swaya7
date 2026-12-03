@@ -1,6 +1,5 @@
 // Transient interface state (not saved).
 import { create } from 'zustand'
-import type { RoomId, TrialId } from './progress'
 
 export interface Subtitle {
   key: number
@@ -11,23 +10,25 @@ export interface Subtitle {
   broken: boolean
 }
 
-export type GlitchScene = 'trace' | 'refus' | 'alerte' | 'grand-oubli'
+export type GlitchScene = 'trace' | 'refus' | 'alerte' | 'grand-oubli' | 'door'
 
 interface UiStore {
   subtitle: Subtitle | null
-  quizFor: TrialId | null
-  refus: { room: RoomId; long: boolean; startedAt: number } | null
   glitch: { scene: GlitchScene; intensity: number } | null
-  panel: null | 'carnet' | 'settings' | 'search'
+  panel: null | 'carnet' | 'settings' | 'plan' | 'jury' | 'transcript'
   announce: string
   toast: string | null
   /** offline AI label */
   offlineAI: boolean
-  /** unlock sequence currently playing */
-  unlocking: TrialId | null
+  /** a sequence that can be skipped (prologue, curator, reveal) */
+  skip: (() => void) | null
   lastActivity: number
   /** the visitor walked through the door of the museum (this visit); '/' then shows the hall */
   entered: boolean
+  /** the prologue was played (narrator and the curator's arrival) */
+  welcomed: boolean
+  /** the ticket desk is showing */
+  ticketDesk: boolean
   /** measured render quality for the 'auto' setting */
   autoQuality: 'low' | 'medium' | 'high'
   set(patch: Partial<Omit<UiStore, 'set'>>): void
@@ -35,16 +36,16 @@ interface UiStore {
 
 export const useUi = create<UiStore>((set) => ({
   subtitle: null,
-  quizFor: null,
-  refus: null,
   glitch: null,
   panel: null,
   announce: '',
   toast: null,
   offlineAI: false,
-  unlocking: null,
+  skip: null,
   lastActivity: Date.now(),
   autoQuality: 'medium',
+  welcomed: false,
+  ticketDesk: false,
   entered: typeof location !== 'undefined' && new URLSearchParams(location.search).get('entered') === '1',
   set: (patch) => set(patch),
 }))

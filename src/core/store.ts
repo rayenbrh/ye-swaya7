@@ -1,25 +1,24 @@
 // The museum core. The only code that writes saved progress.
 import { create } from 'zustand'
 import {
-  answerRecall,
-  completeTrial,
+  addFragment,
+  cleanName,
   initialProgress,
+  isVisitRoom,
+  juryDefaults,
   OLD_STORAGE_KEYS,
   parseProgress,
-  placeLamp,
-  startGrandOubli,
+  recordChoice,
+  seeRoom,
+  setPhase,
   STORAGE_KEY,
-  visitRoom,
   writeLetter,
-  type Branch,
-  type Fading,
+  type GlitchLevel,
   type Language,
-  type Letter,
-  type Level,
-  type MemoryId,
+  type Phase,
   type Progress,
   type RoomId,
-  type TrialId,
+  type VisitRoom,
 } from './progress'
 
 const isDev = () => typeof location !== 'undefined' && location.pathname.startsWith('/dev/')
@@ -37,49 +36,31 @@ function safeStorage(): Storage | null {
   }
 }
 
+/** false when the browser blocks storage: the visit then lives in memory only (a small notice says so) */
+export const storageWorks = () => typeof window !== 'undefined' && safeStorage() !== null
+
+const jury = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('jury') === '1'
+
 function load(): Progress {
   const s = typeof window === 'undefined' ? null : safeStorage()
-  // saves from the old story cannot be read: they are dropped and the visit starts again
+  // saves from older stories cannot be read: they are dropped and the visit starts again
   OLD_STORAGE_KEYS.forEach((k) => {
     s?.removeItem(k)
     s?.removeItem(`dev:${k}`)
   })
-  return parseProgress(s?.getItem(storageKey()) ?? null) ?? initialProgress()
+  const p = parseProgress(s?.getItem(storageKey()) ?? null) ?? initialProgress()
+  return jury() ? juryDefaults(p) : p
 }
 
 function save(p: Progress) {
   try {
     safeStorage()?.setItem(storageKey(), JSON.stringify(p))
   } catch {
-    /* storage full or blocked: the game continues in memory */
+    /* storage full or blocked: the visit continues in memory */
   }
 }
 
-interface ProgressStore {
-  p: Progress
-  /** jury mode (?jury=1): every door open, progress untouched, no Grand Oubli */
-  jury: boolean
-  /** called by the core only, when a trial calls complete() (and its optional quiz is passed) */
-  setTrialDone(id: TrialId): void
-  setLevel(level: Level): void
-  setFading(f: Fading): void
-  setLanguage(l: Language): void
-  /** the « Laissez-passer » from the front desk */
-  takePass(): void
-  visit(id: MemoryId): void
-  hear(id: string): void
-  markRefused(id: RoomId): void
-  grandOubli(): void
-  placeLamp(): void
-  recall(b: Branch): void
-  writeLetter(l: Omit<Letter, 'date'>): void
-  /** "Recommencer": the only real reset */
-  restart(): void
-  /** dev toolbar only */
-  devSetValue(id: TrialId, v: 0 | 1): void
-}
-
-/** The notebook prints the date and hour a room was first remembered: kept as `at:<room>:<iso>` in `heard`. */
+/** The date and hour a room was restored, kept as `at:<room>:<iso>` in `heard` (notebook, office). */
 function stamp(p: Progress, id: RoomId): Progress {
   if (p.heard.some((h) => h.startsWith(`at:${id}:`))) return p
   return { ...p, heard: [...p.heard, `at:${id}:${new Date().toISOString()}`] }
@@ -88,6 +69,27 @@ function stamp(p: Progress, id: RoomId): Progress {
 export function rememberedAt(p: Progress, id: RoomId): Date | null {
   const h = p.heard.find((x) => x.startsWith(`at:${id}:`))
   return h ? new Date(h.slice(`at:${id}:`.length)) : null
+}
+
+interface ProgressStore {
+  p: Progress
+  /** jury mode (?jury=1): the menu of every part, defaults for missing choices */
+  jury: boolean
+  setName(name: string): void
+  setPhase(room: VisitRoom, phase: Phase): void
+  /** the challenge was won, left or crashed: the memory comes back either way */
+  restore(room: VisitRoom): void
+  choose(key: string, value: string): void
+  fragment(id: string): void
+  see(id: RoomId): void
+  galleryVisited(): void
+  writeLetter(text: string, card: string | null): void
+  reveal(): void
+  setLanguage(l: Language): void
+  setGlitch(g: GlitchLevel): void
+  hear(id: string): void
+  /** « Nouvelle visite »: the only real reset */
+  restart(): void
 }
 
 export const useProgress = create<ProgressStore>((set, get) => {
@@ -99,29 +101,28 @@ export const useProgress = create<ProgressStore>((set, get) => {
   }
   return {
     p: load(),
-    jury: typeof location !== 'undefined' && new URLSearchParams(location.search).get('jury') === '1',
-    setTrialDone: (id) => update((p) => stamp(completeTrial(p, id), id)),
-    setLevel: (level) => update((p) => (p.level === level ? p : { ...p, level })),
-    setFading: (fading) => update((p) => (p.fading === fading ? p : { ...p, fading })),
+    jury: jury(),
+    setName: (name) => update((p) => ({ ...p, name: cleanName(name), ticketed: true })),
+    setPhase: (room, phase) => update((p) => setPhase(p, room, phase)),
+    restore: (room) => update((p) => stamp(setPhase(p, room, 'restored'), room)),
+    choose: (key, value) => update((p) => recordChoice(p, key, value)),
+    fragment: (id) => update((p) => addFragment(p, id)),
+    see: (id) => update((p) => seeRoom(p, id)),
+    galleryVisited: () => update((p) => (p.gallery ? p : { ...p, gallery: true })),
+    writeLetter: (text, card) => update((p) => writeLetter(p, text, card)),
+    reveal: () => update((p) => (p.revealed ? p : { ...p, revealed: true })),
     setLanguage: (language) => update((p) => (p.language === language ? p : { ...p, language })),
-    takePass: () => update((p) => (p.pass ? p : { ...p, pass: true })),
-    // judges walking with ?jury=1 leave the visitor's progress untouched
-    visit: (id) => (get().jury ? undefined : update((p) => stamp(visitRoom(p, id), id))),
+    setGlitch: (glitch) => update((p) => (p.glitch === glitch ? p : { ...p, glitch })),
     hear: (id) => update((p) => (p.heard.includes(id) ? p : { ...p, heard: [...p.heard, id] })),
-    markRefused: (id) => update((p) => (p.refused.includes(id) ? p : { ...p, refused: [...p.refused, id] })),
-    grandOubli: () => update(startGrandOubli),
-    placeLamp: () => update(placeLamp),
-    recall: (b) => update((p) => answerRecall(p, b)),
-    writeLetter: (l) => update((p) => writeLetter(p, l)),
     restart: () => {
       const p = initialProgress()
       save(p)
       set({ p })
     },
-    devSetValue: (id, v) =>
-      update((p) => ({ ...p, values: { ...p.values, [id]: v }, lampFound: id === 'salle-3' && v === 1 ? true : p.lampFound })),
   }
 })
+
+export const isRoom = (id: string): id is VisitRoom => isVisitRoom(id)
 
 // ---------- settings ----------
 
@@ -136,6 +137,11 @@ export interface Settings {
   typingClues: boolean
   /** warning screen already accepted */
   warned: boolean
+  /** three volumes, 0..1 */
+  volVoice: number
+  volFx: number
+  volAmbience: number
+  subtitles: boolean
 }
 
 const SETTINGS_KEY = 'dernier-croissant:settings:v1'
@@ -150,6 +156,10 @@ export const defaultSettings = (): Settings => ({
   textSize: 1,
   typingClues: true,
   warned: false,
+  volVoice: 1,
+  volFx: 0.8,
+  volAmbience: 0.7,
+  subtitles: true,
 })
 
 function loadSettings(): Settings {

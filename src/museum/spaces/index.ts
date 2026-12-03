@@ -1,6 +1,7 @@
 // Every space of the site: its scene, its shots, its light. The SpaceManager shows one at a time.
 import type { ComponentType } from 'react'
-import { BRANCHES, ROOMS, type Branch, type RoomId } from '../../core/progress'
+import { ROOMS, VISIT, type RoomId } from '../../core/progress'
+import { useProgress } from '../../core/store'
 import { rooms } from '../../content/rooms'
 import { HALL, beforeDoor } from './hall'
 import type { Shotlist, Station, Vec3 } from '../camera/types'
@@ -24,35 +25,36 @@ export interface Space {
 /** Where the visitor came from: back from a room, the hall starts at that wing's door. */
 export const spaceMemory: { previous: SpaceId | null } = { previous: null }
 
-/** CINEMA D: the grand hall. HALL-1 under the low ceiling, the reveal, the desk, the centre, the three doors, the gallery. */
+/** The hall (V3): the vestibule with the ticket desk, the reveal, the guide, five doors, the gallery, « Privé ». */
 function hallShots(): Shotlist {
   const st = (id: string, eye: Vec3, look: Vec3, lens: number, label: string, next: Station['next'] = []): Station => ({ id, eye, look, lens, next, label, headroom: { yaw: 28, pitch: 14 } })
-  const wing = (b: Branch): Station => {
-    const n = HALL.doors[b]
-    return st(`w${b}`, beforeDoor(b, 7), [n.pos[0], 3.7, n.pos[2]], 35, rooms[`salle-${b}` as RoomId].wing, [
+  const doors = HALL.doors.map((d, i) =>
+    st(`d${i + 1}`, beforeDoor(i, 6.5), [d.pos[0], 3.4, d.pos[2]], 35, VISIT[i].title, [
       { to: 'centre' },
-      ...BRANCHES.filter((o) => o !== b).map((o) => ({ to: `w${o}`, via: [[0.4, 1.6, -21] as Vec3] })),
-    ])
-  }
+      ...(i > 0 ? [{ to: `d${i}`, via: [[0.4, 1.6, -21] as Vec3] }] : []),
+      ...(i < 4 ? [{ to: `d${i + 2}`, via: [[0.4, 1.6, -21] as Vec3] }] : []),
+    ]),
+  )
+  const g = HALL.gallery
+  const pv = HALL.prive.pos
   const stations: Station[] = [
-    st('hall-1', [0, 1.6, -3.2], [0, 2.2, -19], 35, 'Le vestibule', [{ to: 'hall-2', ease: 'reveal', seconds: 4.5 }]),
-    st('hall-2', [0, 1.6, -8], [0, 11, -22], 24, 'La salle des Pas perdus', [{ to: 'centre' }, { to: 'desk' }, { to: 'hall-1' }]),
-    st('desk', [-4.2, 1.6, -11], [-7.8, 1.35, -13.4], 40, 'L’accueil', [{ to: 'centre', via: [[-5.4, 1.6, -17.5]] }, { to: 'hall-2' }]),
-    st('centre', [0.8, 1.6, -19], [0, 3.2, -34], 28, 'Sous le lustre', [{ to: 'w2' }, { to: 'w1' }, { to: 'w3' }, { to: 'desk', via: [[-5.4, 1.6, -17.5]] }, { to: 'gallery' }, { to: 'hall-2' }]),
-    wing(1),
-    wing(2),
-    wing(3),
-    st('gallery', [9.5, 1.6, -13], [15, 3, -12], 35, 'L’exposition', [{ to: 'centre' }, { to: 'hall-2' }]),
+    st('hall-1', [0, 1.6, -3.2], [1.4, 1.9, -19], 35, 'Le guichet', [{ to: 'hall-2', ease: 'reveal', seconds: 4.5 }]),
+    st('hall-2', [0, 1.6, -8], [0, 11, -22], 24, 'La salle des Pas perdus', [{ to: 'centre' }, { to: 'hall-1' }]),
+    st('centre', [0.8, 1.6, -17], [0, 3.2, -34], 28, 'Sous le lustre', [{ to: 'd3' }, { to: 'd1' }, { to: 'd2' }, { to: 'd4' }, { to: 'd5' }, { to: 'gallery' }, { to: 'prive' }, { to: 'hall-2' }]),
+    ...doors,
+    st('gallery', [g[0] * 0.55, 1.6, -19 + (g[2] + 19) * 0.55], [g[0], 3, g[2]], 35, 'L’exposition', [{ to: 'centre' }]),
+    st('prive', [pv[0] * 0.7, 1.6, -19 + (pv[2] + 19) * 0.7], [pv[0], 1.4, pv[2]], 35, 'Privé', [{ to: 'centre' }]),
   ]
   const from = spaceMemory.previous
-  const back = from && from !== 'hall' && (ROOMS as string[]).includes(from) ? (`w${from.slice(-1)}` as const) : null
-  if (back) {
-    // arriving from a wing's door, facing the chandelier
-    const b = Number(back.slice(1)) as Branch
-    stations.push(st('back', beforeDoor(b, 1.2), [0, 9, -19], 28, rooms[`salle-${b}` as RoomId].wing, [{ to: 'centre' }, { to: back }]))
+  const i = VISIT.findIndex((v) => v.room === from)
+  if (i >= 0) {
+    // back from a room: at its door, facing the chandelier, which lights its branch
+    stations.push(st('back', beforeDoor(i, 1.4), [0, 9, -19], 28, VISIT[i].title, [{ to: 'centre' }, { to: `d${i + 1}` }]))
   }
-  return { space: 'hall', start: back ? 'back' : 'hall-1', stations }
+  return { space: 'hall', start: i >= 0 ? 'back' : startStation(), stations }
 }
+/** a returning visitor (already welcomed) starts under the chandelier */
+const startStation = () => (useProgress.getState().p.heard.includes('welcome:done') ? 'centre' : 'hall-1')
 
 /** Rooms (temporary sets, replaced room by room): entrance at the origin, the room centred at z = −7. */
 export const ROOM_CENTER: Vec3 = [0, 0, -7]

@@ -6,6 +6,7 @@ import { rooms } from '../content/rooms'
 import { centrepieces } from '../rooms/centrepieces'
 import { Crescent, NeuronVault, Plaque, Spotlight, Bench, branchAccent, colors } from '../kit'
 import { useMemoryLevel } from '../kit/hooks'
+import { Curator } from './Curator'
 
 const loaders: Record<TrialId, () => Promise<{ default: TrialRoomModule }>> = {
   'salle-1': () => import('../rooms/salle-1-hasard'),
@@ -101,6 +102,7 @@ export function MemoryRoom3D({ id }: { id: MemoryId }) {
       <Piece memory={memory} />
       <Spotlight position={[0, 6.2, 0.5]} target={[0, 1, 0]} intensity={20 + 30 * memory} angle={0.4} />
       <Plaque position={[0, 0.85, 1.6]} rotation={[-0.5, 0, 0]} title={room.title} text={room.subtitle} width={0.7} memory={memory} />
+      <Curator at={[-2.4, 0, 2.4]} facing={0.5} always />
     </Shell>
   )
 }

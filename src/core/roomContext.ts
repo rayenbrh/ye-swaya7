@@ -5,9 +5,8 @@ import { askAI } from './ai'
 import { navigate } from './router'
 import { say, speak } from './speak'
 import { useProgress, useSettings } from './store'
-import { useUi } from './ui'
 import { glitch } from '../kit/glitch'
-import type { Level, TrialId } from './progress'
+import { roomOfTrial, type Level, type TrialId } from './progress'
 
 export interface RoomSettings {
   reducedMotion: boolean
@@ -59,12 +58,15 @@ export interface RoomContextOptions {
   dev?: boolean
   /** what the museum does when the trial is finished (unlock, quiz, story) */
   onComplete?: (roomId: TrialId, result: TrialResult | undefined, dev: boolean) => void
+  /** V3: leaving the challenge (the memory comes back anyway) */
+  onExit?: (roomId: TrialId) => void
 }
 
 export function useRoomContext(roomId: TrialId, opts: RoomContextOptions = {}): RoomContext {
   const { dev, onComplete } = opts
-  const unlock = useProgress((s) => s.p.values[roomId])
-  const level = useProgress((s) => s.p.level ?? 'moyen')
+  // V3: a trial is the challenge at a room's 2046 door; it counts as passed once that room is restored
+  const unlock = useProgress((s) => (s.p.phases[roomOfTrial(roomId)] === 'restored' ? 1 : 0))
+  const level: Level = 'moyen'
   const reducedMotion = useSettings((s) => s.reducedMotion)
   const sound = useSettings((s) => s.sound)
   const timer = useSettings((s) => s.timer)
@@ -76,22 +78,22 @@ export function useRoomContext(roomId: TrialId, opts: RoomContextOptions = {}): 
       level,
       settings: { reducedMotion, sound, timer, quality: quality === 'auto' ? 'medium' : quality },
       complete: (result) => {
-        if (useProgress.getState().p.values[roomId] === 1 && !dev) return
-        if (useUi.getState().quizFor) return
+        if (unlock === 1 && !dev) return
         const clean = result && {
           score: typeof result.score === 'number' && Number.isFinite(result.score) ? result.score : undefined,
           note: typeof result.note === 'string' ? result.note.slice(0, 140) : undefined,
         }
         if (onComplete) onComplete(roomId, clean, !!dev)
-        else useProgress.getState().setTrialDone(roomId)
+        else useProgress.getState().restore(roomOfTrial(roomId))
       },
       speak: (id) => speak(id),
       say: (text, speaker) => say(text, speaker),
       glitch: (scene) => void glitch(scene),
       askAI: <T,>(task: 'croupier' | 'inspecteur', input: unknown) => askAI<T>(task, input),
-      exit: () => navigate(dev ? `/dev/salle/${roomId.slice(-1)}` : '/'),
+      exit: () => (opts.onExit ? opts.onExit(roomId) : navigate(dev ? `/dev/salle/${roomId.slice(-1)}` : '/')),
     }),
-    [roomId, unlock, level, reducedMotion, sound, timer, quality, dev, onComplete],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [roomId, unlock, level, reducedMotion, sound, timer, quality, dev, onComplete, opts.onExit],
   )
 }
 

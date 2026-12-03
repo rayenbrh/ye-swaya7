@@ -6,10 +6,13 @@ import * as THREE from 'three'
 import { useSettings } from '../../core/store'
 import { Spring3, springStep } from './spring'
 import { bob, breath, feetProgress, gazeProgress } from './walk'
+import { footstep, type Material } from '../../core/audio'
+
 import { isPortrait, live, stationOf, useCamera } from './store'
 import { lensToFov, type Vec3 } from './types'
 
 const DEG = Math.PI / 180
+const materialOf = (space?: string): Material => (space === 'exterior' ? 'stone' : space === 'hall' ? 'terrazzo' : space === 'axone' ? 'stone' : 'boards')
 const look = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, tYaw: 0, tPitch: 0, lastInput: 0, parX: 0, parY: 0 }
 let wheelVel = 0
 
@@ -130,8 +133,10 @@ export function CameraRig() {
     fwd.normalize()
     right.crossVectors(fwd, up).normalize()
 
-    // body: step bob while walking, slow breath at rest, roll into curves
+    // body: step bob while walking, slow breath at rest, roll into curves; a footstep at each low of the bob
+    const before = Math.floor(travelled.current / 0.72)
     travelled.current += speed * dt
+    if (!frozen && speed > 0.25 && Math.floor(travelled.current / 0.72) !== before) footstep(materialOf(useCamera.getState().shotlist?.space), speed)
     let roll = 0
     if (!frozen) {
       const [bx, by] = bob(travelled.current, speed)

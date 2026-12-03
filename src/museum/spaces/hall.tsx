@@ -1,55 +1,55 @@
-// CINEMA D: la Salle des Pas perdus, inside the cell body. A low vestibule, then a round nave 20 m high.
+// The hall, inside the cell body (V3). A low vestibule with the ticket desk, then a round nave 20 m high.
 // Twelve pyramidal dendrites rise as columns and knit the vault of folds; the chandelier is the nucleus and the
-// progress display; the three great doors are synapses. Every memory a visitor brings back lights a branch.
+// memory bar (five branches, 20 % each); five synapse doors lead to the five rooms, a small one says « Privé ».
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { BRANCHES, kindOf, memoryLevel, ROOMS, type Branch, type Progress, type RoomId } from '../../core/progress'
+import { VISIT, VISIT_ROOMS, type Progress, type VisitRoom } from '../../core/progress'
 import { useProgress } from '../../core/store'
 import { sfx } from '../../core/audio'
-import { Crescent, Plaque, RopeBarrier, Visitor, darkMaterial, latheGeometry } from '../../kit'
-import { visitorGeometry } from '../../kit/three/geometry'
+import { Crescent, Plaque, RopeBarrier, darkMaterial, latheGeometry } from '../../kit'
 import { surface } from '../../kit/three/surface'
 import { ContactShadow, LightShaft, playCue } from '../../kit/three/light'
 import { dendriteTubes, grow, mergeGrowths, NerveAmbient, NerveLights, NerveNetwork, Nerves, rng, tubesGeometry, type V3 } from '../../kit/three/nerve'
 import { Synapse, type SynapseHandle } from '../../kit/three/nerve/synapse'
-import { rooms } from '../../content/rooms'
 import { useCamera } from '../camera/store'
 import { Folds } from './atmosphere'
+import { Curator } from '../Curator'
 
 /** The plan. Everything else is placed from these numbers. */
+type DoorDef = { pos: V3; yaw: number; leaf: 'felt' | 'brass' | 'walnut' | 'plaster'; tint: string }
+/** a point on the drum at angle θ (degrees from −Z, positive to the right), facing the centre */
+const onArc = (deg: number, r = 15.3): { pos: V3; yaw: number } => {
+  const a = (deg * Math.PI) / 180
+  return { pos: [Math.sin(a) * r, 0, -19 - Math.cos(a) * r], yaw: -a }
+}
+const LEAVES: [DoorDef['leaf'], string][] = [['walnut', '#5a3a26'], ['plaster', '#c9c2b4'], ['brass', '#6d7276'], ['felt', '#2f4a3a'], ['walnut', '#8a6a48']]
+
 export const HALL = {
   centre: [0, 0, -19] as V3,
   radius: 16,
   height: 17,
   oculus: [4, 19.3, -22] as V3,
   beam: [-2, 0, -18] as V3,
+  /** the guide's desk, where he steps into the light */
   desk: { pos: [-7.5, 0, -13] as V3, yaw: Math.atan2(7.5, 13) },
-  gallery: [14.6, 0, -11.5] as V3,
-  doors: {
-    1: { pos: [-13.5, 0, -26] as V3, yaw: Math.atan2(13.5, 7), leaf: 'felt' as const, tint: '#2f4a3a' },
-    2: { pos: [0, 0, -34.5] as V3, yaw: 0, leaf: 'brass' as const, tint: '#6d7276' },
-    3: { pos: [13.5, 0, -26] as V3, yaw: -Math.atan2(13.5, 7), leaf: 'walnut' as const, tint: '#8a6a48' },
-  } as Record<Branch, { pos: V3; yaw: number; leaf: 'felt' | 'brass' | 'walnut'; tint: string }>,
+  curator: { pos: [-4.4, 0, -15.2] as V3, yaw: Math.atan2(4.4, 7.2) },
+  /** the ticket desk, in the vestibule */
+  ticket: [1.35, 0, -6.1] as V3,
+  gallery: onArc(150).pos,
+  galleryYaw: onArc(150).yaw,
+  /** five rooms on the arc, in the suggested order from left to right */
+  doors: VISIT.map((_, i) => ({ ...onArc(-120 + i * 60), leaf: LEAVES[i][0], tint: LEAVES[i][1] })) as DoorDef[],
+  prive: onArc(-150),
 }
 
-/** A point `d` metres in front of a wing door, towards the centre of the nave. */
-export function beforeDoor(b: Branch, d: number, y = 1.6): V3 {
-  const { pos, yaw } = HALL.doors[b]
+/** A point `d` metres in front of door `i` (0..4), towards the centre of the nave. */
+export function beforeDoor(i: number, d: number, y = 1.6): V3 {
+  const { pos, yaw } = HALL.doors[i]
   return [pos[0] + Math.sin(yaw) * d, y, pos[2] + Math.cos(yaw) * d]
 }
 
-/** A room is "remembered" when its trial is won or its memory visited. Lights its bulbs. */
-export function remembered(p: Progress, id: RoomId): boolean {
-  if (p.finale === 'restored') return true
-  if (p.finale === 'forgotten') return p.recalls[Number(id.slice(-1)) as Branch]
-  return kindOf(id) === 'trial' ? p.values[id as 'salle-1'] === 1 : p.visited.includes(id as 'passe-1')
-}
-
-/** How far the story has gone, 0..9. Visitors leave and Selma moves with it. */
-export function storySteps(p: Progress) {
-  return ROOMS.filter((r) => remembered(p, r)).length
-}
+const restored = (p: Progress, r: VisitRoom) => p.phases[r] === 'restored'
 
 const living = { museumLine: 3.5, bone: '#9c8a78', plum: '#33202a' }
 const dir2 = (a: V3, b: V3) => {
@@ -83,7 +83,7 @@ function Shell({ memory }: { memory: number }) {
       return out
     }
     const hub: V3 = [0, 0, -17]
-    const lines = [pts([0, 0, -3], hub, 0), ...BRANCHES.map((b) => pts(hub, beforeDoor(b, 0.6, 0), b === 2 ? 0 : b === 1 ? 0.8 : -0.8))]
+    const lines = [pts([0, 0, -3], hub, 0), ...HALL.doors.map((_, i) => pts(hub, beforeDoor(i, 0.6, 0), (2 - i) * 0.4))]
     return lines.map((l) => {
       const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map((p) => new THREE.Vector3(...p))), 48, 0.045, 4, false)
       g.scale(1, 0.15, 1)
@@ -104,16 +104,17 @@ function Shell({ memory }: { memory: number }) {
         <Folds y={20.2} size={36} memory={memory} />
       </group>
       {/* the vestibule: 3.2 m, low, so that the nave explodes open */}
+      {/* it runs 5 m into the nave as a low porch: from HALL-1 its edge is the dark band at the top of the frame */}
       <group position={[0, 0, -2.6]}>
         <mesh position={[0, 0, 0.6]} rotation={[-Math.PI / 2, 0, 0]} material={surface('terrazzo', { memory })}>
           <planeGeometry args={[7, 6]} />
         </mesh>
-        <mesh position={[0, 3.4, -0.1]} material={surface('plaster', { memory, tint: '#8f8577' })}>
-          <boxGeometry args={[7.4, 0.4, 6]} />
+        <mesh position={[0, 3.4, -1.9]} material={surface('plaster', { memory, tint: '#8f8577' })}>
+          <boxGeometry args={[7.4, 0.4, 9.8]} />
         </mesh>
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 3.5, 1.6, 0.2]} material={surface('plaster', { memory, tint: '#a39888', floorY: 0 })}>
-            <boxGeometry args={[0.4, 3.2, 6]} />
+          <mesh key={s} position={[s * 3.5, 1.6, -1.6]} material={surface('plaster', { memory, tint: '#a39888', floorY: 0 })}>
+            <boxGeometry args={[0.4, 3.2, 9.4]} />
           </mesh>
         ))}
         {/* the closed outer door behind the visitor */}
@@ -186,32 +187,31 @@ function Columns({ memory }: { memory: number }) {
 // ---------------------------------------------------------------- the chandelier: the nucleus, 420 bulbs
 
 const BULBS = 420
-/** bulbs already shown lit, kept across visits so a new memory lights up in front of the visitor */
-const shownLit: Partial<Record<RoomId, number>> = {}
+/** bulbs already shown lit, kept across visits so a restored room lights up in front of the visitor */
+const shownLit: Partial<Record<VisitRoom, number>> = {}
 
 function Chandelier() {
   const p = useProgress((s) => s.p)
   const c = HALL.centre
   const { geo, bulbs, owner } = useMemo(() => {
-    const list = BRANCHES.map((b) => {
-      const [dx, dz] = dir2(c, HALL.doors[b].pos)
-      return grow({ seed: 40 + b, root: [c[0], 18, c[2]], dir: [dx * 0.8, -0.7, dz * 0.8], length: 3.2, radius: 0.12, depth: 5, angle: 0.75, lengthDecay: 0.78, curl: 0.3, bias: [dx, -0.5, dz], biasStrength: 0.25, density: 6 })
+    // five branches, one per room, each pointing to its door
+    const list = HALL.doors.map((d, i) => {
+      const [dx, dz] = dir2(c, d.pos)
+      return grow({ seed: 40 + i, root: [c[0], 18, c[2]], dir: [dx * 0.8, -0.7, dz * 0.8], length: 3, radius: 0.11, depth: 5, angle: 0.75, lengthDecay: 0.78, curl: 0.3, bias: [dx, -0.5, dz], biasStrength: 0.25, density: 6 })
     })
     const { branches } = mergeGrowths(list)
     const geo = tubesGeometry(dendriteTubes(branches, { spines: false }), 0, 5)
-    // bulbs along each wing's branches; each wing's bulbs are split between its three rooms, root to tip
     const bulbs: V3[] = []
-    const owner: RoomId[] = []
+    const owner: VisitRoom[] = []
     const r = rng(5)
+    const per = Math.floor(BULBS / 5)
     list.forEach((g, i) => {
-      const b = (i + 1) as Branch
       const pts = g.branches.flatMap((br) => br.points.slice(1))
       pts.sort((u, v) => v[1] - u[1])
-      for (let k = 0; k < BULBS / 3; k++) {
-        const q = pts[Math.floor((k / (BULBS / 3)) * pts.length)]
+      for (let k = 0; k < per; k++) {
+        const q = pts[Math.floor((k / per) * pts.length)]
         bulbs.push([q[0] + (r() - 0.5) * 0.35, q[1] - 0.12 - r() * 0.25, q[2] + (r() - 0.5) * 0.35])
-        const third = Math.floor((k / (BULBS / 3)) * 3)
-        owner.push(third === 0 ? (`salle-${b}` as RoomId) : third === 1 ? (`passe-${b}` as RoomId) : (`futur-${b}` as RoomId))
+        owner.push(VISIT_ROOMS[i])
       }
     })
     return { geo, bulbs, owner }
@@ -221,14 +221,14 @@ function Chandelier() {
   const bulbGeo = useMemo(() => new THREE.SphereGeometry(0.055, 8, 6), [])
   const bulbMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), [])
   const index = useMemo(() => {
-    const byRoom: Partial<Record<RoomId, number[]>> = {}
+    const byRoom: Partial<Record<VisitRoom, number[]>> = {}
     owner.forEach((id, i) => (byRoom[id] ??= []).push(i))
-    return byRoom as Record<RoomId, number[]>
+    return byRoom as Record<VisitRoom, number[]>
   }, [owner])
-  const target = useMemo(() => Object.fromEntries(ROOMS.map((id) => [id, remembered(p, id) ? index[id].length : 0])) as Record<RoomId, number>, [p, index])
+  const target = useMemo(() => Object.fromEntries(VISIT_ROOMS.map((id) => [id, restored(p, id) ? index[id].length : 0])) as Record<VisitRoom, number>, [p, index])
   // first mount ever: show the state as it is, no animation
-  useMemo(() => ROOMS.forEach((id) => (shownLit[id] ??= target[id])), [target])
-  const lit = useRef<Record<RoomId, number>>({ ...(shownLit as Record<RoomId, number>) })
+  useMemo(() => VISIT_ROOMS.forEach((id) => (shownLit[id] ??= target[id])), [target])
+  const lit = useRef<Record<VisitRoom, number>>({ ...(shownLit as Record<VisitRoom, number>) })
   const painted = useRef(-1)
   const on = useMemo(() => new THREE.Color('#ffb45a').multiplyScalar(3.2), [])
   const off = useMemo(() => new THREE.Color('#2a2018'), [])
@@ -244,7 +244,7 @@ function Chandelier() {
   }, [bulbs, off])
   useFrame((_, dt) => {
     let sum = 0
-    for (const id of ROOMS) {
+    for (const id of VISIT_ROOMS) {
       const t = target[id]
       const v = lit.current[id]
       // one bulb after another: a branch lights in about 3 s
@@ -252,18 +252,18 @@ function Chandelier() {
       if (Math.floor(next) !== Math.floor(v) && t > v && Math.floor(next) % 12 === 0) sfx('click')
       lit.current[id] = next
       shownLit[id] = next
-      sum += Math.floor(next) * 97 + ROOMS.indexOf(id)
+      sum += Math.floor(next) * 97 + VISIT_ROOMS.indexOf(id)
     }
     if (sum !== painted.current && ref.current) {
       painted.current = sum
-      for (const id of ROOMS) index[id].forEach((i, k) => ref.current!.setColorAt(i, k < lit.current[id] ? on : k % 17 === 0 ? pilot : off))
+      for (const id of VISIT_ROOMS) index[id].forEach((i, k) => ref.current!.setColorAt(i, k < lit.current[id] ? on : k % 17 === 0 ? pilot : off))
       if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true
     }
-    BRANCHES.forEach((b, i) => {
-      const l = lights.current[i]
+    // three lights for five branches: each reads the rooms around it
+    lights.current.forEach((l, i) => {
       if (!l) return
-      const ids = ROOMS.filter((id) => id.endsWith(String(b)))
-      const f = ids.reduce((a, id) => a + lit.current[id] / index[id].length, 0) / 3
+      const ids = VISIT_ROOMS.slice(Math.max(0, i * 2 - 1), i * 2 + 2)
+      const f = ids.reduce((a, id) => a + lit.current[id] / index[id].length, 0) / ids.length
       l.intensity = 12 + f * 70
     })
   })
@@ -271,9 +271,9 @@ function Chandelier() {
     <group>
       <mesh geometry={geo} material={surface('brass')} />
       <instancedMesh ref={ref} args={[bulbGeo, bulbMat, bulbs.length]} />
-      {BRANCHES.map((b, i) => {
-        const [dx, dz] = dir2(c, HALL.doors[b].pos)
-        return <pointLight key={b} ref={(l) => { lights.current[i] = l }} position={[c[0] + dx * 2.5, 11.5, c[2] + dz * 2.5]} color="#ffb260" intensity={4} distance={30} decay={1.6} />
+      {[0, 2, 4].map((d, i) => {
+        const [dx, dz] = dir2(c, HALL.doors[d].pos)
+        return <pointLight key={d} ref={(l) => { lights.current[i] = l }} position={[c[0] + dx * 2.5, 11.5, c[2] + dz * 2.5]} color="#ffb260" intensity={4} distance={30} decay={1.6} />
       })}
     </group>
   )
@@ -325,7 +325,7 @@ function Oculus({ dawn }: { dawn: boolean }) {
   )
 }
 
-// ---------------------------------------------------------------- Selma's desk, the cloakroom, the clock
+// ---------------------------------------------------------------- the guide's desk, the cloakroom, the clock
 
 function deskGeometry() {
   const s = new THREE.Shape()
@@ -405,8 +405,10 @@ function Desk({ memory, lampOn }: { memory: number; lampOn: boolean }) {
 }
 
 function Clock({ position, memory }: { position: V3; memory: number }) {
-  const h = ((8 + 1 / 60) / 12) * Math.PI * 2
-  const m = (1 / 60) * Math.PI * 2
+  // stopped at 08:01; for a moment, another hour (a small failure of memory); fading, the minute hand goes first
+  const other = false
+  const h = (((other ? 3 : 8) + (other ? 47 : 1) / 60) / 12) * Math.PI * 2
+  const m = ((other ? 47 : 1) / 60) * Math.PI * 2
   return (
     <group position={position}>
       <mesh rotation={[Math.PI / 2, 0, 0]} material={surface('brass', { memory })}>
@@ -419,63 +421,11 @@ function Clock({ position, memory }: { position: V3; memory: number }) {
       <mesh position={[Math.sin(h) * 0.15, Math.cos(h) * 0.15, 0.055]} rotation={[0, 0, -h]} material={darkMaterial()}>
         <boxGeometry args={[0.035, 0.3, 0.01]} />
       </mesh>
-      <mesh position={[Math.sin(m) * 0.22, Math.cos(m) * 0.22, 0.06]} rotation={[0, 0, -m]} material={darkMaterial()}>
-        <boxGeometry args={[0.022, 0.44, 0.01]} />
-      </mesh>
-    </group>
-  )
-}
-
-// ---------------------------------------------------------------- Selma, only ever from behind
-
-/** Where Selma is, by how far the story has gone. She is never where you left her. */
-function selmaSpot(steps: number): { pos: V3; yaw: number } {
-  const spots: { pos: V3; yaw: number }[] = [
-    // at the cloakroom, hanging up a coat, her back to the hall
-    { pos: [-8.55, 0, -15.2], yaw: HALL.desk.yaw + Math.PI },
-    // under the moonbeam, looking up
-    { pos: [-2.6, 0, -19.6], yaw: Math.PI * 0.9 },
-    { pos: beforeDoor(2, 2.6, 0), yaw: Math.PI },
-    { pos: [12.6, 0, -13.2], yaw: Math.atan2(2, -1.6) },
-  ]
-  return spots[steps % spots.length]
-}
-
-function Selma({ steps, memory }: { steps: number; memory: number }) {
-  const { pos, yaw } = selmaSpot(steps)
-  return (
-    <group position={pos} rotation={[0, yaw, 0]}>
-      <mesh geometry={visitorGeometry()} scale={[0.92, 0.96, 0.92]} material={surface('felt', { memory, tint: '#2b2a33' })} castShadow />
-      {/* hair pinned up with a pencil */}
-      <mesh position={[0, 1.66, -0.06]} material={surface('felt', { memory, tint: '#1c1512' })}>
-        <sphereGeometry args={[0.075, 10, 8]} />
-      </mesh>
-      <mesh position={[0.02, 1.68, -0.1]} rotation={[0.4, 0, 1.1]}>
-        <cylinderGeometry args={[0.006, 0.006, 0.17, 6]} />
-        <meshStandardMaterial color="#d9a531" roughness={0.6} />
-      </mesh>
-      <ContactShadow position={[0, 0, 0]} size={[0.6, 0.6]} opacity={0.55} />
-    </group>
-  )
-}
-
-/** Four visitors, far, still, from behind. They leave one by one: by the last door the visitor is alone. */
-function Visitors({ steps, memory }: { steps: number; memory: number }) {
-  const all: { pos: V3; yaw: number }[] = [
-    { pos: [3.4, 0, -27.5], yaw: Math.PI * 1.02 },
-    { pos: [-9.2, 0, -23.5], yaw: Math.PI * 1.2 },
-    { pos: [6.2, 0, -15.5], yaw: Math.PI * 0.62 },
-    { pos: [10.4, 0, -22.8], yaw: Math.PI * 0.75 },
-  ]
-  const n = Math.max(0, 4 - Math.floor(steps / 2))
-  return (
-    <group>
-      {all.slice(0, n).map((v, i) => (
-        <group key={i} position={v.pos} rotation={[0, v.yaw, 0]}>
-          <Visitor memory={memory} />
-          <ContactShadow position={[0, 0, 0]} size={[0.6, 0.6]} opacity={0.5} />
-        </group>
-      ))}
+      {memory > 0.55 && (
+        <mesh position={[Math.sin(m) * 0.22, Math.cos(m) * 0.22, 0.06]} rotation={[0, 0, -m]} material={darkMaterial()}>
+          <boxGeometry args={[0.022, 0.44, 0.01]} />
+        </mesh>
+      )}
     </group>
   )
 }
@@ -497,7 +447,7 @@ function Furniture({ memory }: { memory: number }) {
       <ContactShadow position={[2.8, 0, -12.6]} size={[2.2, 0.6]} />
       <RopeBarrier points={[[-1.6, -30.2], [0, -31], [1.6, -30.2]]} memory={memory} />
       {/* a ladder someone left against a column */}
-      <mesh geometry={rungs} position={[9.6, 0, -6.8]} rotation={[0.18, -0.7, 0]} material={surface('walnut', { memory, tint: '#8a6a4a' })} castShadow />
+      <mesh geometry={rungs} position={[12.2, 0, -14]} rotation={[0.18, -1.2, 0]} material={surface('walnut', { memory, tint: '#8a6a4a' })} castShadow />
       {/* a forgotten glove on the bench, a fire bucket, a wet-floor sign */}
       <mesh position={[-2.35, 0.47, -24.1]} rotation={[0, 0.8, 0]} material={surface('felt', { memory, tint: '#6b3a2a' })}>
         <boxGeometry args={[0.1, 0.03, 0.2]} />
@@ -514,12 +464,12 @@ function Furniture({ memory }: { memory: number }) {
         ))}
       </group>
       {/* the temporary exhibition: a banner 7 m high beside its opening, three moons inside */}
-      <group position={HALL.gallery} rotation={[0, -Math.PI / 2 - 0.45, 0]}>
-        <mesh position={[0, 5.2, 0]} material={surface('felt', { memory, tint: '#1d2433' })}>
+      <group position={HALL.gallery} rotation={[0, HALL.galleryYaw, 0]}>
+        <mesh position={[-2, 5.2, 0.3]} material={surface('felt', { memory, tint: '#1d2433' })}>
           <planeGeometry args={[2.2, 7]} />
         </mesh>
         {[0, 1, 2].map((i) => (
-          <Crescent key={i} position={[0, 7.4 - i * 1.6, 0.05]} phase={0.25 + i * 0.3} size={0.36} glow={0.25} />
+          <Crescent key={i} position={[-2, 7.4 - i * 1.6, 0.35]} phase={0.25 + i * 0.3} size={0.36} glow={0.25} />
         ))}
         <mesh position={[0, 1.5, -1.5]} material={darkMaterial()}>
           <boxGeometry args={[2.8, 3, 0.2]} />
@@ -568,47 +518,91 @@ function mergeAll(list: THREE.BufferGeometry[]) {
   return out
 }
 
-// ---------------------------------------------------------------- the three great doors
+// ---------------------------------------------------------------- the five doors, and the small one
 
-export const wingDoors: Partial<Record<Branch, SynapseHandle | null>> = {}
+export const roomDoors: (SynapseHandle | null)[] = []
 
-function WingDoor({ b, p }: { b: Branch; p: Progress }) {
-  const d = HALL.doors[b]
-  const trial = `salle-${b}` as RoomId
-  const memory = Math.max(...ROOMS.filter((r) => r.endsWith(String(b))).map((r) => memoryLevel(p, r)))
-  // the crescent: lit = a trial is waiting, full = done, dark = not yet
-  const done = p.values[trial as 'salle-1'] === 1
-  const waiting = !done && (b !== 3 || (p.values['salle-1'] === 1 && p.values['salle-2'] === 1))
-  // light under the door when something behind it can be entered and has not been seen
-  const ajar = ROOMS.some((r) => r.endsWith(String(b)) && !remembered(p, r) && memoryLevel(p, r) >= 0.7)
-  const frame = surface(d.leaf === 'brass' ? 'concrete' : 'walnut', { memory: Math.max(0.7, memory), tint: d.tint })
+function RoomDoor({ i, p }: { i: number; p: Progress }) {
+  const d = HALL.doors[i]
+  const v = VISIT[i]
+  const done = restored(p, v.room)
+  const next = VISIT.find((x) => !restored(p, x.room))?.room === v.room
+  const frame = surface(d.leaf === 'brass' ? 'concrete' : 'walnut', { tint: d.tint })
+  const leaf = d.leaf === 'plaster' ? 'plaster' : d.leaf
   return (
     <group position={d.pos} rotation={[0, d.yaw, 0]}>
-      <Synapse ref={(h) => { wingDoors[b] = h }} position={[0, 0, 0.1]} width={2.9} height={5.5} leaf={d.leaf} />
-      {/* jambs and a carved lintel, set in a dark recess of the drum */}
+      <Synapse ref={(h) => { roomDoors[i] = h }} position={[0, 0, 0.1]} width={2.6} height={5} leaf={leaf} />
+      {/* jambs and a lintel, set in a dark recess of the drum */}
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 1.75, 2.9, 0]} material={frame} castShadow>
-          <boxGeometry args={[0.5, 5.8, 0.7]} />
+        <mesh key={s} position={[s * 1.6, 2.65, 0]} material={frame} castShadow>
+          <boxGeometry args={[0.46, 5.3, 0.7]} />
         </mesh>
       ))}
-      <mesh position={[0, 6.05, 0]} material={frame}>
-        <boxGeometry args={[4, 0.6, 0.8]} />
+      <mesh position={[0, 5.55, 0]} material={frame}>
+        <boxGeometry args={[3.7, 0.56, 0.8]} />
       </mesh>
-      <mesh position={[0, 3.2, -0.6]} material={darkMaterial()}>
-        <boxGeometry args={[4.2, 7, 0.3]} />
+      <mesh position={[0, 3, -0.6]} material={darkMaterial()}>
+        <boxGeometry args={[3.9, 6.4, 0.3]} />
       </mesh>
-      <mesh position={[0, 0.02, 0.5]} rotation={[-Math.PI / 2, 0, 0]} material={surface('brass', { memory })}>
-        <planeGeometry args={[3.4, 0.5]} />
+      <mesh position={[0, 0.02, 0.5]} rotation={[-Math.PI / 2, 0, 0]} material={surface('brass')}>
+        <planeGeometry args={[3.1, 0.46]} />
       </mesh>
-      <Crescent position={[0, 7.0, 0.3]} phase={done ? 1 : 0.22} size={0.55} glow={done ? 1.1 : waiting ? 0.7 : 0} />
-      {ajar && (
+      {/* the crescent: full when the room is restored, a thin warm one on the door the guide suggests */}
+      <Crescent position={[0, 6.45, 0.3]} phase={done ? 1 : 0.22} size={0.5} glow={done ? 1.1 : next ? 0.8 : 0.15} />
+      {next && (
         <mesh position={[0, 0.03, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[2.6, 0.6]} />
+          <planeGeometry args={[2.3, 0.6]} />
           <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.8)} transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
         </mesh>
       )}
-      <Plaque position={[2.35, 1.6, 0.4]} title={rooms[trial].wing} text={`${rooms[trial].title}. ${rooms[`passe-${b}` as RoomId].title}. ${rooms[`futur-${b}` as RoomId].title}.`} width={0.62} memory={Math.max(0.7, memory)} />
-      <pointLight position={[0, 6.6, 1.6]} color="#ffb862" intensity={waiting || done ? 10 : 3} distance={9} decay={1.8} />
+      <Plaque position={[2.2, 1.6, 0.4]} title={`${i + 1}. ${v.title}`} text={done ? 'Restauré' : ''} width={0.62} />
+      <pointLight position={[0, 6.1, 1.6]} color="#ffb862" intensity={done || next ? 10 : 3} distance={9} decay={1.8} />
+    </group>
+  )
+}
+
+/** « Privé »: a small plain door in the drum, with a light under it. */
+function PrivateDoor() {
+  const { pos, yaw } = HALL.prive
+  return (
+    <group position={pos} rotation={[0, yaw, 0]}>
+      <mesh position={[0, 1.1, 0.05]} material={surface('walnut', { tint: '#3a2618' })}>
+        <boxGeometry args={[1, 2.2, 0.08]} />
+      </mesh>
+      <mesh position={[0.36, 1.05, 0.1]} material={surface('brass')}>
+        <sphereGeometry args={[0.03, 10, 8]} />
+      </mesh>
+      <Plaque position={[0, 1.6, 0.11]} title="Privé" width={0.3} />
+      <mesh position={[0, 0.015, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.9, 0.5]} />
+        <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.6)} transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/** The ticket desk in the vestibule: a small counter, a lamp, a printer. */
+function TicketCounter() {
+  const t = HALL.ticket
+  const lamp = latheGeometry('ticket-lamp', [[0, 0], [0.08, 0], [0.08, 0.02], [0.012, 0.04], [0.01, 0.36], [0.02, 0.38], [0.12, 0.44], [0, 0.45]], 18)
+  return (
+    <group position={t} rotation={[0, -0.5, 0]}>
+      <mesh position={[0, 0.52, 0]} material={surface('walnut', { tint: '#5a3a24', ao: true })} castShadow receiveShadow>
+        <boxGeometry args={[1.5, 1.04, 0.55]} />
+      </mesh>
+      <mesh position={[0, 1.06, 0]} material={surface('brass')}>
+        <boxGeometry args={[1.56, 0.04, 0.6]} />
+      </mesh>
+      <mesh position={[0.35, 1.13, 0]} material={darkMaterial()}>
+        <boxGeometry args={[0.3, 0.1, 0.24]} />
+      </mesh>
+      <mesh position={[0.35, 1.19, 0.08]} rotation={[-1.2, 0, 0]}>
+        <planeGeometry args={[0.12, 0.08]} />
+        <meshStandardMaterial color="#ece2cc" roughness={0.9} />
+      </mesh>
+      <mesh geometry={lamp} position={[-0.5, 1.08, -0.1]} material={surface('brass')} />
+      <pointLight position={[-0.45, 1.6, 0.1]} color="#ffb862" intensity={5} distance={4} decay={1.8} />
+      <ContactShadow position={[0, 0, 0]} size={[1.7, 0.7]} opacity={0.6} />
     </group>
   )
 }
@@ -619,14 +613,14 @@ function DoorDirector() {
     () =>
       useCamera.subscribe((s, prev) => {
         if (s.shotlist?.space !== 'hall' || s.station === prev.station) return
-        for (const b of BRANCHES) {
-          const h = wingDoors[b]
-          if (!h) continue
-          if (s.station === `w${b}`) {
-            sfx('door')
+        roomDoors.forEach((h, i) => {
+          if (!h) return
+          if (s.station === `d${i + 1}`) {
+            sfx('grains')
+            setTimeout(() => sfx('door'), 500)
             void h.open()
-          } else if (prev.station === `w${b}`) h.close()
-        }
+          } else if (prev.station === `d${i + 1}`) h.close()
+        })
       }),
     [],
   )
@@ -635,43 +629,27 @@ function DoorDirector() {
 
 // ---------------------------------------------------------------- the hall
 
-let revealed = false
-
 export function Hall() {
   const p = useProgress((s) => s.p)
-  const steps = storySteps(p)
-  const forgotten = p.finale === 'forgotten'
-  const dawn = p.finale === 'restored'
-  const memory = forgotten ? 0.12 : 1
-  // the light follows the story: night, the grey of the forgetting, dawn through the oculus
   useEffect(() => {
-    const t = setTimeout(() => playCue(dawn ? 'dawn' : forgotten ? 'hall-grey' : 'hall', 1.5), 30)
-    return () => clearTimeout(t)
-  }, [dawn, forgotten])
-  // the first time under the low ceiling, the look climbs by itself: the reveal
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const cam = useCamera.getState()
-      if (revealed || cam.frozen || cam.station !== 'hall-1') return
-      revealed = true
-      cam.goTo('hall-2')
-    }, 1800)
+    const t = setTimeout(() => playCue('hall', 1.5), 30)
     return () => clearTimeout(t)
   }, [])
   return (
     <group>
       <color attach="background" args={['#030305']} />
-      <Shell memory={memory} />
-      <Columns memory={memory} />
-      {!forgotten && <Chandelier />}
-      <Oculus dawn={dawn} />
-      <Desk memory={memory} lampOn={!forgotten} />
-      {!forgotten && <Selma steps={steps} memory={memory} />}
-      <Visitors steps={forgotten ? 9 : steps} memory={memory} />
-      <Furniture memory={memory} />
-      {BRANCHES.map((b) => (
-        <WingDoor key={b} b={b} p={p} />
+      <Shell memory={1} />
+      <Columns memory={1} />
+      <Chandelier />
+      <Oculus dawn={false} />
+      <Desk memory={1} lampOn />
+      <TicketCounter />
+      <Furniture memory={1} />
+      {HALL.doors.map((_, i) => (
+        <RoomDoor key={i} i={i} p={p} />
       ))}
+      <PrivateDoor />
+      <Curator at={HALL.curator.pos} facing={HALL.curator.yaw} />
       <DoorDirector />
       {/* the warmth that reaches the floor under the chandelier, and a cold fill from the oculus side */}
       <hemisphereLight args={['#2a3350', '#0a0806', 0.32]} />

@@ -1,6 +1,6 @@
 // The only code that plays a voice. speak(id) shows the subtitle, plays /voices/<id>.mp3 if it exists,
 // with its live effect. A missing file is silent and causes no error.
-import { audioContext, voiceChain } from './audio'
+import { audioContext, duck, sfx, voiceChain } from './audio'
 import { useProgress, useSettings } from './store'
 import { useUi } from './ui'
 import { effectOf, lines, readingMs, voiceNames } from './voices'
@@ -69,14 +69,20 @@ export function speak(id: string, _opts: SpeakOptions = {}): Promise<void> {
   useUi.getState().set({
     subtitle: { key: my, id, speaker: voiceNames[line.voice] ?? line.voice, text: line.text, broken },
   })
+  duck(true)
   return new Promise<void>((resolve) => {
     const finish = () => {
-      if (seq === my) useUi.getState().set({ subtitle: null })
+      if (seq === my) {
+        useUi.getState().set({ subtitle: null })
+        duck(false)
+      }
       resolve()
     }
     current = { audio: null, timer: null, done: resolve }
     const fallback = () => {
       if (seq !== my || !current) return
+      // no recording yet: the line is written, with the soft sound of a pencil (never a robot voice)
+      sfx('pencil')
       current.timer = window.setTimeout(() => {
         if (seq === my) {
           current = null
@@ -128,7 +134,7 @@ export async function speakAll(ids: string[]) {
 }
 
 /** An extra line, as text only (teams, AI replies). */
-export function say(text: string, speaker = 'Selma'): Promise<void> {
+export function say(text: string, speaker = 'Le guide'): Promise<void> {
   stopCurrent()
   const my = ++seq
   useUi.getState().set({ subtitle: { key: my, id: null, speaker, text: text.slice(0, 400), broken: false } })

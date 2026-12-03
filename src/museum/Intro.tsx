@@ -4,7 +4,7 @@
 // fog onto EXT-1. The last frame of the film is the first frame of the world.
 import { useEffect, useRef, useState } from 'react'
 import { startHeartbeat } from '../core/audio'
-import { skipLine, speak } from '../core/speak'
+import { skipLine } from '../core/speak'
 import { useProgress, useSettings } from '../core/store'
 import { navigate } from '../core/router'
 import { OPENING, UI } from '../content/texts'
@@ -107,7 +107,6 @@ export function Intro({ film, onDone }: { film: boolean; onDone: () => void }) {
     let alive = true
     void walkTo('ext-1').then(() => {
       if (!alive) return
-      void speak('ext-1')
       finish()
     })
     return () => {

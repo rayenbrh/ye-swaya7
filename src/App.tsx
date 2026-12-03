@@ -33,7 +33,7 @@ export default function App() {
   }, [textSize, reducedMotion])
   // no WebGL: the complete museum as a clear HTML page
   useEffect(() => {
-    if (!webgl && (route.name === 'map' || route.name === 'room')) navigate('/plan', { replace: true })
+    if (!webgl && (route.name === 'map' || route.name === 'room' || route.name === 'gallery')) navigate('/plan', { replace: true })
   }, [route.name])
   // old addresses of the first story
   const redirect = route.name === 'redirect' ? route.to : null
@@ -45,6 +45,9 @@ export default function App() {
   switch (route.name) {
     case 'map':
       page = <Museum room={null} />
+      break
+    case 'gallery':
+      page = <Museum room={null} gallery />
       break
     case 'room':
       page = <Museum room={route.room} />
@@ -60,6 +63,7 @@ export default function App() {
       break
     case 'dev-kit':
       page = <Studio space="kit" />
+      break
       break
     case 'dev-parts':
       page = <DevKit />

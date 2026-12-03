@@ -19,12 +19,13 @@ export const lines: Record<string, VoiceLine> = Object.fromEntries(
 export const lineIds = Object.keys(lines)
 
 export type VoiceEffect = 'selma' | 'inspecteur' | 'lost'
+/** 'selma' is the warm treatment of the guide's voice (kept name) */
 
 /** Live Web Audio treatment for a line. Recordings are clean; effects are added here. */
 export function effectOf(id: string): VoiceEffect {
   const l = lines[id]
   if (!l) return 'selma'
-  if (id.startsWith('no-') || id === 'oubli-2' || id === 'oubli-3') return 'lost'
+  if (/-door$/.test(id)) return 'lost'
   return l.voice === 'inspecteur' ? 'inspecteur' : 'selma'
 }
 

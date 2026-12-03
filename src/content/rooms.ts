@@ -1,7 +1,10 @@
-// All texts and data of the nine rooms (docs/DIRECTION.md §2 and §6). Components read from here.
+// All texts and data of the rooms (prompts-v3/V3.md: five rooms, the office; the trials are the challenges). Components read from here.
 // Real facts (« Archives ») are checked against the linked primary sources; anything unsure is in
 // docs/TODO-FACTS.md and stays off the walls. Fiction (« Souvenir de 2046 ») is labelled as such.
-import type { Branch, MemoryId, RoomId, TrialId } from '../core/progress'
+import type { MemoryId, RoomId, TrialId } from '../core/progress'
+
+/** the old wings, kept as data only (team rooms read their accent from it) */
+export type Branch = 1 | 2 | 3
 
 export interface Source {
   title: string
@@ -50,7 +53,7 @@ interface RoomBase {
   /** one short line under the title */
   subtitle: string
   wing: string
-  /** what Selma says at the door */
+  /** what the guide says at the door */
   oneLine: string
   /** a true clue shown when the room refuses to form */
   fragment: string
@@ -263,7 +266,7 @@ export const rooms: Record<RoomId, RoomContent> = {
   }),
   'passe-2': {
     id: 'passe-2', branch: 2, kind: 'passe', path: '/memoire/piece-vide', wing: WINGS[2],
-    title: 'La Pièce vide',
+    title: 'La Santé',
     subtitle: 'Une pièce blanche, trop grande.',
     oneLine: 'Regardez bien. Il ne s’est rien passé.',
     fragment: 'Une pièce blanche. Un calendrier. Une chaise de cuisine.',
@@ -306,7 +309,7 @@ export const rooms: Record<RoomId, RoomContent> = {
     recall: {
       question: 'Dans la pièce blanche, qu’est-ce qui était accroché au mur ?',
       ideas: ['calendrier', '2041', 'une', 'journal', 'jours'],
-      choices: ['Un calendrier de 2041', 'Un portrait de Selma', 'Une horloge arrêtée'],
+      choices: ['Un calendrier de 2041', 'Un portrait du guide', 'Une horloge arrêtée'],
       answer: 0,
       hint: 'Trente cases, une par jour.',
     },
@@ -315,7 +318,7 @@ export const rooms: Record<RoomId, RoomContent> = {
   },
   'futur-2': {
     id: 'futur-2', branch: 2, kind: 'futur', path: '/memoire/vingt-watts', wing: WINGS[2],
-    title: 'Vingt Watts',
+    title: 'L’IA générative',
     subtitle: 'Des machines noires. Une ampoule.',
     oneLine: 'Tout ça, pour finir une phrase.',
     fragment: 'Des coques noires. Au fond, une petite lumière chaude.',
@@ -379,7 +382,7 @@ export const rooms: Record<RoomId, RoomContent> = {
   }),
   'passe-3': {
     id: 'passe-3', branch: 3, kind: 'passe', path: '/memoire/chaise-2100', wing: WINGS[3],
-    title: 'La Chaise de 2100',
+    title: 'Le Climat',
     subtitle: 'Une salle ronde. La mer aux fenêtres.',
     oneLine: 'Asseyez-vous. Elle est petite, c’est normal.',
     fragment: 'Une salle ronde. La mer aux fenêtres. Une petite chaise.',
@@ -432,7 +435,7 @@ export const rooms: Record<RoomId, RoomContent> = {
   },
   'futur-3': {
     id: 'futur-3', branch: 3, kind: 'futur', path: '/memoire/chambre-forte', wing: WINGS[3],
-    title: 'La Chambre forte',
+    title: 'Le Bureau',
     subtitle: 'Un tunnel dans la roche. Des tiroirs.',
     oneLine: 'Vous pouvez aussi vous arrêter là.',
     fragment: 'Une porte ronde en acier. Derrière, du noir.',

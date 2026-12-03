@@ -2,19 +2,20 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { canEnter, kindOf, shouldStartGrandOubli, type MemoryId, type RoomId, type TrialId } from '../core/progress'
-import { useRoomContext } from '../core/roomContext'
-import { searchParam } from '../core/router'
+import { OFFICE, isVisitRoom, kindOf, roomOfTrial, type RoomId, type TrialId } from '../core/progress'
+import { navigate, roomPath, searchParam } from '../core/router'
 import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { Dialogue } from '../kit/Dialogue'
 import { AnchorProjector, CodeEnvironment, MoonIcon, Post } from '../kit'
-import { Carnet, MapCard, MapPins, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
-import { Quiz } from './Quiz'
-import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
-import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
-import { refuse } from './navigation'
+import { AudioGuide, AudioGuideCorner, DoorPlaque, FoldedPlan, JuryMenu, Notebook, StorageNotice, TicketCorner, TicketDesk, Transcript, usePaperKeys } from './Paperwork'
+import { Notice } from '../kit/paper'
+import { MemoryRoom3D } from './RoomScene'
+import { VisitRoomOverlay } from './RoomOverlay'
+import { OfficeOverlay } from './Office'
+import { GallerySheet, Onboarding, SkipSequence, useIdleReactions, useWelcome } from './Welcome'
 import { CameraRig } from './camera/CameraRig'
+import { useCamera } from './camera/store'
 import { useCameraInput } from './camera/input'
 import { CueDriver } from '../kit/three/light'
 import { SpaceDirector } from './spaces/SpaceDirector'
@@ -23,30 +24,28 @@ import { Axone } from './spaces/axone'
 import { SPACES } from './spaces'
 import { Exterior } from './spaces/exterior'
 import { Hall } from './spaces/hall'
-import { roomTone } from '../core/audio'
-import { finishTrial } from './unlock'
+import { Bureau } from './spaces/bureau'
 import { UI } from '../content/texts'
-import { ForgottenWelcome, LampInPocket, OubliOverlay, SkipSequence } from './StoryOverlays'
-import { playGrandOubli, useStoryDirector } from './story'
-import { DevToolbar } from '../pages/DevToolbar'
 
-export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boolean }) {
-  const p = useProgress((s) => s.p)
-  const jury = useProgress((s) => s.jury)
+export function Museum({ room, dev = false, gallery = false }: { room: RoomId | null; dev?: boolean; gallery?: boolean }) {
   // screenshots: ?capture=first-frame or ?station=<space>.<id> hide the whole interface
   const capture = searchParam('capture') === 'first-frame' || !!searchParam('station')
   const reduced = useSettings((s) => s.reducedMotion)
   const [fade, setFade] = useState(false)
   const [ready, setReady] = useState(false)
 
-  // a locked room reached by its address plays the refus scene, then returns to the map
-  // the last door reached by its address starts the Grand Oubli too
-  const oubli = !!room && !dev && shouldStartGrandOubli(p, room, { jury })
-  const allowed = !room || dev || (canEnter(p, room, { jury }) && !oubli)
+  // a trial's address (/salle/N, for the examiners) opens its room directly on the challenge
+  const trial = room && kindOf(room) === 'trial' ? (room as TrialId) : null
   useEffect(() => {
-    if (oubli) void playGrandOubli()
-    else if (room && !allowed) void refuse(room)
-  }, [room, allowed, oubli])
+    if (!trial) return
+    const target = roomOfTrial(trial)
+    const st = useProgress.getState()
+    if (st.p.phases[target] !== 'restored') st.setPhase(target, 'challenge')
+    if (!st.p.ticketed) st.setName('')
+    useUi.getState().set({ entered: true, welcomed: true })
+    navigate(roomPath(target) + location.search, { replace: true })
+  }, [trial])
+  const shown = trial ? null : room
 
   // reduced motion: places change with a 250 ms dissolve; otherwise the visitor walks through the axone
   useEffect(() => {
@@ -68,68 +67,82 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
     }
   }, [])
 
-  const shown = allowed ? room : null
-  useStoryDirector(!shown && !dev)
-  const sound = useSettings((s) => s.sound)
-  useEffect(() => roomTone(sound && !!shown), [sound, shown])
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useCameraInput(root, !capture)
+  usePaperKeys()
   const entered = useUi((s) => s.entered)
   // back from a room, the visitor is inside: '/' is the hall
   useEffect(() => {
     if (shown && !useUi.getState().entered) useUi.getState().set({ entered: true })
   }, [shown])
-  const spaceId: SpaceId = shown ?? (entered ? 'hall' : 'exterior')
+  const spaceId: SpaceId = shown ?? (entered || gallery ? 'hall' : 'exterior')
   const quality = useQuality()
+  useWelcome(!shown && !dev && !capture)
+  useIdleReactions(!capture && entered)
 
-  const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
-  const isTrial = !!shown && kindOf(shown) === 'trial'
-  const ctx = useRoomContext(trialId, { dev, onComplete: finishTrial })
-  const { mod, error } = useTrialModule(isTrial ? trialId : null)
+  // the gallery: walk to its corner of the hall, the sheet opens there
+  const [galleryOpen, setGalleryOpen] = useState(false)
+  useEffect(() => {
+    if (!gallery) return
+    useUi.getState().set({ entered: true })
+    const t = setTimeout(() => {
+      if (!useCamera.getState().goTo('gallery', { onArrive: () => setGalleryOpen(true) })) setGalleryOpen(true)
+    }, 600)
+    return () => clearTimeout(t)
+  }, [gallery])
+
+  const isOffice = shown === OFFICE
   return (
-    <div ref={setRoot} className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
-      <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0} onReady={() => setReady(true)}>
+    <div ref={setRoot} className={`museum${shown ? ' has-room' : ''}`}>
+      <World capture={capture} forgotten={0} dawn={0} onReady={() => setReady(true)}>
         <group key={spaceId}>
           {!shown ? (
             spaceId === 'exterior' ? <Exterior quality={quality} /> : <Hall />
+          ) : isOffice ? (
+            <Bureau />
           ) : (
             <group position={ROOM_CENTER}>
-              {isTrial ? <TrialRoom3D id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D id={shown as MemoryId} />}
+              <MemoryRoom3D id={shown as Exclude<RoomId, TrialId>} />
             </group>
           )}
           {SPACES[spaceId].entrance && <Axone exitColor={SPACES[spaceId].color} />}
           <SpaceDirector id={spaceId} />
         </group>
       </World>
-      {shown && !capture && (isTrial ? <TrialOverlay key={shown} id={trialId} mod={mod} error={error} ctx={ctx} dev={dev} /> : <MemoryOverlay key={shown} id={shown as MemoryId} />)}
+      {shown && !capture && (isOffice ? <OfficeOverlay key={shown} /> : isVisitRoom(shown) ? <VisitRoomOverlay key={shown} id={shown} /> : null)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
       {!ready && !capture && (
-        <div className="loader" role="status">
-          <MoonIcon phase={0.2} size={56} />
-          <p>{UI.loading}</p>
+        <div className="loader">
+          <Notice center>
+            <MoonIcon phase={0.2} size={48} />
+            <p>{UI.loading}</p>
+          </Notice>
         </div>
       )}
       {!capture && (
         <>
           {!shown && entered && (
             <>
-              <MapPins />
-              <Search />
-              <MapCard />
+              <TicketDesk />
+              <DoorPlaque />
             </>
           )}
-          <TopBar />
-          <LampInPocket />
+          {entered && (
+            <>
+              <TicketCorner />
+              <AudioGuideCorner />
+            </>
+          )}
+          {galleryOpen && <GallerySheet onClose={() => { setGalleryOpen(false); navigate('/') }} />}
+          <FoldedPlan />
+          <Notebook />
+          <AudioGuide />
+          <Transcript />
           <Dialogue />
           <SkipSequence />
-          <OubliOverlay />
-          <ForgottenWelcome />
-          <Refus />
-          <Quiz />
-          <Carnet />
-          <SettingsPanel />
-          {!dev && !(landedInRoom && shown) && <Onboarding />}
-          {dev && <DevToolbar room={(room ?? 'salle-1') as TrialId} />}
+          <StorageNotice />
+          <JuryMenu />
+          {!dev && !(landedInRoom && shown) && !gallery && <Onboarding />}
         </>
       )}
     </div>

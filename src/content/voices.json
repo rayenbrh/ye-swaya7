@@ -1,8 +1,12 @@
 {
  "voices": {
-  "selma": {
-   "name": "Selma",
-   "casting": "Curator of the museum in 2046, badge « Guide 100 % humaine ». Woman around 35, warm, quick, funny, never grand. Uses « vous ». Very close to the microphone, natural French, no theatre."
+  "narrateur": {
+   "name": "Narrateur",
+   "casting": "Deep, calm, documentary voice, close to the microphone. The same person as the guide, recorded by a real person."
+  },
+  "guide": {
+   "name": "Le guide",
+   "casting": "Curator of the museum in 2046, badge « Guide 100 % humain ». Deep, calm, ironic, warm. The same voice as the narrator, a little lighter."
   },
   "inspecteur": {
    "name": "Inspecteur Turing-46",
@@ -11,113 +15,372 @@
  },
  "lines": [
   {
-   "id": "ext-1",
-   "voice": "selma",
-   "trigger": "First words, on the causeway",
-   "direction": "amused, a little moved, from far",
-   "text": "Ah. Vous revoilà. D’habitude, ils oublient la porte."
+   "id": "nar-1",
+   "voice": "narrateur",
+   "trigger": "Prologue, after the causeway",
+   "direction": "slow, close, documentary",
+   "text": "Vous n’étiez pas censé être là."
   },
   {
-   "id": "ext-2",
-   "voice": "selma",
-   "trigger": "At the door",
-   "direction": "closer, warm",
-   "text": "Entrez. Ici, on ne garde que ce qui a marché."
+   "id": "nar-2",
+   "voice": "narrateur",
+   "trigger": "Prologue",
+   "direction": "calm",
+   "text": "Dans vingt ans, quelqu’un a tapé n’importe quoi dans une machine. Et vous êtes tombé à travers le temps."
   },
   {
-   "id": "desk-1",
-   "voice": "selma",
-   "trigger": "At the desk",
-   "direction": "bright, quick",
-   "text": "Le musée des réussites. De 2006 à 2046."
+   "id": "nar-3",
+   "voice": "narrateur",
+   "trigger": "Prologue",
+   "direction": "calm, a little warm",
+   "text": "Ici, on garde ce que l’humanité a réussi. La liste est courte."
   },
   {
-   "id": "desk-2",
-   "voice": "selma",
-   "trigger": "She slides the three tickets",
+   "id": "nar-4",
+   "voice": "narrateur",
+   "trigger": "Prologue, the curator about to appear",
+   "direction": "lower, urgent without hurry",
+   "text": "Vos souvenirs de cet endroit s’en vont déjà. Alors marchez vite."
+  },
+  {
+   "id": "cur-1",
+   "voice": "guide",
+   "trigger": "The curator steps into the light",
+   "direction": "dry humour, warm",
+   "text": "Bienvenue. Je suis votre guide. Humain, oui. On est devenus rares. Comme le vinyle."
+  },
+  {
+   "id": "cur-2",
+   "voice": "guide",
+   "trigger": "Right after, looking at you a second too long",
+   "direction": "puzzled, then lets it go",
+   "text": "Votre tête me dit quelque chose. Laissez."
+  },
+  {
+   "id": "ticket",
+   "voice": "guide",
+   "trigger": "Ticket desk",
    "direction": "light",
-   "text": "Trois tickets. Choisissez combien je vous aide."
+   "text": "Un nom pour votre billet ?"
   },
   {
-   "id": "desk-3",
-   "voice": "selma",
-   "trigger": "Ticket taken",
-   "direction": "practical",
-   "text": "Gardez-le sur vous. Je le poinçonne à chaque salle."
+   "id": "r1-past",
+   "voice": "guide",
+   "trigger": "Vie connectée, the past",
+   "direction": "amused",
+   "text": "Le smartphone. Il a donné une banque à une paysanne, un visage à une grand-mère, et à tous une raison de ne plus s’ennuyer. Deux bonnes idées sur trois."
   },
   {
-   "id": "desk-pass",
-   "voice": "selma",
-   "trigger": "Laissez-passer taken",
-   "direction": "complicit",
-   "text": "Toutes les portes. Rien à prouver."
+   "id": "r1-door",
+   "voice": "guide",
+   "trigger": "Vie connectée, the 2046 door glitches",
+   "direction": "breaking off",
+   "text": "Maintenant, 2046. Suivez-m… Non. Pas maintenant. Ça s’efface. Tenez bon."
   },
   {
-   "id": "desk-unfinished",
-   "voice": "selma",
-   "trigger": "Before the visitor leaves the desk, interrupted by the doors",
-   "direction": "starts something, stops",
-   "text": "Avant que vous partiez, il faut que je vous dise…"
+   "id": "r1-done",
+   "voice": "guide",
+   "trigger": "Vie connectée restored",
+   "direction": "relieved, light",
+   "text": "Les téléphones existent toujours. Ils sont formidables. Ils ont juste arrêté de nous posséder."
   },
   {
-   "id": "hall-1",
-   "voice": "selma",
-   "trigger": "First time under the chandelier",
-   "direction": "hushed",
-   "text": "Il est éteint. Il s’allume quand vous vous souvenez."
+   "id": "r1-frag",
+   "voice": "guide",
+   "trigger": "The mirror fragment",
+   "direction": "aside",
+   "text": "Vieux miroir. Il met du temps à reconnaître les gens."
   },
   {
-   "id": "hall-back",
-   "voice": "selma",
-   "trigger": "Back in the hall, a branch lit",
-   "direction": "pleased, quiet",
-   "text": "Vous revoilà. Une branche de plus."
+   "id": "r2-past-1",
+   "voice": "guide",
+   "trigger": "Santé, the past",
+   "direction": "quiet, no joke",
+   "text": "Cette salle est silencieuse exprès. En 2020, le monde s’est arrêté. Des millions de gens ne sont pas revenus."
   },
   {
-   "id": "hall-idle",
-   "voice": "selma",
-   "trigger": "30 s without moving in the hall",
+   "id": "r2-past-2",
+   "voice": "guide",
+   "trigger": "Santé, the lab lamp",
+   "direction": "quiet, admiring",
+   "text": "Une chercheuse travaillait depuis des décennies sur une idée que personne ne voulait payer. Quand le monde en a eu besoin, elle était prête."
+  },
+  {
+   "id": "r2-door",
+   "voice": "guide",
+   "trigger": "Santé, the door glitches",
+   "direction": "worried",
+   "text": "2041. Il s’est passé quelque chose en 2041. Aidez-moi."
+  },
+  {
+   "id": "r2-done",
+   "voice": "guide",
+   "trigger": "Santé restored",
+   "direction": "plain, counting days",
+   "text": "Jour 0, les capteurs l’ont vu. Jour 2, son génome était partagé. Jour 5, un vaccin. Jour 30, fini. Personne ne se souvient de 2041. C’est le but."
+  },
+  {
+   "id": "r2-frag",
+   "voice": "guide",
+   "trigger": "The vaccination card fragment",
    "direction": "gentle",
-   "text": "Rien ne presse. On ferme à l’aube."
+   "text": "Gardez ça. On ne sait jamais ce qu’on voudra relire."
   },
   {
-   "id": "door-1",
-   "voice": "selma",
-   "trigger": "Facing the door of wing 1",
-   "direction": "curious",
-   "text": "Le Hasard. Ce qu’on trouve en cherchant autre chose."
+   "id": "r3-past",
+   "voice": "guide",
+   "trigger": "IA, the past",
+   "direction": "ironic",
+   "text": "Les machines ont appris à écrire en nous lisant. Puis elles se sont lues entre elles. Et elles ont baissé."
   },
   {
-   "id": "door-2",
-   "voice": "selma",
-   "trigger": "Facing the door of wing 2",
-   "direction": "plain",
-   "text": "Le Doute. Ce qu’on vérifie avant d’y croire."
+   "id": "r3-door",
+   "voice": "guide",
+   "trigger": "IA, the door glitches",
+   "direction": "suspicious, half a joke",
+   "text": "Avant d’entrer. Qu’est-ce qui me prouve que vous êtes humain ? Asseyez-vous. Quelqu’un a des questions."
   },
   {
-   "id": "door-3",
-   "voice": "selma",
-   "trigger": "Facing the door of wing 3",
-   "direction": "slower",
-   "text": "Le Courage. Pour des gens pas encore nés."
+   "id": "r3-done",
+   "voice": "guide",
+   "trigger": "IA restored",
+   "direction": "proud, quiet",
+   "text": "Votre cerveau tourne avec vingt watts. À votre époque, il fallait une centrale pour l’imiter."
+  },
+  {
+   "id": "r3-done-2",
+   "voice": "guide",
+   "trigger": "IA restored, after a breath",
+   "direction": "a little too quick",
+   "text": "Il a douté de moi aussi, une fois. Je suis humain. Promis."
+  },
+  {
+   "id": "r3-frag",
+   "voice": "guide",
+   "trigger": "The mug fragment",
+   "direction": "amused",
+   "text": "Mon café. Touchez. Vous voyez."
+  },
+  {
+   "id": "r4-past",
+   "voice": "guide",
+   "trigger": "Climat, the past",
+   "direction": "respectful",
+   "text": "Presque deux cents pays se sont mis d’accord. Une fois. On a encadré le stylo."
+  },
+  {
+   "id": "r4-door",
+   "voice": "guide",
+   "trigger": "Climat, the door glitches",
+   "direction": "lost",
+   "text": "Il y a une chaise à côté. Je ne sais plus pour qui."
+  },
+  {
+   "id": "r4-done",
+   "voice": "guide",
+   "trigger": "Climat restored",
+   "direction": "warm",
+   "text": "Vous venez de faire ce métier. Pas mal, pour un début."
+  },
+  {
+   "id": "r4-frag",
+   "voice": "guide",
+   "trigger": "The wet shoes fragment",
+   "direction": "low",
+   "text": "L’eau est montée jusque-là. Puis on s’est levés."
+  },
+  {
+   "id": "r5-past",
+   "voice": "guide",
+   "trigger": "Hasards heureux, the past",
+   "direction": "playful",
+   "text": "Les plus belles choses, on les a souvent faites par erreur. Statistiquement, vous êtes debout dans l’une d’elles."
+  },
+  {
+   "id": "r5-door",
+   "voice": "guide",
+   "trigger": "Hasards heureux, the door",
+   "direction": "croupier voice, light",
+   "text": "Dernière salle. Ici, tout est arrivé par chance. Voyons la vôtre."
+  },
+  {
+   "id": "r5-done",
+   "voice": "guide",
+   "trigger": "Hasards heureux restored",
+   "direction": "conspiratorial",
+   "text": "Deux accidents qui ne sont pas encore arrivés. N’y touchez pas, vous pourriez aider."
+  },
+  {
+   "id": "r5-frag",
+   "voice": "guide",
+   "trigger": "The 2031 badge fragment",
+   "direction": "remembering",
+   "text": "Le café était infect, cette nuit-là."
+  },
+  {
+   "id": "galerie",
+   "voice": "guide",
+   "trigger": "The gallery",
+   "direction": "nostalgic",
+   "text": "Vingt nuits. Je me souviens de chacune."
+  },
+  {
+   "id": "letter-ask",
+   "voice": "guide",
+   "trigger": "The office, the letter",
+   "direction": "serious, close",
+   "text": "Écrivez à 2046. Et s’il vous plaît, écrivez-le vous-même."
+  },
+  {
+   "id": "letter-sealed",
+   "voice": "guide",
+   "trigger": "The letter is sealed",
+   "direction": "soft",
+   "text": "J’en prendrai soin."
+  },
+  {
+   "id": "office-read",
+   "voice": "guide",
+   "trigger": "The office lights up",
+   "direction": "very quiet",
+   "text": "Je l’ai relue chaque année."
+  },
+  {
+   "id": "letter-empty",
+   "voice": "guide",
+   "trigger": "The office, if the letter was empty",
+   "direction": "tender",
+   "text": "Vous n’avez jamais su quoi écrire. Vous ne savez toujours pas."
+  },
+  {
+   "id": "office-skipped",
+   "voice": "guide",
+   "trigger": "A dust sheet in the office",
+   "direction": "light",
+   "text": "Des choses que vous n’avez pas vues."
+  },
+  {
+   "id": "re-look",
+   "voice": "guide",
+   "trigger": "Looks around a lot",
+   "direction": "teasing",
+   "text": "Vous cherchez déjà la sortie ?"
+  },
+  {
+   "id": "re-still20",
+   "voice": "guide",
+   "trigger": "20 s still",
+   "direction": "gentle push",
+   "text": "Toujours là ? Les souvenirs n’attendent pas."
+  },
+  {
+   "id": "re-still60",
+   "voice": "guide",
+   "trigger": "60 s still",
+   "direction": "soft",
+   "text": "Prenez votre temps. C’est vous qui oubliez."
+  },
+  {
+   "id": "re-hover",
+   "voice": "guide",
+   "trigger": "Hover without click",
+   "direction": "amused",
+   "text": "Allez-y. Ça ne mord pas. En principe."
+  },
+  {
+   "id": "re-fast",
+   "voice": "guide",
+   "trigger": "Slider moved fast",
+   "direction": "teasing",
+   "text": "Doucement. Vous sautez 2015. Tout le monde saute 2015."
+  },
+  {
+   "id": "re-back",
+   "voice": "guide",
+   "trigger": "Slider moved back",
+   "direction": "amused",
+   "text": "On recule ? Les humains adorent le passé. C’est plus sûr."
+  },
+  {
+   "id": "re-again",
+   "voice": "guide",
+   "trigger": "A room seen again",
+   "direction": "fond",
+   "text": "Nostalgique ? Moi aussi."
+  },
+  {
+   "id": "re-same",
+   "voice": "guide",
+   "trigger": "Same object four times",
+   "direction": "dry",
+   "text": "Il ne changera pas. J’ai essayé."
+  },
+  {
+   "id": "re-skip",
+   "voice": "guide",
+   "trigger": "A line skipped",
+   "direction": "dry",
+   "text": "Impoli. Mais juste."
+  },
+  {
+   "id": "re-mute",
+   "voice": "guide",
+   "trigger": "Sound turned off",
+   "direction": "deadpan",
+   "text": "Très bien. Je vais mimer."
+  },
+  {
+   "id": "re-settings",
+   "voice": "guide",
+   "trigger": "Settings opened",
+   "direction": "amused",
+   "text": "On ajuste la réalité ? Prenez votre temps."
+  },
+  {
+   "id": "re-left",
+   "voice": "guide",
+   "trigger": "A challenge left",
+   "direction": "kind",
+   "text": "Parfois, partir est la bonne idée."
+  },
+  {
+   "id": "re-failed",
+   "voice": "guide",
+   "trigger": "A challenge failed",
+   "direction": "kind",
+   "text": "Presque. L’histoire a vu pire."
+  },
+  {
+   "id": "re-done",
+   "voice": "guide",
+   "trigger": "A challenge completed",
+   "direction": "relieved",
+   "text": "Voilà. Je me souviens, maintenant."
+  },
+  {
+   "id": "re-tab",
+   "voice": "guide",
+   "trigger": "Back to the tab",
+   "direction": "pointed",
+   "text": "Vous êtes parti. Je l’ai remarqué. Je remarque toujours."
   },
   {
    "id": "unlock-1",
-   "voice": "selma",
+   "voice": "guide",
    "trigger": "A trial is won, a door opens",
    "direction": "delighted, almost a whisper",
    "text": "Une porte s’ouvre. Vous entendez ?"
   },
   {
    "id": "s1-in",
-   "voice": "selma",
+   "voice": "guide",
    "trigger": "Enters the Salon de la Roulette",
    "direction": "low, amused",
    "text": "Une année est cachée dans la roue. Elle attend."
   },
   {
    "id": "s1-win",
-   "voice": "selma",
+   "voice": "guide",
    "trigger": "The year comes out",
    "direction": "quick joy",
    "text": "La voilà. Allez voir ce qu’elle cache."
@@ -145,353 +408,17 @@
   },
   {
    "id": "s3-in",
-   "voice": "selma",
+   "voice": "guide",
    "trigger": "Enters the Atelier de Casse",
    "direction": "worried, trying to joke",
    "text": "L’atelier. Ici, on a le droit de tout casser."
   },
   {
    "id": "s3-lamp",
-   "voice": "selma",
+   "voice": "guide",
    "trigger": "The last brick breaks, the bulb falls out",
    "direction": "surprised, tender",
    "text": "Gardez-la. Elle est tiède, non ?"
-  },
-  {
-   "id": "s3-unfinished",
-   "voice": "selma",
-   "trigger": "Leaving the workshop",
-   "direction": "hurried",
-   "text": "Ce que je voulais vous dire… Plus tard."
-  },
-  {
-   "id": "hh-in",
-   "voice": "selma",
-   "trigger": "Enters Les Hasards heureux",
-   "direction": "light, amused",
-   "text": "Rien de tout ça n’était prévu."
-  },
-  {
-   "id": "hh-at",
-   "voice": "selma",
-   "trigger": "At the first sheet",
-   "direction": "playful",
-   "text": "Devinez d’abord. Le drap, ensuite."
-  },
-  {
-   "id": "hh-out",
-   "voice": "selma",
-   "trigger": "Leaving the storeroom",
-   "direction": "teasing",
-   "text": "La porte d’à côté défile depuis 2007."
-  },
-  {
-   "id": "vc-in",
-   "voice": "selma",
-   "trigger": "Enters La Vie connectée",
-   "direction": "soft",
-   "text": "Faites défiler. Il y a un bout."
-  },
-  {
-   "id": "vc-at",
-   "voice": "selma",
-   "trigger": "Halfway down the ribbon",
-   "direction": "calm",
-   "text": "Ça défile depuis 2007. Continuez."
-  },
-  {
-   "id": "pv-in",
-   "voice": "selma",
-   "trigger": "Enters La Pièce vide",
-   "direction": "plain, daylight",
-   "text": "Regardez bien. Il ne s’est rien passé."
-  },
-  {
-   "id": "pv-at",
-   "voice": "selma",
-   "trigger": "At the 2041 calendar",
-   "direction": "slow",
-   "text": "Trente cases. Rien dedans."
-  },
-  {
-   "id": "pv-out",
-   "voice": "selma",
-   "trigger": "Leaving the white room",
-   "direction": "simple, proud",
-   "text": "Ça nous a demandé trente jours."
-  },
-  {
-   "id": "vw-in",
-   "voice": "selma",
-   "trigger": "Facing the machines",
-   "direction": "low, against the hum",
-   "text": "Tout ça, pour finir une phrase."
-  },
-  {
-   "id": "vw-glass",
-   "voice": "selma",
-   "trigger": "Reading the label of the bulb under glass",
-   "direction": "puzzled",
-   "text": "Prêtée par un visiteur de 2026. On ignore lequel."
-  },
-  {
-   "id": "vw-at",
-   "voice": "selma",
-   "trigger": "At the bulb, the hum stops",
-   "direction": "almost a whisper",
-   "text": "Vingt watts. Vous en avez une pareille."
-  },
-  {
-   "id": "ch-in",
-   "voice": "selma",
-   "trigger": "Enters La Chaise de 2100",
-   "direction": "gentle, worried underneath",
-   "text": "Asseyez-vous. Elle est petite, c’est normal."
-  },
-  {
-   "id": "ch-at",
-   "voice": "selma",
-   "trigger": "Seated, the motion is read",
-   "direction": "low",
-   "text": "La motion est lue. Votez pour quelqu’un de 2100."
-  },
-  {
-   "id": "ch-out",
-   "voice": "selma",
-   "trigger": "Leaving the chamber",
-   "direction": "hurried",
-   "text": "On se dépêche. Il reste une porte."
-  },
-  {
-   "id": "cf-in",
-   "voice": "selma",
-   "trigger": "At the last door, the first time",
-   "direction": "quiet, serious",
-   "text": "Vous pouvez aussi vous arrêter là."
-  },
-  {
-   "id": "no-first",
-   "voice": "selma",
-   "trigger": "A room refuses to form, first time",
-   "direction": "searching, then losing it",
-   "text": "Il y avait quelque chose ici. Attendez. Non."
-  },
-  {
-   "id": "no-s3",
-   "voice": "selma",
-   "trigger": "The workshop is locked",
-   "direction": "matter of fact",
-   "text": "Il faut deux lumières pour cette porte."
-  },
-  {
-   "id": "no-again",
-   "voice": "selma",
-   "trigger": "Any refusal after the first",
-   "direction": "short sigh",
-   "text": "Pas encore."
-  },
-  {
-   "id": "no-out",
-   "voice": "selma",
-   "trigger": "Back in the hall after a refusal",
-   "direction": "reassuring",
-   "text": "On repassera."
-  },
-  {
-   "id": "lvl-normale",
-   "voice": "selma",
-   "trigger": "Fading set to Normale",
-   "direction": "practical",
-   "text": "Normale. Ce que vous ne regardez pas s’efface."
-  },
-  {
-   "id": "lvl-lente",
-   "voice": "selma",
-   "trigger": "Fading set to Lente",
-   "direction": "relaxed",
-   "text": "Lente. Vous avez le temps."
-  },
-  {
-   "id": "lvl-arretee",
-   "voice": "selma",
-   "trigger": "Fading set to Arrêtée",
-   "direction": "kind",
-   "text": "Arrêtée. Je garde tout pour vous."
-  },
-  {
-   "id": "oubli-1",
-   "voice": "selma",
-   "trigger": "The last door opens the first time",
-   "direction": "unsure",
-   "text": "Attendez. Cette porte, je ne la connais pas."
-  },
-  {
-   "id": "oubli-2",
-   "voice": "selma",
-   "trigger": "The site loses itself",
-   "direction": "words falling apart",
-   "text": "Le hall. Les tickets. Votre…"
-  },
-  {
-   "id": "oubli-3",
-   "voice": "selma",
-   "trigger": "Just before the black",
-   "direction": "barely audible",
-   "text": "Je ne…"
-  },
-  {
-   "id": "oubli-4",
-   "voice": "selma",
-   "trigger": "Back at the first screen, blank ticket",
-   "direction": "polite, a stranger",
-   "text": "Bonsoir. C’est votre première visite ?"
-  },
-  {
-   "id": "oubli-5",
-   "voice": "selma",
-   "trigger": "First move in the grey museum",
-   "direction": "puzzled, kind",
-   "text": "Il y a une lumière dans votre poche."
-  },
-  {
-   "id": "fin-1",
-   "voice": "selma",
-   "trigger": "The lamp is set down",
-   "direction": "soft",
-   "text": "Posez-la ici. Doucement."
-  },
-  {
-   "id": "fin-q1",
-   "voice": "selma",
-   "trigger": "Recall, wing 1",
-   "direction": "asking for help",
-   "text": "Aidez-moi. La réserve, d’abord."
-  },
-  {
-   "id": "fin-q2",
-   "voice": "selma",
-   "trigger": "Recall, wing 2",
-   "direction": "asking for help",
-   "text": "La pièce blanche, maintenant."
-  },
-  {
-   "id": "fin-q3",
-   "voice": "selma",
-   "trigger": "Recall, wing 3",
-   "direction": "asking for help",
-   "text": "Et la salle ronde."
-  },
-  {
-   "id": "fin-yes",
-   "voice": "selma",
-   "trigger": "A recall is right, a wing relights",
-   "direction": "relief",
-   "text": "Oui. Ça revient."
-  },
-  {
-   "id": "fin-hint",
-   "voice": "selma",
-   "trigger": "A recall is wrong",
-   "direction": "encouraging",
-   "text": "Presque. Cherchez encore."
-  },
-  {
-   "id": "fin-face",
-   "voice": "selma",
-   "trigger": "All three wings are back",
-   "direction": "tender, very close",
-   "text": "Vous avez oublié mon visage. Ce n’est pas grave."
-  },
-  {
-   "id": "fin-voice",
-   "voice": "selma",
-   "trigger": "Right after",
-   "direction": "tender",
-   "text": "Vous avez gardé ce que j’ai dit."
-  },
-  {
-   "id": "lamp-1",
-   "voice": "selma",
-   "trigger": "At the round door, the lamp brightens",
-   "direction": "plain, slow",
-   "text": "Cette lampe, c’est vous qui me l’avez prêtée."
-  },
-  {
-   "id": "lamp-2",
-   "voice": "selma",
-   "trigger": "Continued",
-   "direction": "plain",
-   "text": "Vingt watts. Un cerveau."
-  },
-  {
-   "id": "lamp-3",
-   "voice": "selma",
-   "trigger": "Continued",
-   "direction": "no drama",
-   "text": "L’électricité, ici, c’est vous."
-  },
-  {
-   "id": "letter",
-   "voice": "selma",
-   "trigger": "The drawer opens",
-   "direction": "encouraging",
-   "text": "Ici, personne ne vous aide."
-  },
-  {
-   "id": "stamp",
-   "voice": "selma",
-   "trigger": "The letter is stamped",
-   "direction": "satisfied",
-   "text": "Cent pour cent humain. Je range votre tiroir."
-  },
-  {
-   "id": "coat",
-   "voice": "selma",
-   "trigger": "At dawn, the coat from the cloakroom",
-   "direction": "amused, warm",
-   "text": "Votre manteau. Il attendait depuis vingt ans."
-  },
-  {
-   "id": "dawn",
-   "voice": "selma",
-   "trigger": "Dawn comes through the museum",
-   "direction": "awe, quiet",
-   "text": "L’aube. Elle n’était jamais entrée ici."
-  },
-  {
-   "id": "finish",
-   "voice": "selma",
-   "trigger": "She finishes the sentence from the desk",
-   "direction": "simple",
-   "text": "Que vous reviendrez."
-  },
-  {
-   "id": "last",
-   "voice": "selma",
-   "trigger": "Leaving, ticket 2026 → 2046",
-   "direction": "warm, simple",
-   "text": "À dans vingt ans."
-  },
-  {
-   "id": "quiz-1",
-   "voice": "selma",
-   "trigger": "An optional trial quiz opens",
-   "direction": "light",
-   "text": "Une dernière question, avant de sortir."
-  },
-  {
-   "id": "quiz-2",
-   "voice": "selma",
-   "trigger": "Optional quiz failed",
-   "direction": "kind",
-   "text": "Presque. Recommencez."
-  },
-  {
-   "id": "expo-1",
-   "voice": "selma",
-   "trigger": "Enters the temporary exhibition",
-   "direction": "fond",
-   "text": "Vingt ans de Nuit de l’Info. Ça ferme à l’aube."
   }
  ]
 }
