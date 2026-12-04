@@ -6,8 +6,9 @@ import { rooms } from '../../content/rooms'
 import { HALL, beforeDoor } from './hall'
 import type { Shotlist, Station, Vec3 } from '../camera/types'
 import { axoneStations } from './axone'
+import { galerieStations } from './galerie'
 
-export type SpaceId = 'exterior' | 'hall' | 'axone' | 'kit' | 'atmosphere' | RoomId
+export type SpaceId = 'exterior' | 'hall' | 'axone' | 'kit' | 'atmosphere' | 'galerie' | RoomId
 
 export interface Space {
   id: SpaceId
@@ -124,6 +125,7 @@ export const SPACES: Record<SpaceId, Space> = {
     entrance: false,
     color: '#ffb95a',
   },
+  galerie: { id: 'galerie', shotlist: galerieStations, light: 'night', sound: 'galerie', entrance: true, color: '#ffb95a' },
   ...(Object.fromEntries(
     ROOMS.map((id) => [id, { id, shotlist: () => roomShots(id), light: 'night', entrance: true, color: WING_COLOR[rooms[id].branch] }]),
   ) as Record<RoomId, Space>),

@@ -25,6 +25,7 @@ import { SPACES } from './spaces'
 import { Exterior } from './spaces/exterior'
 import { Hall } from './spaces/hall'
 import { Bureau } from './spaces/bureau'
+import { Galerie } from './spaces/galerie'
 import { UI } from '../content/texts'
 
 export function Museum({ room, dev = false, gallery = false }: { room: RoomId | null; dev?: boolean; gallery?: boolean }) {
@@ -75,19 +76,19 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
   useEffect(() => {
     if (shown && !useUi.getState().entered) useUi.getState().set({ entered: true })
   }, [shown])
-  const spaceId: SpaceId = shown ?? (entered || gallery ? 'hall' : 'exterior')
+  const spaceId: SpaceId = shown ?? (gallery ? 'galerie' : entered ? 'hall' : 'exterior')
   const quality = useQuality()
-  useWelcome(!shown && !dev && !capture)
+  useWelcome(!shown && !dev && !capture && !gallery)
   useIdleReactions(!capture && entered)
 
-  // the gallery: walk to its corner of the hall, the sheet opens there
+  // the gallery corridor: paper sheet with the quiz after a short walk in
   const [galleryOpen, setGalleryOpen] = useState(false)
   useEffect(() => {
     if (!gallery) return
     useUi.getState().set({ entered: true })
     const t = setTimeout(() => {
-      if (!useCamera.getState().goTo('gallery', { onArrive: () => setGalleryOpen(true) })) setGalleryOpen(true)
-    }, 600)
+      if (!useCamera.getState().goTo('mid', { onArrive: () => setGalleryOpen(true) })) setGalleryOpen(true)
+    }, 1200)
     return () => clearTimeout(t)
   }, [gallery])
 
@@ -97,7 +98,7 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
       <World capture={capture} forgotten={0} dawn={0} onReady={() => setReady(true)}>
         <group key={spaceId}>
           {!shown ? (
-            spaceId === 'exterior' ? <Exterior quality={quality} /> : <Hall />
+            spaceId === 'exterior' ? <Exterior quality={quality} /> : spaceId === 'galerie' ? <Galerie /> : <Hall />
           ) : isOffice ? (
             <Bureau />
           ) : (

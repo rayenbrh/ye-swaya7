@@ -17,6 +17,7 @@ import { Axone } from '../museum/spaces/axone'
 import { KitSet } from '../museum/spaces/kit'
 import { Exterior } from '../museum/spaces/exterior'
 import { Atmosphere, study } from '../museum/spaces/atmosphere'
+import { Galerie } from '../museum/spaces/galerie'
 import type { Vec3 } from '../museum/camera/types'
 
 function TrialShell({ id }: { id: TrialId }) {
@@ -29,6 +30,7 @@ export function SpaceScene({ id }: { id: SpaceId }) {
   if (id === 'atmosphere') return <Atmosphere />
   if (id === 'exterior') return <Exterior />
   if (id === 'hall') return <Hall />
+  if (id === 'galerie') return <Galerie />
   if (id === 'axone') return <color attach="background" args={['#000000']} />
   return (
     <group position={ROOM_CENTER}>

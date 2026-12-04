@@ -6,7 +6,7 @@ import { UI } from '../content/texts'
 import { skipLine, speak, speakAll } from '../core/speak'
 import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
-import { HeldSheet, InkLink, Stamp } from '../kit/paper'
+import { HeldSheet, InkLink, PaperButton, Stamp } from '../kit/paper'
 import { useCamera } from './camera/store'
 import { useCurator } from './Curator'
 import { Intro, OpeningScreen, allowSound } from './Intro'
@@ -79,12 +79,23 @@ export function SkipSequence() {
   )
 }
 
-/** « 20 ans de Nuit de l’Info »: the gallery, as a sheet over its corner of the hall. */
+const GALLERY_QUIZ: { q: string; choices: [string, string, string]; answer: number }[] = [
+  { q: 'En quelle année a eu lieu la première Nuit de l’Info ?', choices: ['2007', '2010', '2015'], answer: 0 },
+  { q: 'Où a commencé la première nuit ?', choices: ['Mulhouse et Sophia Antipolis', 'Paris seulement', 'En ligne'], answer: 0 },
+  { q: 'Que marque l’édition 2026 ?', choices: ['La vingtième', 'La dernière', 'La première'], answer: 0 },
+  { q: 'En 2031, une équipe invente quoi à quatre heures ?', choices: ['Une traduction de la langue des signes', 'Un vaccin', 'Un téléphone'], answer: 0 },
+]
+
+/** « 20 ans de Nuit de l’Info »: paper sheet over the corridor (quiz optional). */
 export function GallerySheet({ onClose }: { onClose: () => void }) {
+  const [quiz, setQuiz] = useState(false)
+  const [step, setStep] = useState(0)
+  const [score, setScore] = useState(0)
   useEffect(() => {
     useProgress.getState().galleryVisited()
     void speak('galerie')
   }, [])
+  const done = step >= GALLERY_QUIZ.length
   return (
     <HeldSheet title="20 ans de Nuit de l’Info" labelId="gallery-title" onClose={onClose}>
       <p><em>Ferme à l’aube.</em></p>
@@ -94,10 +105,34 @@ export function GallerySheet({ onClose }: { onClose: () => void }) {
             <Stamp tone={e.mark === 'Archives' ? 'red' : 'blue'}>{e.mark}</Stamp>
             <h3>{e.year} · {e.title}</h3>
             <p>{e.text}</p>
-            {e.source && <p className="p-cartel__source"><a href={e.source.url} target="_blank" rel="noreferrer">{e.source.title}</a></p>}
+            {e.source ? (
+              <p className="p-cartel__source"><a href={e.source.url} target="_blank" rel="noreferrer">{e.source.title}</a></p>
+            ) : e.mark === 'Archives' ? (
+              <p className="p-cartel__source">archives manquantes</p>
+            ) : null}
           </li>
         ))}
       </ol>
+      {!quiz ? (
+        <p><InkLink onClick={() => setQuiz(true)}>Quatre questions, si vous voulez</InkLink></p>
+      ) : done ? (
+        <p>Vous avez reconnu {score} sur {GALLERY_QUIZ.length} nuits.</p>
+      ) : (
+        <fieldset className="p-gallery-quiz">
+          <legend>{GALLERY_QUIZ[step].q}</legend>
+          {GALLERY_QUIZ[step].choices.map((c, i) => (
+            <PaperButton
+              key={c}
+              onClick={() => {
+                if (i === GALLERY_QUIZ[step].answer) setScore((s) => s + 1)
+                setStep((s) => s + 1)
+              }}
+            >
+              {c}
+            </PaperButton>
+          ))}
+        </fieldset>
+      )}
     </HeldSheet>
   )
 }
