@@ -24,7 +24,8 @@ export function Galerie() {
   return (
     <group>
       <color attach="background" args={[colors.night]} />
-      <ambientLight intensity={0.06} />
+      <ambientLight intensity={0.16} />
+      <hemisphereLight args={['#c8b89a', '#1a1612', 0.3]} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -8]} material={floor} receiveShadow>
         <planeGeometry args={[10, 20]} />
       </mesh>
@@ -37,9 +38,9 @@ export function Galerie() {
           </mesh>
         )
       })}
-      <LampPool position={[0, 4.5, -2]} target={[0, 1, -6]} intensity={28} angle={0.55} castShadow radius={2} />
+      <LampPool position={[0, 4.5, -2]} target={[0, 1, -6]} intensity={48} angle={0.6} castShadow radius={2.6} />
       <Html position={[0, 2.6, -1.2]} center style={{ pointerEvents: 'none' }}>
-        <p style={{ color: '#e2c28a', letterSpacing: '0.2em', fontSize: '0.85rem', margin: 0 }}>FERME À L’AUBE</p>
+        <p style={{ color: '#e2c28a', letterSpacing: '0.2em', fontSize: '0.85rem', margin: 0, textShadow: '0 1px 4px #000' }}>FERME À L’AUBE</p>
       </Html>
       {expo.map((e, i) => {
         const { pos, yaw } = along(i)
@@ -47,25 +48,34 @@ export function Galerie() {
         const missing = !e.source && e.mark === 'Archives'
         return (
           <group key={e.id} position={pos} rotation={[0, yaw, 0]}>
-            <Crescent position={[0, 2.4, 0]} size={0.35 + phase * 0.25} phase={phase} glow={0.6 + phase * 0.5} />
-            <mesh position={[0, 1.15, 0.05]} material={surface('walnut', { tint: '#3a2818' })}>
-              <boxGeometry args={[0.7, 0.9, 0.04]} />
+            {/* brass stem so the crescent is not a floating light */}
+            <mesh position={[0, 1.9, 0]} material={surface('brass')}>
+              <cylinderGeometry args={[0.02, 0.035, 1.0, 10]} />
             </mesh>
-            <Html position={[0, 1.15, 0.12]} center style={{ width: '9rem', textAlign: 'center', color: '#e6e4df', fontSize: '0.78rem' }}>
+            <mesh position={[0, 1.35, 0]} material={surface('brass')}>
+              <cylinderGeometry args={[0.12, 0.16, 0.06, 16]} />
+            </mesh>
+            <Crescent position={[0, 2.45, 0]} size={0.35 + phase * 0.25} phase={phase} glow={0.6 + phase * 0.5} />
+            <mesh position={[0, 0.7, 0.05]} material={surface('walnut', { tint: '#3a2818' })} castShadow>
+              <boxGeometry args={[0.7, 1.4, 0.06]} />
+            </mesh>
+            <mesh position={[0, 0.02, 0.1]} material={surface('walnut', { tint: '#2a1c12' })}>
+              <boxGeometry args={[0.85, 0.08, 0.4]} />
+            </mesh>
+            <Html position={[0, 0.7, 0.12]} center style={{ width: '9rem', textAlign: 'center', color: '#e6e4df', fontSize: '0.78rem' }}>
               <strong style={{ color: '#ffd59a' }}>{e.year}</strong>
               <br />
               {e.title}
               <br />
               <span style={{ color: '#8a9ab2' }}>{missing ? 'archives manquantes' : e.text}</span>
             </Html>
-            <pointLight position={[0, 2.5, 0.3]} color="#ffb95a" intensity={1.5 + phase * 3} distance={3.5} />
+            <pointLight position={[0, 2.5, 0.3]} color="#ffb95a" intensity={2 + phase * 3.5} distance={4} />
           </group>
         )
       })}
       {/* end of the corridor: 2031 is the last lamp in expo */}
-      <mesh position={[0, 0.02, -16]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.02, -16]} rotation={[-Math.PI / 2, 0, 0]} material={surface('brass')}>
         <ringGeometry args={[0.3, 0.45, 32]} />
-        <meshBasicMaterial color="#c8a266" transparent opacity={0.4} />
       </mesh>
     </group>
   )
