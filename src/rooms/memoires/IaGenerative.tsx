@@ -27,22 +27,31 @@ const REPLIES: Record<string, string> = {
 }
 
 function WordFall({ year }: { year: number }) {
-  const geo = useMemo(() => new THREE.PlaneGeometry(0.35, 0.12), [])
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.32, 0.1), [])
   const mat = useMemo(() => pearlMaterial(1), [])
-  const n = Math.min(40, 6 + Math.floor((year - 2006) * 1.5))
+  const n = Math.min(28, 6 + Math.floor((year - 2006) * 1.2))
   const positions = useMemo(() => {
-    return Array.from({ length: 40 }, (_, i) => {
-      const a = i * 1.7
-      return [Math.sin(a) * (0.4 + (i % 5) * 0.15), 2.2 - (i % 7) * 0.25, -1.2 - (i % 9) * 0.2] as [number, number, number]
+    return Array.from({ length: 28 }, (_, i) => {
+      const col = i % 7
+      const row = Math.floor(i / 7)
+      // slips of paper on a slanted desk — no hovering scraps
+      return [-1.05 + col * 0.35, 0.92 + row * 0.02, -1.55 + row * 0.28] as [number, number, number]
     })
   }, [])
   return (
     <group>
-      <Instanced geometry={geo} material={mat} positions={positions.slice(0, n)} />
-      <mesh position={[0, 0.9, -1.5]}>
-        <sphereGeometry args={[0.9, 16, 12]} />
-        <meshStandardMaterial color="#2a1830" emissive="#c9b8f0" emissiveIntensity={0.15 + (year - 2006) * 0.03} wireframe />
+      <mesh position={[0, 0.78, -1.35]} rotation={[-0.35, 0, 0]} material={surface('walnut', { tint: '#5a3a26', ao: true })} castShadow receiveShadow>
+        <boxGeometry args={[2.6, 0.06, 1.4]} />
       </mesh>
+      <mesh position={[0, 0.38, -1.0]} material={surface('walnut', { tint: '#4a3020' })} castShadow>
+        <boxGeometry args={[2.4, 0.72, 0.7]} />
+      </mesh>
+      <Instanced geometry={geo} material={mat} positions={positions.slice(0, n)} />
+      <mesh position={[0, 1.35, -2.0]}>
+        <sphereGeometry args={[0.55, 24, 18]} />
+        <meshStandardMaterial color="#2a1830" emissive="#c9b8f0" emissiveIntensity={0.2 + (year - 2006) * 0.025} roughness={0.55} metalness={0.15} transparent opacity={0.55} />
+      </mesh>
+      <pointLight position={[0, 1.6, -1.2]} color="#d4c0f0" intensity={4} distance={5} decay={2} />
     </group>
   )
 }
