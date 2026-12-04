@@ -1,6 +1,6 @@
 // The HTML layer of a room (V3): the past, the 2046 door that glitches, the challenge, the restored future.
 // No timer, no game over: leave, fail, win or crash, the memory comes back.
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { entryOf, isVisitRoom, type ChallengeId, type TrialId, type VisitRoom } from '../core/progress'
 import { useRoomContext, type TrialResult } from '../core/roomContext'
 import { navigate } from '../core/router'
@@ -14,6 +14,7 @@ import { Anchored, MemoryText as MemoryTextFx } from '../kit'
 import { forgetText, playGlitch } from '../kit/glitch'
 import { InkLink, Notice, PaperButton, Stamp } from '../kit/paper'
 import { RoomBoundary, useTrialModule } from './RoomScene'
+import type { TrialRoomModule } from '../kit'
 import { useCamera } from './camera/store'
 import { muteReactions, reaction } from './reactions'
 
@@ -115,10 +116,33 @@ export function restoreRoom(room: VisitRoom, why: 'completed' | 'left' | 'failed
 // ---------------------------------------------------------------- the challenge slot
 
 /** Loads the challenge (a team trial, or ours). « Quitter » is always there. Missing or broken: one paper button. */
+// our own challenges (rooms 2 and 4), same module contract as the team trials
+const OWN: Partial<Record<ChallengeId, () => Promise<{ default: TrialRoomModule }>>> = {
+  confinement: () => import('../rooms/confinement'),
+  chaise: () => import('../rooms/chaise'),
+}
+function useOwnModule(id: ChallengeId) {
+  const [s, set] = useState<{ mod: TrialRoomModule | null; error: boolean }>({ mod: null, error: false })
+  useEffect(() => {
+    const load = OWN[id]
+    if (!load) return
+    let alive = true
+    load()
+      .then((m) => alive && set({ mod: m.default, error: false }))
+      .catch(() => alive && set({ mod: null, error: true }))
+    return () => {
+      alive = false
+    }
+  }, [id])
+  return s
+}
+
 function ChallengeSlot({ room, challenge }: { room: VisitRoom; challenge: ChallengeId }) {
   const team = challenge.startsWith('salle') ? (challenge as TrialId) : null
-  const { mod, error } = useTrialModule(team)
-  const ctx = useRoomContext((team ?? 'salle-1') as TrialId, {
+  const teamMod = useTrialModule(team)
+  const ownMod = useOwnModule(challenge)
+  const { mod, error } = team ? teamMod : ownMod
+  const teamCtx = useRoomContext((team ?? 'salle-1') as TrialId, {
     onComplete: (_id, result?: TrialResult) => {
       if (result?.note) announce(result.note)
       restoreRoom(room, 'completed')
@@ -135,9 +159,20 @@ function ChallengeSlot({ room, challenge }: { room: VisitRoom; challenge: Challe
       <PaperButton onClick={() => restoreRoom(room, 'stand-in')}>{UI.restore}</PaperButton>
     </Notice>
   )
+  // our challenges must not borrow a team's unlock rule: complete always restores this room
+  const ctx = team
+    ? teamCtx
+    : {
+        ...teamCtx,
+        complete: (result?: TrialResult) => {
+          if (typeof result?.note === 'string') announce(result.note.slice(0, 140))
+          restoreRoom(room, 'completed')
+        },
+      }
   const Project = mod?.Project
+  const known = !!team || !!OWN[challenge]
   let body: ReactNode = standIn
-  if (team && !error) body = Project ? <RoomBoundary resetKey={team} fallback={standIn}><Project ctx={ctx} /></RoomBoundary> : <Notice>{UI.roomLoading}</Notice>
+  if (known && !error) body = Project ? <RoomBoundary resetKey={challenge} fallback={standIn}><Project ctx={ctx} /></RoomBoundary> : <Notice>{UI.roomLoading}</Notice>
   return (
     <div className="p-challenge">
       <InkLink className="p-challenge__leave no-glitch" onClick={() => restoreRoom(room, 'left')}>{UI.leave}</InkLink>
