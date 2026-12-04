@@ -813,3 +813,65 @@ body.is-arriving .cine-letterbox::before, body.is-arriving .cine-letterbox::afte
 body.is-arriving .painted-enter { opacity: 0; visibility: hidden; pointer-events: none; }
 .painted-enter { transition: opacity 1.4s ease .3s; }
 @media (prefers-reduced-motion: reduce) { body.is-arriving .painted-plate img { animation: none; } }
+
+/* the team challenges: their page fills the slot, « Quitter » stays above */
+.team-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #05080f; opacity: 0; transition: opacity .9s; }
+.team-frame.is-ready { opacity: 1; }
+.p-challenge:has(.team-frame) { z-index: 44; }
+.p-challenge:has(.team-frame) .room-stage { position: fixed; inset: 0; width: auto; max-height: none; overflow: hidden; }
+.p-challenge:has(.team-frame) > * { animation: none !important; transform: none; }
+.p-challenge__leave { padding: .1rem .7rem; }
+body:has(.team-frame) .p-corner, body:has(.team-frame) .p-back, body:has(.team-frame) .p-memory, body:has(.team-frame) .painted-spots { display: none; }
+
+/* the year says one line; the guide wears his badge; a line can be heard again */
+.painted-rail__says {
+  margin: 0 0 .7rem; text-align: center; font-family: var(--font-title, Georgia, serif); font-size: clamp(1rem, 1.6vw, 1.35rem);
+  color: #fff3dc; text-shadow: 0 0 12px #000, 0 1px 3px #000; animation: ui-rise .6s ease both;
+}
+.painted-rail:has(input:focus-visible) .painted-rail__skin { outline: 2px solid #ffd59a; outline-offset: 5px; }
+.p-badge {
+  display: inline-block; margin-right: .7em; padding: .12em .5em; font-size: .62em; letter-spacing: .06em; vertical-align: .18em;
+  color: #2a1c08; background: linear-gradient(160deg, #f3d79a, #b98c43); text-shadow: none; box-shadow: 0 1px 3px #0009;
+}
+.p-badge.is-flicker { animation: badge-flicker 1.7s steps(1) infinite; }
+@keyframes badge-flicker { 0%, 100% { opacity: 1; } 12% { opacity: .15; } 16% { opacity: .9; } 47% { opacity: .05; } 55% { opacity: 1; } 83% { opacity: .3; } 86% { opacity: 1; } }
+.p-subtitle__skip + .p-subtitle__skip { margin-left: 1.4rem; }
+.p-subtitle__again { position: fixed; z-index: 34; left: 50%; bottom: 1.2rem; translate: -50% 0; color: #e9dcc4; font-size: .85rem; min-height: 32px; pointer-events: auto; }
+.has-room .p-subtitle__again { bottom: auto; top: 4.6rem; }
+body:has(.team-frame) .p-subtitle__again, body:has(.painted-cartel) .p-subtitle__again, body:has(.p-office) .p-subtitle__again { display: none; }
+.painted-cartel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; margin: .8rem 0 0; }
+.painted-cartel__actions .painted-cartel__close { margin: 0; }
+.painted-cartel__more { animation: ui-rise .6s ease both; }
+/* the office: every thing has aged twenty years, each in its own way */
+.p-lamp__date, .p-lamp__found { display: block; margin-top: .35rem; font-size: .8rem; color: #bba47c; }
+.p-lamp__found::first-letter { text-transform: uppercase; }
+.p-lamp:not(.is-cloth) em { filter: sepia(.6); }
+.p-lamp:nth-child(2) em { transform: rotate(-1.6deg); opacity: .85; }
+.p-lamp:nth-child(3) em { letter-spacing: .04em; opacity: .78; }
+.p-lamp:nth-child(4) em { transform: rotate(1.2deg); }
+@media (prefers-reduced-motion: reduce) { .p-badge.is-flicker, .painted-rail__says { animation: none; } }
+
+/* middle widths (tablets, small windows): nothing over anything */
+@media (min-width: 601px) {
+  .has-room .p-subtitle { left: 13rem; right: 7rem; width: auto; max-width: none; translate: none; transform: none; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .is-painted .painted-rail { left: 20rem; right: 6rem; bottom: 1.6rem; width: auto; transform: none; }
+  .has-room .p-memory { max-width: 17rem; }
+  .painted-door { font-size: .74rem; padding: .35rem .5rem; }
+  .painted-door:nth-child(5) { margin-top: 2.4rem; }
+}
+.p-ticket__text { white-space: nowrap; }
+.p-ticket--torn { width: 13rem; }
+/* our own challenges: one large sheet in the middle, nothing on top of it */
+.p-challenge:not(:has(.team-frame)) .room-stage { left: 50%; right: auto; top: 4.2rem; bottom: 1.4rem; translate: -50% 0; width: min(46rem, 94vw); max-height: none; overflow: auto; scrollbar-width: thin; scrollbar-color: #8a6a3a transparent; }
+body:has(.p-challenge) .p-corner--right, body:has(.p-challenge) .p-memory, body:has(.p-challenge) .p-subtitle__again { display: none; }
+body:has(.p-challenge) .p-subtitle { top: auto; bottom: 1rem; background: radial-gradient(closest-side, #000d, #0000); }
+/* phone: the five doors in two rows, no label over another */
+@media (max-width: 700px) {
+  .painted-door:nth-child(1) { left: 20% !important; margin-top: 3.4rem; }
+  .painted-door:nth-child(2) { left: 22% !important; }
+  .painted-door:nth-child(4) { left: 76% !important; }
+  .painted-door:nth-child(5) { left: 78% !important; margin-top: 3.6rem; }
+  .painted-door:nth-child(7) { left: 50% !important; }
+}

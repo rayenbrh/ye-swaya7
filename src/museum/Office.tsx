@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { LETTER_MAX, VISIT, memory, signature, ticketName } from '../core/progress'
 import { navigate, searchParam } from '../core/router'
-import { say, skipLine, speak } from '../core/speak'
+import { say, skipLine, speak, speakAll } from '../core/speak'
 import { useProgress, useSettings } from '../core/store'
 import { setAirLayers, sfx, theme } from '../core/audio'
 import { actionCards } from '../content/rooms'
@@ -11,7 +11,6 @@ import { UI } from '../content/texts'
 import { InkLink, PaperButton, Stamp } from '../kit/paper'
 import { muteReactions } from './reactions'
 import { cue } from '../painted/cineSound'
-import type { VisitRoom } from '../core/progress'
 
 /** The office lights things up one by one: the 3D reads this. */
 export const officeStage = { value: 'write' as 'write' | 'sealed' | 'years' | 'reveal' | 'office' | 'end' }
@@ -137,7 +136,7 @@ export function OfficeOverlay() {
       st.reveal()
       setStage('end')
     } else setStage(st.p.revealed ? 'office' : st.p.letter ? 'reveal' : 'write')
-    if (!st.p.letter) setTimeout(() => void speak('letter-ask'), 1200)
+    if (!useProgress.getState().p.letter) setTimeout(() => void speak('letter-ask'), 1200)
     return () => muteReactions(false)
   }, [])
 
@@ -255,7 +254,11 @@ export function OfficeOverlay() {
     VISIT.forEach((_, i) => ts.push(window.setTimeout(() => (setLit(i + 1), sfx('filament')), 900 + i * gap)))
     ts.push(
       window.setTimeout(
-        () => void speak(useProgress.getState().p.letter?.text.trim() ? 'office-read' : 'letter-empty'),
+        () => {
+          const { p } = useProgress.getState()
+          const isMissing = VISIT.some((v) => !p.choices[v.choice])
+          void speakAll([p.letter?.text.trim() ? 'office-read' : 'letter-empty', ...(isMissing ? ['office-skipped'] : [])])
+        },
         900 + VISIT.length * gap + 1400,
       ),
     )
@@ -323,12 +326,14 @@ function Lamps({ lit, onNext }: { lit: number; onNext: () => void }) {
     <section className="p-lamps" aria-label="Le bureau">
       <ol>
         {VISIT.map((v, i) => {
-          const back = p.phases[v.room as VisitRoom] === 'restored'
           const choice = p.choices[v.choice]
+          const hasFragment = p.fragments.includes(v.fragment)
           return (
-            <li key={v.room} className={`p-lamp${i < lit ? ' is-on' : ''}${back ? '' : ' is-cloth'}`}>
-              <span className="p-lamp__title">{v.title}</span>
-              {back ? <em>{choice ? showChoice(v.choice, choice) : 'Restaurée'}</em> : <em>Sous un drap</em>}
+            <li key={v.room} className={`p-lamp${i < lit ? ' is-on' : ''}${choice ? '' : ' is-cloth'}`}>
+              <span className="p-lamp__title">{CHOICE_LABEL[v.choice]}</span>
+              <em>{choice ? showChoice(v.choice, choice) : 'Sous un drap'}</em>
+              {choice && <span className="p-lamp__date">2026</span>}
+              {hasFragment && <span className="p-lamp__found">{FRAGMENT_NAME[v.fragment]}</span>}
             </li>
           )
         })}
@@ -355,9 +360,10 @@ function TheEnd() {
             {p.choices[v.choice] && <> · <em>{showChoice(v.choice, p.choices[v.choice])}</em></>}
           </li>
         ))}
-        {p.fragments.length > 0 && <li>{p.fragments.length} {p.fragments.length > 1 ? 'objets trouvés' : 'objet trouvé'}</li>}
+        {p.fragments.map((f) => <li key={f}>Trouvé : <em>{FRAGMENT_NAME[f] ?? f}</em></li>)}
       </ol>
       <p>Mémoire {memory(p)} %.</p>
+      <p className="p-end__voices">Voix générées par une machine. Mots écrits par des humains.</p>
       <p className="p-guide__actions">
         <PaperButton onClick={downloadTicket}>{UI.download}</PaperButton>
         <PaperButton onClick={() => navigate('/credits')}>Générique</PaperButton>
@@ -367,6 +373,20 @@ function TheEnd() {
   )
 }
 
+const CHOICE_LABEL: Record<string, string> = {
+  app: 'Votre premier objet',
+  year: 'L’année où vous vous êtes arrêté',
+  word: 'Votre mot',
+  votes: 'Vos trois votes',
+  drawer: 'Votre premier tiroir',
+}
+const FRAGMENT_NAME: Record<string, string> = {
+  miroir: 'le vieux miroir',
+  'carnet-vaccin': 'le carnet de vaccination',
+  tasse: 'la tasse du guide',
+  chaussures: 'les chaussures mouillées',
+  'badge-2031': 'le badge de 2031',
+}
 const VOTE_WORDS: Record<string, string> = { pour: 'pour', contre: 'contre', pourquoi: 'je demande pourquoi' }
 /** a recorded choice, as a visitor reads it (votes are stored as "pour,contre,pourquoi") */
 function showChoice(key: string, value: string) {

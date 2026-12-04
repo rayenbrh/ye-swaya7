@@ -3,8 +3,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { isVisitRoom, OFFICE, type Phase, type RoomId, type VisitRoom } from '../core/progress'
 import { useProgress, useSettings } from '../core/store'
 import { useOfficeStage } from '../museum/Office'
-import type { SpaceId } from '../museum/spaces'
-import { ROOM_N, SPACE_TINT, roomImageKey } from './keys'
+import { ROOM_N, SPACE_TINT, roomImageKey, type SpaceId } from './keys'
 import { usePaintedSrc } from './usePaintedSrc'
 import { usePaintedYear } from './yearStore'
 import { PaintedYearRail } from './PaintedYearRail'
@@ -66,26 +65,19 @@ function Plate({
 export function PaintedBackdrop({
   space,
   room,
-  onReady,
 }: {
   space: SpaceId
   room: RoomId | null
-  onReady: () => void
 }) {
   const visit = room && isVisitRoom(room) ? room : null
   const phase = useProgress((s) => (visit ? s.p.phases[visit] : 'past'))
   const glitchMode = useProgress((s) => s.p.glitch)
   const reduced = useSettings((s) => s.reducedMotion)
   const year = usePaintedYear((s) => (visit ? s.yearOf(visit) : 2016))
-  const setYear = usePaintedYear((s) => s.setYear)
   const officeStage = useOfficeStage()
   const [fade2046, setFade2046] = useState(false)
 
   const name = imageName(space, room, visit ? phase : null)
-
-  useEffect(() => {
-    onReady()
-  }, [onReady])
 
   useEffect(() => {
     if (!visit || phase !== 'restored') {
@@ -131,9 +123,15 @@ export function PaintedBackdrop({
       )}
       <div className="painted-vignette" />
       <div className="painted-bottom" />
-      {visit && phase === 'past' && (
-        <PaintedYearRail room={visit as VisitRoom} year={year} onYear={(y) => setYear(visit, y)} />
-      )}
     </div>
   )
+}
+
+/** The time rail of a room, outside the hidden picture layer so that the keyboard and screen readers reach it. */
+export function PaintedYear({ room }: { room: VisitRoom }) {
+  const phase = useProgress((s) => s.p.phases[room])
+  const year = usePaintedYear((s) => s.yearOf(room))
+  const setYear = usePaintedYear((s) => s.setYear)
+  if (phase !== 'past') return null
+  return <PaintedYearRail room={room} year={year} onYear={(y) => setYear(room, y)} />
 }

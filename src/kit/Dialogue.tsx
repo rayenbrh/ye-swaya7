@@ -1,13 +1,15 @@
 // Subtitles: one line, no box, a soft dark halo. The speaker's name in small caps the first time only.
 // The narrator's lines appear word by word, at reading speed; the guide's line appears whole. Esc skips.
 import { useEffect, useState } from 'react'
-import { skipLine } from '../core/speak'
+import { replayLine, skipLine } from '../core/speak'
 import { readingMs } from '../core/voices'
 import { useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { forgetText } from './glitch'
 import { InkLink } from './paper'
 import { reaction } from '../museum/reactions'
+
+const REPLAY_MS = 9000
 
 const named = new Set<string>()
 
@@ -23,6 +25,8 @@ export function Dialogue() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && useUi.getState().subtitle) skip()
+      const isTyping = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement | null)?.tagName ?? '')
+      if (e.key.toLowerCase() === 'r' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) replayLine()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -38,13 +42,24 @@ export function Dialogue() {
     const id = setInterval(() => setWords((n) => (n >= all ? n : n + 1)), (readingMs(sub.text) * 0.8) / all)
     return () => clearInterval(id)
   }, [sub, narrator])
-  if (!sub) return null
+  // after a line, « Redire » stays a moment
+  const [canReplay, setCanReplay] = useState(false)
+  useEffect(() => {
+    if (sub) {
+      setCanReplay(true)
+      return
+    }
+    const t = setTimeout(() => setCanReplay(false), REPLAY_MS)
+    return () => clearTimeout(t)
+  }, [sub])
+  if (!sub) return canReplay ? <InkLink className="p-subtitle__again no-glitch" onClick={replayLine}>Redire</InkLink> : null
   const first = !named.has(sub.speaker) || words === 0
   const text = narrator ? sub.text.split(' ').slice(0, Math.max(1, words)).join(' ') : sub.text
   return (
     <div className={`p-subtitle${show ? '' : ' is-hidden'}`} role="status" aria-live="polite" key={sub.key}>
-      <p className="p-subtitle__line" aria-label={`${sub.speaker} : ${sub.text}`}>
-        {first && !narrator && <span className="p-subtitle__who" aria-hidden="true">{sub.speaker}</span>}
+      <p className="p-subtitle__line" dir="auto" aria-label={`${sub.speaker} : ${sub.text}`}>
+        {first && !narrator && sub.speaker !== 'Le guide' && <span className="p-subtitle__who" aria-hidden="true">{sub.speaker}</span>}
+        {sub.speaker === 'Le guide' && <span className={`p-badge${sub.broken || sub.id === 'r3-done-2' ? ' is-flicker' : ''}`} aria-hidden="true">Guide 100 % humain</span>}
         {sub.broken ? (
           <span className="p-subtitle__text is-broken" aria-hidden="true">{forgetText(sub.text, 0.2, sub.text.length)}</span>
         ) : (
@@ -53,6 +68,9 @@ export function Dialogue() {
       </p>
       <InkLink className="p-subtitle__skip" onClick={skip}>
         Passer
+      </InkLink>
+      <InkLink className="p-subtitle__skip" onClick={replayLine} aria-label="Redire la phrase (touche R)">
+        Redire
       </InkLink>
     </div>
   )

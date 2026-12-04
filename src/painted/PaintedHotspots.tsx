@@ -1,20 +1,18 @@
 // Three object hotspots per room + a silent fragment after restore.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { entryOf, type VisitRoom } from '../core/progress'
 import { rooms, type Cartel, type MemoryRoom } from '../content/rooms'
 import { sfx } from '../core/audio'
 import { audioguide, speak } from '../core/speak'
 import { useProgress } from '../core/store'
-import { Stamp } from '../kit/paper'
+import { InkLink, Stamp } from '../kit/paper'
+import { reaction } from '../museum/reactions'
 import { ROOM_N } from './keys'
-import { painted } from './mode'
 
-/** First exhibit choice values (same as 3D Exhibit onOpen). */
-const FIRST_CHOICE: Partial<Record<VisitRoom, string>> = {
-  'futur-1': 'Messages',
-  'passe-3': 'pour,pourquoi,pourtant',
-  'passe-1': 'whatsapp',
-}
+/** Rooms where the first object touched is remembered, and waits in the office. */
+const REMEMBERS: VisitRoom[] = ['futur-1', 'passe-1']
+
+const HOVER_MS = 1300
 
 /** Percent positions for the three archive objects. */
 const SPOTS: Record<1 | 2 | 3 | 4 | 5, { left: string; top: string }[]> = {
@@ -47,16 +45,26 @@ const SPOTS: Record<1 | 2 | 3 | 4 | 5, { left: string; top: string }[]> = {
 
 function CartelCard({ c, onClose }: { c: Cartel; onClose: () => void }) {
   const future = /2046/.test(c.mark)
+  const [isLong, setIsLong] = useState(false)
+  const close = useRef<HTMLButtonElement>(null)
   // the guide reads the label while it is open (stops when it closes)
   useEffect(() => audioguide(`c-${c.id}`), [c.id])
+  useEffect(() => {
+    close.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
-    <div className="painted-cartel paper" role="dialog" aria-labelledby={`pc-${c.id}`}>
+    <div className="painted-cartel paper" role="dialog" aria-modal="true" aria-labelledby={`pc-${c.id}`}>
       <Stamp tone={future ? 'blue' : 'red'}>{future ? 'Souvenir de 2046' : 'Archives'}</Stamp>
       <h3 id={`pc-${c.id}`}>{c.title}</h3>
       <p className="painted-cartel__who">
         {c.who}, {c.year}
       </p>
       <p>{c.text}</p>
+      {c.more && isLong && <p className="painted-cartel__more">{c.more}</p>}
       {c.source && (
         <p className="painted-cartel__src">
           <a href={c.source.url} target="_blank" rel="noreferrer">
@@ -64,9 +72,14 @@ function CartelCard({ c, onClose }: { c: Cartel; onClose: () => void }) {
           </a>
         </p>
       )}
-      <button type="button" className="painted-cartel__close" onClick={onClose}>
-        Fermer
-      </button>
+      <p className="painted-cartel__actions">
+        {c.more && !isLong && (
+          <InkLink onClick={() => { setIsLong(true); sfx('paper') }}>En savoir plus</InkLink>
+        )}
+        <button ref={close} type="button" className="painted-cartel__close" onClick={onClose}>
+          Fermer
+        </button>
+      </p>
     </div>
   )
 }
@@ -75,12 +88,43 @@ export function PaintedHotspots({ id }: { id: VisitRoom }) {
   const phase = useProgress((s) => s.p.phases[id])
   const found = useProgress((s) => s.p.fragments.includes(entryOf(id)!.fragment))
   const [open, setOpen] = useState<Cartel | null>(null)
-  if (!painted()) return null
   const room = rooms[id] as MemoryRoom
   const n = ROOM_N[id]
   const entry = entryOf(id)!
   const spots = SPOTS[n]
   const list = phase === 'restored' ? room.futur.slice(0, 3) : room.archives.slice(0, 3)
+
+  const opened = useRef<Record<string, number>>({})
+  const hover = useRef(0)
+  const trigger = useRef<HTMLElement | null>(null)
+  useEffect(() => () => clearTimeout(hover.current), [])
+
+  const openObject = (c: Cartel) => {
+    clearTimeout(hover.current)
+    trigger.current = document.activeElement as HTMLElement | null
+    opened.current = { ...opened.current, [c.id]: (opened.current[c.id] ?? 0) + 1 }
+    const st = useProgress.getState()
+    if (phase === 'past' && REMEMBERS.includes(id) && !st.p.choices[entry.choice]) st.choose(entry.choice, c.title)
+    setOpen(c)
+    sfx('paper')
+    setTimeout(() => sfx('chime'), 260)
+  }
+  const closeObject = () => {
+    if (!open) return
+    const times = opened.current[open.id] ?? 0
+    setOpen(null)
+    trigger.current?.focus()
+    reaction(times >= 3 ? 'click-same' : 'object')
+  }
+  // the mouse stays on an object without touching it
+  const onEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    clearTimeout(hover.current)
+    hover.current = window.setTimeout(() => reaction('hover'), HOVER_MS)
+  }
+
+  // 2046 is coming apart, or the challenge is on: nothing to touch in the picture
+  if (phase === 'glitch' || phase === 'challenge') return null
 
   return (
     <>
@@ -92,13 +136,9 @@ export function PaintedHotspots({ id }: { id: VisitRoom }) {
             className="painted-spot"
             style={{ left: spots[i]?.left ?? '50%', top: spots[i]?.top ?? '50%' }}
             aria-label={c.title}
-            onClick={() => {
-              if (i === 0 && phase === 'past' && FIRST_CHOICE[id] && !useProgress.getState().p.choices[entry.choice]) {
-                useProgress.getState().choose(entry.choice, FIRST_CHOICE[id]!)
-              }
-              setOpen(c)
-              sfx('paper')
-            }}
+            onPointerEnter={onEnter}
+            onPointerLeave={() => clearTimeout(hover.current)}
+            onClick={() => openObject(c)}
           >
             <i aria-hidden="true" />
             <span>{c.title}</span>
@@ -113,7 +153,7 @@ export function PaintedHotspots({ id }: { id: VisitRoom }) {
             onClick={() => {
               useProgress.getState().fragment(entry.fragment)
               sfx('paper')
-              void speak(`r${n}-frag`)
+              void speak(`r${n}-frag`).then(() => reaction('fragment'))
             }}
           >
             <i aria-hidden="true" />
@@ -122,7 +162,7 @@ export function PaintedHotspots({ id }: { id: VisitRoom }) {
       </div>
       {open && (
         <div className="painted-cartel-wrap">
-          <CartelCard c={open} onClose={() => setOpen(null)} />
+          <CartelCard c={open} onClose={closeObject} />
         </div>
       )}
     </>

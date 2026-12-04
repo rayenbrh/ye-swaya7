@@ -10,7 +10,6 @@ describe('routes', () => {
     expect(parseRoute('/memoire/piece-vide/')).toEqual({ name: 'room', room: 'passe-2' })
     expect(parseRoute('/memoire/chambre-forte')).toEqual({ name: 'room', room: 'futur-3' })
     expect(parseRoute('/memoire/nulle-part')).toEqual({ name: 'not-found' })
-    expect(parseRoute('/dev/salle/2')).toEqual({ name: 'dev-room', room: 'salle-2' })
     expect(parseRoute('/salle/4')).toEqual({ name: 'not-found' })
     expect(roomPath('futur-1')).toBe('/memoire/vie-connectee')
     expect(roomPath('salle-3')).toBe('/salle/3')

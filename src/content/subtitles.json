@@ -1,0 +1,322 @@
+{
+ "nar-3": [
+  "Here we keep what humanity got right. The list is short.",
+  "هنا نحفظ ما نجحت فيه الإنسانية. القائمة قصيرة."
+ ],
+ "nar-4": [
+  "Your memories of this place are already leaving. So walk quickly.",
+  "ذكرياتك عن هذا المكان بدأت ترحل. فأسرع الخطى."
+ ],
+ "cur-1": [
+  "Welcome. I am your guide. Human, yes. We have become rare. Like vinyl.",
+  "أهلا بك. أنا دليلك. إنسان، نعم. صرنا نادرين. مثل أسطوانات الفينيل."
+ ],
+ "cur-2": [
+  "Your face is familiar. Never mind.",
+  "وجهك يذكرني بشيء. لا عليك."
+ ],
+ "r1-door": [
+  "Now, 2046. Follow m… No. Not now. It is fading. Hold on.",
+  "والآن، 2046. اتبعن… لا. ليس الآن. إنها تمحى. اصمد."
+ ],
+ "r1-frag": [
+  "An old mirror. It takes a while to recognise people.",
+  "مرآة قديمة. تحتاج وقتا لتتعرف على الناس."
+ ],
+ "r2-door": [
+  "2041. Something happened in 2041. Help me.",
+  "2041. حدث شيء في 2041. ساعدني."
+ ],
+ "r2-frag": [
+  "Keep this. One never knows what one will want to read again.",
+  "احتفظ بهذا. لا ندري ما الذي سنود قراءته من جديد."
+ ],
+ "r3-done": [
+  "Your brain runs on twenty watts. In your day, it took a power plant to imitate it.",
+  "دماغك يعمل بعشرين واطا. في زمنك، كان تقليده يحتاج محطة كهرباء."
+ ],
+ "r3-done-2": [
+  "It doubted me too, once. I am human. I promise.",
+  "لقد شك فيّ أنا أيضا ذات مرة. أنا إنسان. أعدك."
+ ],
+ "r4-past": [
+  "Almost two hundred countries agreed. Once. We framed the pen.",
+  "قرابة مئتي بلد اتفقوا. مرة واحدة. فوضعنا القلم في إطار."
+ ],
+ "r4-door": [
+  "There is a chair beside it. I no longer know for whom.",
+  "بجانبه كرسي. لم أعد أذكر لمن."
+ ],
+ "r4-done": [
+  "You have just done that job. Not bad, for a start.",
+  "لقد مارست هذه المهنة للتو. لا بأس، كبداية."
+ ],
+ "r4-frag": [
+  "The water rose to here. Then we stood up.",
+  "وصل الماء إلى هنا. ثم نهضنا."
+ ],
+ "r5-door": [
+  "Last room. Here, everything came by luck. Let us see yours.",
+  "القاعة الأخيرة. هنا جاء كل شيء بالحظ. لنر حظك."
+ ],
+ "r5-frag": [
+  "The coffee was dreadful that night.",
+  "كانت القهوة سيئة جدا تلك الليلة."
+ ],
+ "galerie": [
+  "Twenty nights. I remember every one.",
+  "عشرون ليلة. أتذكرها كلها."
+ ],
+ "letter-sealed": [
+  "I shall keep it safe.",
+  "سأعتني بها."
+ ],
+ "office-read": [
+  "I have read it every year.",
+  "أعدت قراءتها كل عام."
+ ],
+ "letter-empty": [
+  "You never knew what to write. You still don't.",
+  "لم تعرف يوما ماذا تكتب. وما زلت لا تعرف."
+ ],
+ "re-look": [
+  "Looking for the exit already?",
+  "أتبحث عن المخرج منذ الآن؟"
+ ],
+ "re-still20": [
+  "Still there? Memories do not wait.",
+  "أما زلت هنا؟ الذكريات لا تنتظر."
+ ],
+ "re-still60": [
+  "Take your time. You are the one forgetting.",
+  "خذ وقتك. أنت من ينسى."
+ ],
+ "re-hover": [
+  "Go ahead. It does not bite. In principle.",
+  "تفضل. إنه لا يعض. مبدئيا."
+ ],
+ "re-fast": [
+  "Gently. You are skipping 2015. Everyone skips 2015.",
+  "على مهل. لقد تجاوزت 2015. الجميع يتجاوز 2015."
+ ],
+ "re-back": [
+  "Going back? Humans adore the past. It is safer.",
+  "نرجع إلى الوراء؟ البشر يعشقون الماضي. إنه أكثر أمانا."
+ ],
+ "re-same": [
+  "It will not change. I have tried.",
+  "لن يتغير. لقد حاولت."
+ ],
+ "re-skip": [
+  "Rude. But accurate.",
+  "قلة أدب. لكنها في محلها."
+ ],
+ "re-mute": [
+  "Very well. I shall mime.",
+  "حسنا جدا. سأستعمل الإشارات."
+ ],
+ "re-settings": [
+  "Adjusting reality? Take your time.",
+  "نعدل الواقع؟ خذ وقتك."
+ ],
+ "re-left": [
+  "Sometimes, leaving is the right idea.",
+  "أحيانا، الرحيل هو الفكرة الصحيحة."
+ ],
+ "re-failed": [
+  "Almost. History has seen worse.",
+  "كدت تنجح. التاريخ رأى ما هو أسوأ."
+ ],
+ "re-done": [
+  "There. Now I remember.",
+  "ها قد تذكرت الآن."
+ ],
+ "re-look-2": [
+  "None of this moves, you know. You do.",
+  "لا شيء هنا يتحرك، كما تعلم. أنت نعم."
+ ],
+ "re-still20-2": [
+  "I can wait. It is, in fact, my profession.",
+  "يمكنني الانتظار. بل هي مهنتي."
+ ],
+ "re-still20-3": [
+  "A contemplative visitor. How rare.",
+  "زائر متأمل. هذا نادر."
+ ],
+ "re-hover-2": [
+  "It has done nothing to you. Touch it.",
+  "لم يفعل لك شيئا. المسه."
+ ],
+ "re-fast-2": [
+  "You have just missed an entire summer.",
+  "لقد فاتك صيف كامل."
+ ],
+ "re-back-2": [
+  "Seeing again is already remembering.",
+  "أن ترى من جديد هو أن تتذكر."
+ ],
+ "re-again-2": [
+  "I had kept your place.",
+  "كنت قد حجزت لك مكانك."
+ ],
+ "re-same-2": [
+  "With all due respect, it has understood.",
+  "مع كل احترامي، لقد فهم."
+ ],
+ "re-skip-2": [
+  "As I was saying. Well, no.",
+  "كنت أقول إذن. لا، لا شيء."
+ ],
+ "re-skip-3": [
+  "Very good. I shall be brief.",
+  "حسن جدا. سأختصر."
+ ],
+ "re-settings-2": [
+  "An adjustment? As you please, of course.",
+  "تعديل؟ كما تحب طبعا."
+ ],
+ "re-left-2": [
+  "You left with elegance. I shall remember the elegance.",
+  "غادرت بأناقة. سأتذكر الأناقة."
+ ],
+ "re-done-2": [
+  "Fine work. I would not have dared to ask.",
+  "عمل جميل. ما كنت لأجرؤ على طلبه."
+ ],
+ "re-done-3": [
+  "One more memory back on its feet.",
+  "ذكرى أخرى تقف على قدميها."
+ ],
+ "re-tab-2": [
+  "There you are. I have touched nothing.",
+  "ها قد عدت. لم ألمس شيئا."
+ ],
+ "re-object": [
+  "It still works. Like all of us, more or less.",
+  "ما زال يعمل. مثلنا جميعا، تقريبا."
+ ],
+ "re-object-2": [
+  "Good choice. The other objects will sulk.",
+  "اختيار جيد. ستغضب بقية الأشياء."
+ ],
+ "re-frag": [
+  "You search. An excellent habit.",
+  "أنت تفتش. عادة ممتازة."
+ ],
+ "re-frag-2": [
+  "I did not know that was there. Well, yes, I did.",
+  "لم أكن أعلم أن هذا هنا. بلى، كنت أعلم."
+ ],
+ "so-still": [
+  "Take all the time you need.",
+  "خذ كل الوقت الذي تحتاجه."
+ ],
+ "so-again": [
+  "You may come back here whenever you like.",
+  "يمكنك العودة إلى هنا متى شئت."
+ ],
+ "so-tab": [
+  "This is where we were.",
+  "كنا هنا."
+ ],
+ "so-skip": [
+  "As you wish.",
+  "كما تشاء."
+ ],
+ "so-done": [
+  "Thank you.",
+  "شكرا."
+ ],
+ "so-left": [
+  "We can stop here.",
+  "يمكننا التوقف هنا."
+ ],
+ "prive-ferme": [
+  "Not yet. I am missing some memories. Yours.",
+  "ليس بعد. تنقصني ذكريات. ذكرياتك أنت."
+ ],
+ "nar-1": [
+  "You were not supposed to be here.",
+  "لم يكن من المفترض أن تكون هنا."
+ ],
+ "nar-2": [
+  "Twenty years from now, someone typed nonsense into a machine. And you fell through time.",
+  "بعد عشرين عاما، كتب أحدهم كلاما بلا معنى في آلة. فسقطت أنت عبر الزمن."
+ ],
+ "ticket": [
+  "A name for your ticket?",
+  "اسم لتذكرتك؟"
+ ],
+ "r1-past": [
+  "The smartphone. It gave a farmer a bank, a grandmother a face, and everyone a reason never to be bored again. Two good ideas out of three.",
+  "الهاتف الذكي. أعطى فلاحة مصرفا، وجدة وجها تراه، والجميع سببا كي لا يملوا أبدا. فكرتان جيدتان من ثلاث."
+ ],
+ "r1-done": [
+  "Phones still exist. They are wonderful. They simply stopped owning us.",
+  "الهواتف ما زالت موجودة. إنها رائعة. فقط توقفت عن امتلاكنا."
+ ],
+ "r2-past-1": [
+  "This room is silent on purpose. In 2020, the world stopped. Millions of people did not come back.",
+  "هذه القاعة صامتة عن قصد. في 2020 توقف العالم. ملايين الناس لم يعودوا."
+ ],
+ "r2-past-2": [
+  "A researcher had worked for decades on an idea nobody wanted to pay for. When the world needed it, she was ready.",
+  "باحثة عملت عقودا على فكرة لم يرد أحد تمويلها. وحين احتاجها العالم، كانت مستعدة."
+ ],
+ "r2-done": [
+  "Day 0, the sensors saw it. Day 2, its genome was shared. Day 5, a vaccine. Day 30, over. Nobody remembers 2041. That is the point.",
+  "اليوم 0، رصدته المجسات. اليوم 2، نشر جينومه. اليوم 5، لقاح. اليوم 30، انتهى. لا أحد يتذكر 2041. وهذا هو الهدف."
+ ],
+ "r3-past": [
+  "Machines learned to write by reading us. Then they read each other. And they got worse.",
+  "تعلمت الآلات الكتابة بقراءتنا. ثم قرأت بعضها بعضا. فتراجعت."
+ ],
+ "r3-door": [
+  "Before you go in. What proves to me that you are human? Sit down. Someone has questions.",
+  "قبل أن تدخل. ما الذي يثبت لي أنك إنسان؟ اجلس. هناك من لديه أسئلة."
+ ],
+ "r3-frag": [
+  "My coffee. Touch it. You see.",
+  "قهوتي. المسها. أرأيت."
+ ],
+ "r5-past": [
+  "The most beautiful things were often made by mistake. Statistically, you are standing in one of them.",
+  "أجمل الأشياء صنعناها غالبا بالخطأ. إحصائيا، أنت واقف داخل واحد منها."
+ ],
+ "r5-done": [
+  "Two accidents that have not happened yet. Do not touch them, you might help.",
+  "حادثان لم يقعا بعد. لا تلمسهما، فقد تساعد."
+ ],
+ "letter-ask": [
+  "Write to 2046. And please, write it yourself.",
+  "اكتب إلى 2046. ومن فضلك، اكتبها بنفسك."
+ ],
+ "office-skipped": [
+  "Things you did not see.",
+  "أشياء لم ترها."
+ ],
+ "re-again": [
+  "Nostalgic? So am I.",
+  "تشعر بالحنين؟ وأنا أيضا."
+ ],
+ "re-tab": [
+  "You left. I noticed. I always notice.",
+  "لقد غادرت. لاحظت ذلك. ألاحظ دائما."
+ ],
+ "s1-in": [
+  "A year is hidden in the wheel. It is waiting.",
+  "سنة مخبأة في العجلة. إنها تنتظر."
+ ],
+ "s2-in": [
+  "Inspector Turing-46. Sit down. You look human. Too human.",
+  "المفتش تورينغ-46. اجلس. تبدو لي إنسانا. أكثر من اللازم."
+ ],
+ "s3-in": [
+  "The workshop. Here, you may break everything.",
+  "الورشة. هنا يحق لك أن تكسر كل شيء."
+ ],
+ "x-office-nudge": [
+  "One sentence is enough. Even a crooked one.",
+  "جملة واحدة تكفي. ولو كانت مائلة."
+ ]
+}

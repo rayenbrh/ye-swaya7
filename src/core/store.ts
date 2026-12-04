@@ -144,7 +144,7 @@ export interface Settings {
   subtitles: boolean
 }
 
-const SETTINGS_KEY = 'dernier-croissant:settings:v1'
+const SETTINGS_KEY = 'dernier-croissant:settings:v2'
 const prefersReduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export const defaultSettings = (): Settings => ({

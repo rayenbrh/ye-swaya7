@@ -22,11 +22,6 @@ export type Route =
   | { name: 'redirect'; to: string }
   | { name: 'plan' }
   | { name: 'credits' }
-  | { name: 'dev' }
-  | { name: 'dev-kit' }
-  | { name: 'dev-parts' }
-  | { name: 'dev-camera'; space: string }
-  | { name: 'dev-room'; room: RoomId }
   | { name: 'not-found' }
 
 export function parseRoute(pathname: string): Route {
@@ -35,21 +30,12 @@ export function parseRoute(pathname: string): Route {
   if (path === '/plan') return { name: 'plan' }
   if (path === '/galerie') return { name: 'gallery' }
   if (path === '/credits') return { name: 'credits' }
-  if (path === '/dev') return { name: 'dev' }
-  if (path === '/dev/kit') return { name: 'dev-kit' }
-  if (path === '/dev/kit/parts') return { name: 'dev-parts' }
-  if (path === '/dev/atmosphere') return { name: 'dev-camera', space: 'atmosphere' }
-  if (path === '/dev/nerve') return { name: 'dev-camera', space: 'atmosphere-nerve' }
-  const cam = path.match(/^\/dev\/camera\/([a-z0-9-]+)$/)
-  if (cam) return { name: 'dev-camera', space: cam[1] }
   let m = path.match(/^\/salle\/([123])$/)
   if (m) return { name: 'room', room: `salle-${m[1]}` as RoomId }
   m = path.match(/^\/memoire\/([a-z0-9-]+)$/)
   if (m && BY_SLUG[m[1]]) return { name: 'room', room: BY_SLUG[m[1]] }
   m = path.match(/^\/(passe|futur)\/([123])$/)
   if (m) return { name: 'redirect', to: roomPath(`${m[1]}-${m[2]}` as MemoryId) }
-  m = path.match(/^\/dev\/salle\/([123])$/)
-  if (m) return { name: 'dev-room', room: `salle-${m[1]}` as RoomId }
   return { name: 'not-found' }
 }
 

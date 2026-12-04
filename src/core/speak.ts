@@ -3,11 +3,13 @@
 import { duck, sfx } from './audio'
 import { useProgress, useSettings } from './store'
 import { useUi } from './ui'
-import { effectOf, lineIdOf, lines, readingMs, voiceNames } from './voices'
+import { effectOf, lineIdOf, lines, readingMs, subtitleOf, voiceNames } from './voices'
 
 const exists = new Map<string, Promise<boolean>>()
 
 function fileExists(id: string): Promise<boolean> {
+  // lines that exist only in writing: no request for a recording
+  if (lines[id]?.trigger === 'écrit') return Promise.resolve(false)
   let p = exists.get(id)
   if (!p) {
     p = fetch(`/voices/${id}.mp3`, { method: 'HEAD' })
@@ -45,6 +47,14 @@ function stopCurrent() {
   c.done()
 }
 
+let lastLine: { id: string } | { text: string; speaker: string } | null = null
+
+/** Says the last line again (« Redire », key R). */
+export function replayLine() {
+  if (!lastLine) return
+  void ('id' in lastLine ? speak(lastLine.id) : say(lastLine.text, lastLine.speaker))
+}
+
 /** Skip the current line (subtitle "Passer" button and Escape). */
 export function skipLine() {
   stopCurrent()
@@ -63,11 +73,12 @@ export function speak(id: string, _opts: SpeakOptions = {}): Promise<void> {
     return Promise.resolve()
   }
   stopCurrent()
+  lastLine = { id }
   const my = ++seq
   const broken = effectOf(id) === 'lost'
   useProgress.getState().hear(id)
   useUi.getState().set({
-    subtitle: { key: my, id, speaker: voiceNames[line.voice] ?? line.voice, text: line.text, broken },
+    subtitle: { key: my, id, speaker: voiceNames[line.voice] ?? line.voice, text: subtitleOf(id, useProgress.getState().p.language), broken },
   })
   duck(true)
   return new Promise<void>((resolve) => {
@@ -171,6 +182,7 @@ export function say(text: string, speaker = 'Le guide'): Promise<void> {
   const id = lineIdOf(text)
   if (id) return speak(id)
   stopCurrent()
+  lastLine = { text, speaker }
   const my = ++seq
   useUi.getState().set({ subtitle: { key: my, id: null, speaker, text: text.slice(0, 400), broken: false } })
   return new Promise((resolve) => {

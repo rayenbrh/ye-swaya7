@@ -1,77 +1,12 @@
-// The way in: opening screen and prologue, then in the hall the narrator (word by word) and the guide stepping
-// into the light. Also the gallery sheet, the skip button, and the reactions to time and to the tab.
+// The gallery sheet, the skip button, and the reactions to time and to the tab.
 import { useEffect, useState } from 'react'
 import { expo } from '../content/rooms'
 import { UI } from '../content/texts'
-import { skipLine, speak, speakAll } from '../core/speak'
-import { useProgress, useSettings } from '../core/store'
+import { speak } from '../core/speak'
+import { useProgress } from '../core/store'
 import { useUi } from '../core/ui'
 import { HeldSheet, InkLink, PaperButton, Stamp } from '../kit/paper'
-import { useCamera } from './camera/store'
-import { useCurator } from './Curator'
-import { Intro, OpeningScreen, allowSound } from './Intro'
 import { reaction } from './reactions'
-import { painted } from '../painted/mode'
-
-/** Opening screen and prologue (first visit). */
-export function Onboarding() {
-  const warned = useSettings((s) => s.warned)
-  const introDone = useProgress((s) => s.p.heard.includes('intro:done'))
-  const entered = useUi((s) => s.entered)
-  const [film, setFilm] = useState(true)
-  // painted version: its own black opening, no 3D prologue (?3d=1 keeps the old one)
-  // painted version: no opening screen; the outside shot is the first image and « Entrer » opens the sound
-  if (painted()) return null
-  if (!warned) return <OpeningScreen onStart={(sound, f) => { setFilm(f); allowSound(sound) }} />
-  if (!introDone && !entered) return <Intro film={film} onDone={() => undefined} />
-  return null
-}
-
-/** In the hall, after the ticket: the reveal, the narrator, then the guide. Skippable. */
-export function useWelcome(active: boolean) {
-  const ticketed = useProgress((s) => s.p.ticketed)
-  const done = useProgress((s) => s.p.heard.includes('welcome:done'))
-  const station = useCamera((s) => s.station)
-  const space = useCamera((s) => s.shotlist?.space)
-  useEffect(() => {
-    if (!active || !ticketed || space !== 'hall') return
-    if (done) {
-      useCurator.getState().set({ lit: true })
-      return
-    }
-    if (station !== 'hall-1' && station !== 'hall-2') return
-    let skipped = false
-    useUi.getState().set({
-      skip: () => {
-        skipped = true
-        skipLine()
-      },
-    })
-    const run = async () => {
-      if (station === 'hall-1') {
-        await new Promise((r) => setTimeout(r, 900))
-        if (!skipped) await new Promise<void>((r) => (useCamera.getState().goTo('hall-2', { onArrive: () => r() }) ? undefined : r()))
-      }
-      if (!skipped) await speakAll(['nar-1', 'nar-2', 'nar-3', 'nar-4'])
-      // the guide steps into the light: a spotlight click, then he speaks
-      useCurator.getState().set({ lit: true })
-      if (!skipped) {
-        await new Promise((r) => setTimeout(r, 900))
-        await speakAll(['cur-1', 'cur-2'])
-      }
-      useUi.getState().set({ skip: null, welcomed: true })
-      useProgress.getState().hear('welcome:done')
-      useCamera.getState().goTo('centre')
-    }
-    void run()
-    return () => {
-      skipped = true
-      useUi.getState().set({ skip: null })
-    }
-    // the sequence runs once from where it starts
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, ticketed, done, space])
-}
 
 export function SkipSequence() {
   const skip = useUi((s) => s.skip)
@@ -152,10 +87,27 @@ export function useIdleReactions(enabled: boolean) {
       if (idle > 60000) reaction('still60')
       else if (idle > 20000) reaction('still20')
     }, 2500)
+    // a lot of looking around without touching anything
+    let travelled = 0
+    let since = 0
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      if (e.timeStamp - since > 4000) {
+        since = e.timeStamp
+        travelled = 0
+      }
+      travelled += Math.hypot(e.movementX, e.movementY)
+      if (travelled > 9000) {
+        travelled = 0
+        reaction('look')
+      }
+    }
+    addEventListener('pointermove', onMove, { passive: true })
     const onVis = () => !document.hidden && reaction('tab')
     document.addEventListener('visibilitychange', onVis)
     return () => {
       clearInterval(id)
+      removeEventListener('pointermove', onMove)
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [enabled])

@@ -1,7 +1,7 @@
 // Scripted versions of the two AI tasks. Used when there is no key, the service fails or the limit
 // is reached. They must be good enough to play the whole game: the game never blocks.
-import { enforceCroupierRules } from './aiSchema'
-import type { CroupierInput, CroupierOutput, InspecteurInput, InspecteurOutput, Verdict } from './aiSchema'
+import { enforceCroupierRules } from './aiSchema.js'
+import type { CroupierInput, CroupierOutput, InspecteurInput, InspecteurOutput, Verdict } from './aiSchema.js'
 
 const pick = <T,>(arr: T[], n: number) => arr[Math.abs(n) % arr.length]
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)

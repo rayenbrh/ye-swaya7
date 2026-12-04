@@ -10,17 +10,22 @@ import { announce } from '../core/ui'
 import { sfx, theme } from '../core/audio'
 import { UI } from '../content/texts'
 import { rooms, type Cartel, type MemoryRoom as MemoryRoomContent } from '../content/rooms'
-import { Anchored, MemoryText as MemoryTextFx } from '../kit'
+import { MemoryText as MemoryTextFx } from '../kit'
 import { forgetText, playGlitch } from '../kit/glitch'
 import { InkLink, Notice, PaperButton, Stamp } from '../kit/paper'
-import { RoomBoundary, useTrialModule } from './RoomScene'
+import { RoomBoundary, useTrialModule } from './trials'
 import type { TrialRoomModule } from '../kit'
-import { useCamera } from './camera/store'
 import { muteReactions, reaction } from './reactions'
-import { IA_REPLIES } from '../rooms/memoires/IaGenerative'
-import { useDrawerAsk } from '../rooms/memoires/HasardsHeureux'
 
-/** paper word box for room 3 (kept out of the 3D canvas) */
+/** the word box answers from this small list, never from an AI */
+const IA_REPLIES: Record<string, string> = {
+  demain: 'Demain est déjà écrit quelque part.',
+  oui: 'Oui. Ensuite vient la question.',
+  non: 'Non. Et pourtant ça continue.',
+  humain: 'Vingt watts. C’est tout.',
+}
+
+/** paper word box for room 3 */
 function WordPaper() {
   const chosen = useProgress((s) => s.p.choices.word)
   const [out, setOut] = useState(chosen ? IA_REPLIES[chosen] ?? `« ${chosen} » : une phrase locale, rien de plus.` : '')
@@ -45,49 +50,9 @@ function WordPaper() {
   )
 }
 
-/** paper question for room 5 drawers (kept out of the 3D canvas) */
-function DrawerPaper() {
-  const id = useDrawerAsk((s) => s.id)
-  const label = useDrawerAsk((s) => s.label)
-  if (!id) return null
+export function BackToMap() {
   return (
-    <div className="p-memory__word paper" role="group" aria-labelledby="drawer-ask">
-      <p id="drawer-ask">À quoi ça servait, au départ ?</p>
-      <p>{label}</p>
-      <div className="p-memory__actions">
-        <PaperButton onClick={() => useDrawerAsk.getState().confirm()}>Ouvrir</PaperButton>
-        <InkLink onClick={() => useDrawerAsk.getState().clear()}>Passer</InkLink>
-      </div>
-    </div>
-  )
-}
-
-/** Footsteps glowing on the floor: the places you can walk to from here. Real buttons, keyboard reachable. No arrows. */
-export function FloorArrows() {
-  const shotlist = useCamera((s) => s.shotlist)
-  const station = useCamera((s) => s.station)
-  const here = shotlist?.stations.find((x) => x.id === station)
-  if (!here) return null
-  return (
-    <div className="pins p-steps">
-      {here.next.map((leg) => {
-        const st = shotlist!.stations.find((x) => x.id === leg.to)
-        if (!st) return null
-        return (
-          <Anchored key={leg.to} id={`step-${leg.to}`} position={[st.eye[0], 0.05, st.eye[2]]}>
-            <button type="button" onClick={() => useCamera.getState().goTo(leg.to)} aria-label={`Aller vers ${(st.label ?? leg.to).toLowerCase()}`}>
-              <i aria-hidden="true" />
-            </button>
-          </Anchored>
-        )
-      })}
-    </div>
-  )
-}
-
-export function BackToMap({ dev }: { dev?: boolean }) {
-  return (
-    <InkLink className="p-back no-glitch" onClick={() => navigate(dev ? '/dev' : '/')}>
+    <InkLink className="p-back no-glitch" onClick={() => navigate('/')}>
       {UI.backToHall}
     </InkLink>
   )
@@ -242,7 +207,6 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
   const room = rooms[id] as MemoryRoomContent
   const entry = entryOf(id)!
   const phase = useProgress((s) => s.p.phases[id])
-  const found = useProgress((s) => s.p.fragments.includes(entry.fragment))
   const started = useRef(false)
 
   useEffect(() => {
@@ -250,8 +214,6 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
     const st = useProgress.getState()
     if (st.p.seen.includes(id)) reaction('again')
     st.see(id)
-    // the sad halves are quiet: no reactions in the past of Santé and Climat
-    muteReactions((id === 'passe-2' || id === 'passe-3') && st.p.phases[id] === 'past')
     if (started.current) return
     started.current = true
     if (st.p.phases[id] === 'past') void speakAll(PAST[id])
@@ -261,7 +223,6 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
 
   const openDoor = async () => {
     useProgress.getState().setPhase(id, 'glitch')
-    muteReactions(false)
     const glitch = useProgress.getState().p.glitch
     if (glitch !== 'arrete') void playGlitch('door', 2400, glitch === 'doux' ? 0.35 : 0.8)
     sfx('fail')
@@ -271,25 +232,17 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
   return (
     <div className="room-overlay">
       <BackToMap />
-      <FloorArrows />
       <section className="p-memory" aria-labelledby="memory-title">
         <p className="p-memory__meta">Salle {n(id)} sur 5</p>
         <h1 id="memory-title"><MemoryTextFx text={entry.title} /></h1>
         <p className="p-memory__line">{room.subtitle}</p>
         {id === 'futur-2' && phase === 'past' && <WordPaper />}
-        {id === 'passe-1' && phase === 'past' && <DrawerPaper />}
         <div className="p-memory__actions">
           {phase === 'past' && <PaperButton onClick={() => void openDoor()}>{UI.openDoor}</PaperButton>}
           {phase === 'glitch' && <PaperButton onClick={() => useProgress.getState().setPhase(id, 'challenge')}>{UI.challenge}</PaperButton>}
           {phase === 'restored' && <InkLink onClick={() => navigate('/')}>{UI.backToHall}</InkLink>}
         </div>
-        {phase === 'restored' && !found && (
-          // the fragment: small, reachable by keyboard, never announced
-          <button type="button" className="p-fragment" aria-label="Un petit objet" onClick={() => { useProgress.getState().fragment(entry.fragment); sfx('paper'); void speak(`r${n(id)}-frag`) }}>
-            <i aria-hidden="true" />
-          </button>
-        )}
-        {/* cartels stay for screen readers; Exhibit opens them in 3D when clicked */}
+        {/* cartels stay for screen readers; PaintedHotspots opens them when clicked */}
         <div className="sr-only">
           <MemoryText room={room} future={phase === 'restored' ? 'clear' : phase === 'past' ? 'hidden' : 'scrambled'} />
         </div>

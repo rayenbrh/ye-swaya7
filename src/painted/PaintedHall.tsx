@@ -4,12 +4,9 @@ import { OFFICE, type VisitRoom } from '../core/progress'
 import { navigate } from '../core/router'
 import { useProgress } from '../core/store'
 import { useUi } from '../core/ui'
-import { enterRoom } from '../museum/navigation'
-import { goToRoom } from '../museum/Paperwork'
-import { soundWanted, useSettings } from '../core/store'
-import { allowSound } from '../museum/Intro'
-import { footstep } from '../core/audio'
-import { painted } from './mode'
+import { enterRoom, isOfficeOpen } from '../museum/navigation'
+import { useSettings } from '../core/store'
+import { footstep, startHeartbeat } from '../core/audio'
 
 /** push the hall toward the door, then go (skipped under reduced motion) */
 function dive(left: string, top: string, go: () => void) {
@@ -42,7 +39,7 @@ const DOORS: { id: VisitRoom | 'galerie' | 'prive'; label: string; left: string;
 export function PaintedHallDoors() {
   const phases = useProgress((s) => s.p.phases)
   const ticketed = useProgress((s) => s.p.ticketed)
-  if (!painted() || !ticketed) return null
+  if (!ticketed) return null
   const allBack = Object.values(phases).every((x) => x === 'restored')
 
   const open = (id: (typeof DOORS)[number]['id']) => {
@@ -54,8 +51,7 @@ export function PaintedHallDoors() {
       enterRoom(OFFICE)
       return
     }
-    if (painted()) enterRoom(id)
-    else goToRoom(id)
+    enterRoom(id)
   }
 
   return (
@@ -68,7 +64,7 @@ export function PaintedHallDoors() {
             type="button"
             className={`painted-door${restored ? ' is-lit' : ''}${d.id === 'prive' ? (allBack ? ' is-private-ready' : ' is-private-dark') : ''}`}
             style={{ left: d.left, top: d.top }}
-            onClick={() => dive(d.left, d.top, () => open(d.id))}
+            onClick={() => (d.id === 'prive' && !isOfficeOpen() ? open(d.id) : dive(d.left, d.top, () => open(d.id)))}
           >
             <span className="painted-door__label">{d.label}</span>
             {restored && <span className="painted-door__punch" aria-hidden="true" />}
@@ -79,11 +75,17 @@ export function PaintedHallDoors() {
   )
 }
 
+/** Sound is allowed by the visitor's first click. */
+export function allowSound(on: boolean) {
+  useSettings.getState().set({ sound: on, warned: true })
+  if (on) startHeartbeat()
+}
+
 /** Exterior: « Entrer » opens the hall (sets entered). */
 export function PaintedEnter() {
   // the first image of the visit: close on the door light, the camera pulls back until we see the brain
   useEffect(() => {
-    if (!painted() || sessionStorage.getItem('dc:arrived')) return
+    if (sessionStorage.getItem('dc:arrived')) return
     sessionStorage.setItem('dc:arrived', '1')
     document.body.classList.add('is-arriving')
     const t = setTimeout(() => document.body.classList.remove('is-arriving'), 5200)
@@ -92,17 +94,12 @@ export function PaintedEnter() {
       document.body.classList.remove('is-arriving')
     }
   }, [])
-  if (!painted()) return null
   return (
     <div className="painted-enter">
       <button
         type="button"
         className="paper painted-enter__btn"
         onClick={() => {
-          // a returning visitor skipped the opening screen: this click is where the sound comes back
-          const st = useSettings.getState()
-          // the first click of the visit is where the browser allows sound: first visit, or the last choice
-          if (!st.sound && (!st.warned || soundWanted)) allowSound(true)
           // walk the path: three steps on stone, then the door light fills the screen
           ;[0, 420, 840].forEach((t) => setTimeout(() => footstep('stone', 0.8), t))
           dive('50%', '59%', () => useUi.getState().set({ entered: true }))

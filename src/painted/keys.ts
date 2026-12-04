@@ -1,4 +1,7 @@
-import type { VisitRoom } from '../core/progress'
+import type { RoomId, VisitRoom } from '../core/progress'
+
+/** where the visitor is: outside, the hall, the gallery, or a room */
+export type SpaceId = 'exterior' | 'hall' | 'galerie' | RoomId
 
 /** Visit order → painted room index (1..5). */
 export const ROOM_N: Record<VisitRoom, 1 | 2 | 3 | 4 | 5> = {

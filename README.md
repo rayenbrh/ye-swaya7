@@ -21,7 +21,7 @@ npx vitest run
 npm run check        # types, lint, tests, build, limites de poids
 ```
 
-Pour tester la vraie API IA en local : `npm i -g vercel`, renseigner `ANTHROPIC_API_KEY` dans `.env.local`, puis lancer `VITE_USE_AI=1 vercel dev`.
+Pour tester la vraie API IA en local : `npm i -g vercel`, renseigner `GEMINI_API_KEY` (ou `ANTHROPIC_API_KEY`) dans `.env.local`, puis lancer `VITE_USE_AI=1 vercel dev`.
 
 ## Parcours jury en 3 minutes (`?jury=1`)
 
@@ -45,6 +45,10 @@ Script détaillé minute par minute : [`docs/DEMO.md`](docs/DEMO.md).
 | Salle 4 (`passe-3`) | Le Climat | **La chaise vide** (notre défi) | `src/rooms/chaise/` | via la visite / le plan |
 | Salle 5 (`passe-1`) | Les Hasards heureux | **CGI — All in sur l’expérience utilisateur** | `src/rooms/salle-1-hasard/` | `/salle/1` |
 
+Les trois défis de l’équipe sont des pages autonomes dans `public/defis/` (`casino`, `turing`, `casse-site`). `src/kit/TeamFrame.tsx` les ouvre en plein écran dans la salle ; `public/defis/musee.js` transmet le nom, les volumes et le mode calme, puis annonce la fin. Terminer, quitter ou rater : le souvenir revient toujours.
+
+En ligne (Vercel), ajouter la variable serveur `GEMINI_API_KEY`. Sans clé, tout fonctionne avec les répliques écrites.
+
 ## Liens directs
 
 | Adresse | Contenu |
@@ -55,9 +59,8 @@ Script détaillé minute par minute : [`docs/DEMO.md`](docs/DEMO.md).
 | `/salle/3` | Accès direct au défi Capgemini (*Casse-site*, Salle 1 — *La Vie connectée*) |
 | `/memoire/vie-connectee` `/memoire/piece-vide` `/memoire/vingt-watts` `/memoire/chaise-2100` `/memoire/hasards-heureux` `/memoire/chambre-forte` | Les cinq salles et le bureau |
 | `/galerie` | Exposition temporaire *20 ans de Nuit de l’Info* |
-| `/plan` | Version catalogue complète sans 3D (accessible automatiquement sans WebGL) |
+| `/plan` | Toute la visite en texte seul |
 | `/credits` | Crédits, sources vérifiées et mentions |
-| `/dev`, `/dev/kit`, `/dev/salle/1..3` | Outils d’atelier isolés pour les équipes |
 | `/?jury=1` | Menu jury, accès libre à toutes les phases |
 
 ## Déploiement (Vercel)

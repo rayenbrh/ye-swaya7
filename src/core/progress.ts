@@ -143,7 +143,7 @@ export function writeLetter(p: Progress, text: string, card: string | null, now 
 
 /** For the jury: every missing choice gets a plausible default, so the office is never empty. */
 export function juryDefaults(p: Progress): Progress {
-  const d: Record<string, string> = { app: 'Messages', year: '2020', word: 'demain', votes: 'pour,pourquoi,pour', drawer: 'whatsapp' }
+  const d: Record<string, string> = { app: 'Tenir la tablette droite', year: '2020', word: 'demain', votes: 'pour,pourquoi,pour', drawer: 'Un statut, puis un message' }
   let next = p
   for (const [k, v] of Object.entries(d)) next = recordChoice(next, k, v)
   return next

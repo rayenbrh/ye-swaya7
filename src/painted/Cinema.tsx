@@ -8,8 +8,7 @@ import { duck, themeNote } from '../core/audio'
 import { useUi } from '../core/ui'
 import { rooms } from '../content/rooms'
 import { useOfficeStage } from '../museum/Office'
-import type { SpaceId } from '../museum/spaces'
-import { ROOM_N } from './keys'
+import { ROOM_N, type SpaceId } from './keys'
 import { bed, cue } from './cineSound'
 
 type Card = { kicker: string; title: string; years: string }

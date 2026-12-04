@@ -1,16 +1,15 @@
-// Hall welcome without the 3D camera: narrator then curator lines after the ticket.
+// Hall welcome after the ticket: narrator then curator lines after the ticket.
 import { useEffect } from 'react'
 import { skipLine, speakAll } from '../core/speak'
 import { useProgress } from '../core/store'
 import { useUi } from '../core/ui'
-import { painted } from './mode'
 
 export function usePaintedWelcome(active: boolean) {
   const ticketed = useProgress((s) => s.p.ticketed)
   const done = useProgress((s) => s.p.heard.includes('welcome:done'))
 
   useEffect(() => {
-    if (!painted() || !active || !ticketed || done) return
+    if (!active || !ticketed || done) return
     let skipped = false
     useUi.getState().set({
       skip: () => {

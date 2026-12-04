@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 
 const KB = 1024
-const LIMITS = { map: 450 * KB, trial: 150 * KB, memory: 30 * KB, roomAssets: 1024 * KB, video: 8 * 1024 * KB }
+const LIMITS = { map: 200 * KB, trial: 150 * KB, roomAssets: 1024 * KB, video: 8 * 1024 * KB }
 const dist = 'dist'
 const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'))
 const gz = (file) => gzipSync(readFileSync(join(dist, file))).length
@@ -36,9 +36,6 @@ for (const [n, dir] of [[1, 'salle-1-hasard'], [2, 'salle-2-soupcons'], [3, 'sal
   const size = existsSync(assets) ? readdirSync(assets).reduce((a, f) => a + statSync(join(assets, f)).size, 0) : 0
   report(`Assets of trial room ${n}`, size, LIMITS.roomAssets)
 }
-// the six memory rooms share one component; their unique code is the centrepieces module
-const cp = readFileSync('src/rooms/centrepieces/index.tsx')
-report('Code of one memory room (average)', gzipSync(cp).length / 6, LIMITS.memory)
 const video = 'public/video/intro.mp4'
 if (existsSync(video)) report('Intro video', statSync(video).size, LIMITS.video)
 if (failed) {

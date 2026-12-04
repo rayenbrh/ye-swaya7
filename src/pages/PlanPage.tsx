@@ -1,4 +1,4 @@
-// /plan: the museum without 3D, as the printed catalogue of the exhibition. Same rooms, same data, same ending.
+// /plan: the museum as plain text, as the printed catalogue of the exhibition. Same rooms, same data, same ending.
 import { useState } from 'react'
 import { LETTER_MAX, VISIT, entryOf, memory, signature, type TrialId, type VisitRoom } from '../core/progress'
 import { useRoomContext } from '../core/roomContext'
@@ -10,7 +10,7 @@ import { actionCards, expo, rooms, type MemoryRoom } from '../content/rooms'
 import { OPENING, UI } from '../content/texts'
 import { Dialogue } from '../kit/Dialogue'
 import { InkLink, PaperButton, Stamp } from '../kit/paper'
-import { RoomBoundary, useTrialModule } from '../museum/RoomScene'
+import { RoomBoundary, useTrialModule } from '../museum/trials'
 import { MemoryText, restoreRoom } from '../museum/RoomOverlay'
 import { AudioGuide, Notebook, Transcript } from '../museum/Paperwork'
 
@@ -147,7 +147,7 @@ export function PlanPage() {
               navigate('/')
             }}
           >
-            Aller au musée en 3D
+            Aller au musée
           </a>
         </p>
       </header>
@@ -160,7 +160,6 @@ export function PlanPage() {
               <h2>
                 {i + 1}. {v.title}
               </h2>
-              <p className="plan__meta">Défi : {v.challenge} · fragment : {v.fragment}</p>
               <YearSlider room={v.room} />
               <MemoryText room={r} future={phase === 'restored' ? 'clear' : phase === 'past' ? 'hidden' : 'scrambled'} />
               <ObjectsList room={v.room} />
@@ -177,12 +176,6 @@ export function PlanPage() {
                     >
                       {UI.challenge}
                     </PaperButton>
-                    {' '}
-                    <a href={`/salle/${v.challenge.startsWith('salle') ? v.challenge.slice(-1) : ''}`} onClick={(e) => {
-                      if (!v.challenge.startsWith('salle')) e.preventDefault()
-                    }}>
-                      {v.challenge.startsWith('salle') ? `Ouvrir /salle/${v.challenge.slice(-1)}` : 'Défi maison (bientôt)'}
-                    </a>
                   </p>
                 ))}
             </li>

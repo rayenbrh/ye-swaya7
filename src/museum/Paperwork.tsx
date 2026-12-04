@@ -7,29 +7,20 @@ import { speak } from '../core/speak'
 import { rememberedAt, storageWorks, useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { sfx, startHeartbeat, stopAll } from '../core/audio'
-import { lines } from '../core/voices'
+import { lines, subtitleOf } from '../core/voices'
 import { rooms } from '../content/rooms'
 import { UI } from '../content/texts'
 import { MoonIcon } from '../kit'
 import { HeldSheet, InkLink, Notice, PaperButton, Ticket } from '../kit/paper'
-import { useCamera } from './camera/store'
 import { enterRoom, phaseLabel } from './navigation'
 import { reaction } from './reactions'
-import { painted } from '../painted/mode'
 
-const inHall = () => useCamera.getState().shotlist?.space === 'hall'
 /** the room the guide suggests next: the first not restored, in order */
 export const suggested = (p = useProgress.getState().p): VisitRoom | null => VISIT.find((v) => p.phases[v.room] !== 'restored')?.room ?? null
 
-/** Walk to a room: in the hall, to its door first; elsewhere, straight there. */
+/** Go to a room, from the plan. */
 export function goToRoom(id: RoomId) {
-  const reduced = useSettings.getState().reducedMotion
   useUi.getState().set({ panel: null })
-  const i = VISIT.findIndex((v) => v.room === id)
-  if (inHall() && !reduced && i >= 0) {
-    if (useCamera.getState().goTo(`d${i + 1}`, { onArrive: () => setTimeout(() => enterRoom(id), 400) })) return
-  }
-  if (inHall() && !reduced && id === OFFICE && useCamera.getState().goTo('prive', { onArrive: () => setTimeout(() => enterRoom(id), 400) })) return
   enterRoom(id)
 }
 
@@ -55,13 +46,10 @@ export function usePaperKeys() {
 
 export function TicketDesk() {
   const ticketed = useProgress((s) => s.p.ticketed)
-  const station = useCamera((s) => s.station)
-  const space = useCamera((s) => s.shotlist?.space)
   const [name, setName] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const entered = useUi((s) => s.entered)
-  // painted mode has no camera: the desk is simply the first thing in the hall
-  const show = !ticketed && (painted() ? entered : space === 'hall' && station === 'hall-1')
+  const show = !ticketed && entered
   useEffect(() => {
     if (!show) return
     sfx('paper')
@@ -139,7 +127,7 @@ export function TicketCorner() {
   const welcomed = p.heard.includes('welcome:done')
   const atHall = useUi((s) => s.entered) && location.pathname === '/'
   useEffect(() => {
-    if (!painted() || !welcomed || !atHall || localStorage.getItem('dc:ticket-taught')) return
+    if (!welcomed || !atHall || localStorage.getItem('dc:ticket-taught')) return
     // after the hall's title card (3 s); marked as taught only when it really opens
     const open = setTimeout(() => {
       if (localStorage.getItem('dc:ticket-taught') || useUi.getState().panel) return
@@ -317,7 +305,7 @@ export function AudioGuide() {
       {vol('volFx', 'Effets')}
       {vol('volAmbience', 'Ambiance')}
       <label>Sous-titres<input type="checkbox" checked={s.subtitles} onChange={(e) => s.set({ subtitles: e.target.checked })} /></label>
-      <label>Langue
+      <label>Langue des sous-titres
         <select value={p.language} onChange={(e) => useProgress.getState().setLanguage(e.target.value as typeof p.language)}>
           <option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option>
         </select>
@@ -333,11 +321,6 @@ export function AudioGuide() {
           <option value={1}>100 %</option><option value={1.25}>125 %</option><option value={1.5}>150 %</option><option value={2}>200 %</option>
         </select>
       </label>
-      <label>Qualité de l’image
-        <select value={s.quality} onChange={(e) => s.set({ quality: e.target.value as typeof s.quality })}>
-          <option value="auto">Automatique</option><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option>
-        </select>
-      </label>
       <p className="p-guide__actions">
         <PaperButton onClick={() => useUi.getState().set({ panel: 'transcript' })}>Transcription</PaperButton>
         <PaperButton onClick={() => navigate('/plan')}>{UI.plain}</PaperButton>
@@ -351,6 +334,7 @@ export function AudioGuide() {
 export function Transcript() {
   const open = useUi((s) => s.panel === 'transcript')
   const heard = useProgress((s) => s.p.heard)
+  const language = useProgress((s) => s.p.language)
   if (!open) return null
   const said = heard.filter((id) => lines[id])
   return (
@@ -358,40 +342,10 @@ export function Transcript() {
       {said.length === 0 && <p>{UI.notebookEmpty}</p>}
       <ol className="p-transcript">
         {said.map((id) => (
-          <li key={id}><strong>{lines[id].voice === 'narrateur' ? 'Narrateur' : lines[id].voice === 'inspecteur' ? 'Inspecteur' : 'Le guide'}</strong> {lines[id].text}</li>
+          <li key={id}><strong>{lines[id].voice === 'narrateur' ? 'Narrateur' : lines[id].voice === 'inspecteur' ? 'Inspecteur' : 'Le guide'}</strong> <span dir="auto">{subtitleOf(id, language)}</span></li>
         ))}
       </ol>
     </HeldSheet>
-  )
-}
-
-// ---------------------------------------------------------------- at a door of the hall: its plaque
-
-export function DoorPlaque() {
-  const station = useCamera((s) => s.station)
-  const space = useCamera((s) => s.shotlist?.space)
-  const p = useProgress((s) => s.p)
-  if (space !== 'hall' || !p.ticketed) return null
-  const m = /^d([1-5])$/.exec(station ?? '')
-  if (station === 'prive')
-    return (
-      <aside className="p-plaque paper" aria-labelledby="plaque-title">
-        <h2 id="plaque-title" className="ink">Privé</h2>
-        <p>Une petite porte, sans plaque. La lumière est allumée derrière.</p>
-        <PaperButton onClick={() => enterRoom(OFFICE)}>{UI.enter}</PaperButton>
-      </aside>
-    )
-  if (!m) return null
-  const v = VISIT[Number(m[1]) - 1]
-  const next = suggested(p)
-  return (
-    <aside className="p-plaque paper" aria-labelledby="plaque-title">
-      <h2 id="plaque-title" className="ink">{v.title}</h2>
-      <p>{rooms[v.room].subtitle}</p>
-      <p><small>{phaseLabel(p.phases[v.room])}{v.room === next ? ` · ${UI.suggested}` : ''}</small></p>
-      <PaperButton onClick={() => enterRoom(v.room)}>{UI.enter}</PaperButton>
-      <p><InkLink onClick={() => useCamera.getState().goTo('centre')}>Revenir sous le lustre</InkLink></p>
-    </aside>
   )
 }
 

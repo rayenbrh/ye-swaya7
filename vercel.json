@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/((?!api/|assets/|fonts/|video/|voices/|favicon|og-image|robots).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|fonts/|video/|voices/|defis/|audio/|painted/|favicon|og-image|robots).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

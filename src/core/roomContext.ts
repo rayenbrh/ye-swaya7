@@ -131,9 +131,7 @@ export interface ProjectProps {
 
 export interface TrialRoomModule {
   config: RoomConfig
-  /** 3D set inside TrialRoom (furnished, lit) */
-  Scene: React.ComponentType<ProjectProps>
-  /** the team's project, an HTML layer over the 3D stage */
+  /** the team's project, an HTML layer over the painted room */
   Project: React.ComponentType<ProjectProps>
   /** v1.1: optional, only played when config.quiz is true */
   quiz?: import('./quiz').RoomQuiz

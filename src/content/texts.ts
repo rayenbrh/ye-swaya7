@@ -5,7 +5,7 @@ export const OPENING = 'Vous l’avez visité. Vous êtes en train de l’oublie
 
 export const UI = {
   enter: 'Entrer',
-  plain: 'Sans la 3D',
+  plain: 'En texte seul',
   pass: 'Passer',
   backToHall: 'Retour au hall',
   restoration: 'Ce défi dort. Le souvenir revient quand même.',
@@ -29,7 +29,6 @@ export const UI = {
   hintPlan: 'P déplie le plan.',
   aiOffline: 'Le guide parle de mémoire, sans réseau.',
   storageOff: 'Ce navigateur n’enregistre rien. La visite tient en mémoire.',
-  noWebgl: 'Ce navigateur ne montre pas la 3D. Voici le plan.',
   suggested: 'Le guide propose',
   walkAgain: 'Revenir',
   download: 'Télécharger le billet',
