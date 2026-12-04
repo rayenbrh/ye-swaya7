@@ -2,7 +2,8 @@
 // A small mixer (voice, steps, objects, air, music) into a limiter; one generated reverb per space, crossfaded;
 // an air bed per space in layers that can be taken away one by one (the Grand Oubli); a five-note theme.
 // Voice files are played through here only (see speak.ts). It starts only after a gesture and pauses with the tab.
-import { useSettings } from './store'
+import { memory } from './progress'
+import { useProgress, useSettings } from './store'
 import type { VoiceEffect } from './voices'
 
 let ctx: AudioContext | null = null
@@ -107,6 +108,14 @@ const SPACES: Record<string, SpaceSound> = {
   hall: { tail: 6, wet: 0.42, bright: 2400, air: [{ freq: 140, q: 0.7, vol: 0.05, lfo: 0.03 }, { freq: 620, q: 1.2, vol: 0.012, lfo: 0.05 }, { freq: 2600, q: 2, vol: 0.004, lfo: 0.11 }], bell: true },
   axone: { tail: 1.2, wet: 0.22, bright: 1200, air: [{ freq: 70, q: 0.9, vol: 0.06, lfo: 0.4 }] },
   room: { tail: 0.7, wet: 0.16, bright: 3000, air: [{ freq: 200, q: 0.7, vol: 0.035, lfo: 0.04 }, { freq: 900, q: 1, vol: 0.008, lfo: 0.09 }] },
+  // visit rooms (V3): city, heart→birds, server hum, waves, music box, office silence, gallery applause
+  'futur-1': { tail: 1.4, wet: 0.2, bright: 3200, air: [{ freq: 480, q: 0.8, vol: 0.04, lfo: 0.11 }, { freq: 1800, q: 1.4, vol: 0.015, lfo: 0.22 }, { freq: 90, q: 0.6, vol: 0.03, lfo: 0.05 }] },
+  'passe-2': { tail: 2.0, wet: 0.18, bright: 1600, air: [{ freq: 52, q: 1.4, vol: 0.045, lfo: 1.35 }, { freq: 2400, q: 0.7, vol: 0.01, lfo: 0.35 }], bell: true },
+  'futur-2': { tail: 0.9, wet: 0.14, bright: 4000, air: [{ freq: 110, q: 2.2, vol: 0.05, lfo: 0.55 }, { freq: 880, q: 3, vol: 0.012, lfo: 0.9 }, { freq: 3400, q: 4, vol: 0.004, lfo: 1.6 }] },
+  'passe-3': { tail: 3.5, wet: 0.28, bright: 900, air: [{ freq: 90, q: 0.5, vol: 0.055, lfo: 0.08 }, { freq: 220, q: 0.7, vol: 0.03, lfo: 0.12 }, { freq: 700, q: 0.9, vol: 0.01, lfo: 0.18 }] },
+  'passe-1': { tail: 1.6, wet: 0.22, bright: 2200, air: [{ freq: 392, q: 6, vol: 0.02, lfo: 0.04 }, { freq: 588, q: 5, vol: 0.012, lfo: 0.06 }, { freq: 160, q: 0.8, vol: 0.025, lfo: 0.05 }] },
+  'futur-3': { tail: 0.35, wet: 0.04, bright: 600, air: [] },
+  galerie: { tail: 4.5, wet: 0.35, bright: 2800, air: [{ freq: 300, q: 0.6, vol: 0.03, lfo: 0.04 }, { freq: 1200, q: 1, vol: 0.01, lfo: 0.09 }], bell: true },
 }
 
 let reverb: { conv: ConvolverNode; gain: GainNode } | null = null
@@ -383,10 +392,13 @@ export function sfx(kind: Sfx) {
     s.start(at)
   }
   switch (kind) {
-    case 'chime':
-      // something comes back: one low warm note
-      feltNote(THEME[0] / 2, t, 0.07, out)
+    case 'chime': {
+      // restore: a warm note that rises with each +20 % of memory
+      const step = Math.max(0, Math.min(5, Math.round(memory(useProgress.getState().p) / 20)))
+      feltNote(THEME[Math.min(THEME.length - 1, step)] / 2, t, 0.08, out)
+      if (step > 0) feltNote(THEME[Math.min(THEME.length - 1, step)], t + 0.35, 0.05, out)
       break
+    }
     case 'door':
       // weight: a low wooden knock and the air moving
       tone(58, t, 1.1, 0.12, 'triangle')
