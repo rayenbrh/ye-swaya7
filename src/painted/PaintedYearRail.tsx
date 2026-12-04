@@ -66,7 +66,7 @@ export function PaintedYearRail({
   return (
     <>
       <p className="painted-year" aria-hidden="true">
-        {Math.round(smooth)}
+        <span key={Math.round(smooth)} className="painted-year__n">{Math.round(smooth)}</span>
       </p>
       <div className="painted-rail no-glitch time-rail" role="group" aria-label="Ligne du temps, 2006 à 2026">
         <div className="painted-rail__skin" aria-hidden="true">

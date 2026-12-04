@@ -359,3 +359,232 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .is-painted .paper { background: linear-gradient(170deg, #f2e9d6f2, #ece2ccf0 55%, #ddd0b3ee); }
 }
+
+/* ================= film layer (Cinema.tsx) ================= */
+
+/* arrival push-in: each new plate settles like a camera landing */
+.painted-plate:not(.painted-under):not(.painted-over) { animation: painted-arrive 2.4s cubic-bezier(.2,.7,.2,1) backwards; }
+.painted-plate:not(.painted-under):not(.painted-over)::after {
+  content: ''; position: absolute; inset: 0; background: #000; pointer-events: none;
+  animation: painted-arrive-dark 1.8s ease forwards;
+}
+@keyframes painted-arrive { from { transform: scale(1.16); } to { transform: none; } }
+@keyframes painted-arrive-dark { from { opacity: 1; } to { opacity: 0; } }
+
+/* year flip on the big backdrop year */
+.painted-year__n { display: inline-block; animation: year-flip .35s ease-out both; }
+@keyframes year-flip {
+  from { transform: translateY(-.12em); filter: blur(5px); opacity: .3; }
+  to { transform: none; filter: none; opacity: 1; }
+}
+
+/* grain + gate weave + flicker, always on, very quiet */
+.cine-film {
+  position: fixed; inset: -10%; z-index: 40; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .085; mix-blend-mode: overlay;
+  animation: cine-grain .5s steps(5) infinite, cine-flicker 6s linear infinite;
+}
+.cine-film::after {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 55%, #000 120%);
+  opacity: .55;
+}
+.cine-film.is-still { animation: none; }
+@keyframes cine-grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+@keyframes cine-flicker { 0%, 100% { opacity: .085; } 47% { opacity: .07; } 50% { opacity: .11; } 53% { opacity: .08; } }
+
+/* letterbox for the big moments */
+.cine-letterbox::before, .cine-letterbox::after {
+  content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 41;
+  pointer-events: none; transition: height 1.4s cubic-bezier(.6,0,.2,1);
+}
+.cine-letterbox::before { top: 0; }
+.cine-letterbox::after { bottom: 0; }
+.cine-letterbox.is-on::before, .cine-letterbox.is-on::after { height: 9vh; }
+
+/* shared bars that close in for cards and tears */
+.cine-bars::before, .cine-bars::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 12vh; background: #000;
+  animation: cine-bars-in .6s cubic-bezier(.6,0,.2,1) both;
+}
+.cine-bars::before { top: 0; transform-origin: top; }
+.cine-bars::after { bottom: 0; transform-origin: bottom; }
+@keyframes cine-bars-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* title card between places */
+.cine-card {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; text-align: center; gap: .6rem;
+  background: radial-gradient(ellipse at 50% 50%, #0d0a07f0, #000 75%);
+  color: #f2e6cf; cursor: pointer;
+  animation: cine-card-life 3s ease both;
+}
+.cine-card.is-quick { animation-duration: .7s; }
+.cine-card p { margin: 0; position: relative; }
+.cine-card__kicker {
+  font-size: .8rem; letter-spacing: .5em; text-transform: uppercase; color: #c9a86a;
+  animation: cine-rise 1s ease .35s both;
+}
+.cine-card__title {
+  font-family: var(--font-title, Georgia, serif); font-size: clamp(2.6rem, 7vw, 6rem); line-height: 1.05;
+  letter-spacing: .02em; text-shadow: 0 0 40px #ffcf8a33;
+  animation: cine-title 2.2s cubic-bezier(.2,.7,.2,1) .45s both;
+}
+.cine-card__years {
+  font-variant-numeric: tabular-nums; letter-spacing: .35em; color: #e9c98d; font-size: 1.05rem;
+  animation: cine-rise 1s ease .9s both;
+}
+.cine-card__years::before, .cine-card__years::after {
+  content: ''; display: inline-block; width: 3.5rem; height: 1px; background: #c9a86a88; vertical-align: middle; margin: 0 1rem;
+}
+.cine-card.is-quick * { animation-duration: .3s; animation-delay: 0s; }
+@keyframes cine-card-life { 0% { opacity: 0; } 14% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cine-rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+@keyframes cine-title {
+  from { opacity: 0; letter-spacing: .3em; filter: blur(10px); }
+  to { opacity: 1; letter-spacing: .02em; filter: none; }
+}
+
+/* 2046 tears open: scanlines, RGB split, max 3 flashes per second */
+.cine-tear {
+  position: fixed; inset: 0; z-index: 62; pointer-events: none; display: grid; place-items: center;
+  background: #02050acc; animation: cine-tear-life 1.95s steps(1) both, cine-shake .12s steps(2) 6;
+}
+.cine-tear__scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 3px);
+  animation: cine-roll 1.2s linear infinite;
+}
+.cine-tear__scan::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 18vh; top: -20vh;
+  background: linear-gradient(transparent, #7fe7ff22, transparent);
+  animation: cine-band 1.1s linear infinite;
+}
+.cine-tear__year {
+  position: relative; margin: 0; font-family: var(--font-title, Georgia, serif);
+  font-size: clamp(5rem, 20vw, 15rem); font-variant-numeric: tabular-nums; color: #f4f1ea;
+  text-shadow: -.04em 0 #ff2d55cc, .04em 0 #22e4ffcc;
+  animation: cine-split .16s steps(2) infinite;
+}
+.cine-tear__year::before {
+  content: attr(data-y); position: absolute; inset: 0; color: #22e4ff;
+  clip-path: inset(40% 0 44% 0); transform: translateX(.06em); opacity: .8;
+  animation: cine-slice .3s steps(3) infinite;
+}
+.cine-tear.is-soft { animation: cine-tear-life 1.95s ease both; }
+.cine-tear.is-soft .cine-tear__year, .cine-tear.is-soft .cine-tear__year::before,
+.cine-tear.is-soft .cine-tear__scan, .cine-tear.is-soft .cine-tear__scan::after { animation: none; text-shadow: none; }
+@keyframes cine-tear-life {
+  0% { opacity: 0; } 4% { opacity: 1; background-color: #dff6ffaa; } 8% { background-color: #02050acc; }
+  40% { background-color: #02050acc; } 42% { background-color: #ffe0e066; } 46% { background-color: #02050acc; }
+  92% { opacity: 1; } 100% { opacity: 0; }
+}
+@keyframes cine-shake { 0% { transform: translate(-6px, 2px); } 100% { transform: translate(5px, -3px); } }
+@keyframes cine-roll { to { background-position: 0 60px; } }
+@keyframes cine-band { to { top: 110vh; } }
+@keyframes cine-split {
+  0% { text-shadow: -.04em 0 #ff2d55cc, .04em 0 #22e4ffcc; transform: skewX(0); }
+  100% { text-shadow: .07em 0 #ff2d55cc, -.05em 0 #22e4ffcc; transform: skewX(-4deg); }
+}
+@keyframes cine-slice {
+  0% { clip-path: inset(40% 0 44% 0); transform: translateX(.06em); }
+  50% { clip-path: inset(12% 0 70% 0); transform: translateX(-.08em); }
+  100% { clip-path: inset(66% 0 18% 0); transform: translateX(.04em); }
+}
+
+/* the memory comes back: a warm band of light crosses, then the stamp */
+.cine-restore { position: fixed; inset: 0; z-index: 58; pointer-events: none; overflow: hidden; display: grid; place-items: center; }
+.cine-restore__sweep {
+  position: absolute; top: -20%; bottom: -20%; width: 45vw; left: -50vw;
+  background: linear-gradient(100deg, transparent, #ffd38a00 20%, #ffe3ad66 50%, #ffd38a00 80%, transparent);
+  mix-blend-mode: screen; filter: blur(8px); transform: skewX(-14deg);
+  animation: cine-sweep 1.8s cubic-bezier(.5,0,.3,1) both;
+}
+.cine-restore::before {
+  content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #ffdca055, transparent 60%);
+  animation: cine-bloom 2.6s ease both;
+}
+.cine-restore__stamp {
+  position: relative; margin: 0; display: grid; gap: .2rem; text-align: center; padding: .8rem 1.6rem;
+  border: 2px solid #e9c98d; color: #ffe9c2; background: #1a120acc; border-radius: 4px;
+  letter-spacing: .25em; text-transform: uppercase; font-size: .85rem;
+  animation: cine-stamp 2.6s cubic-bezier(.2,1.4,.4,1) .7s both;
+}
+.cine-restore__stamp strong { font-family: var(--font-title, Georgia, serif); font-size: 2.2rem; letter-spacing: .05em; }
+@keyframes cine-sweep { from { left: -50vw; } to { left: 110vw; } }
+@keyframes cine-bloom { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cine-stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-8deg); } 18% { opacity: 1; transform: scale(1) rotate(-3deg); }
+  80% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; transform: scale(.96) rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-plate, .painted-year__n, .cine-film, .cine-tear, .cine-tear *, .cine-restore__sweep { animation: none !important; }
+}
+
+/* ================= the game UI moves like the film ================= */
+
+/* hall doors: arrive one after another, each arch breathes light */
+.painted-door { animation: ui-rise .9s cubic-bezier(.2,.7,.2,1) backwards; transition: transform .35s ease, box-shadow .35s ease, letter-spacing .35s ease; }
+.painted-door:nth-child(1) { animation-delay: .5s; }
+.painted-door:nth-child(2) { animation-delay: .65s; }
+.painted-door:nth-child(3) { animation-delay: .8s; }
+.painted-door:nth-child(4) { animation-delay: .95s; }
+.painted-door:nth-child(5) { animation-delay: 1.1s; }
+.painted-door:nth-child(6) { animation-delay: 1.3s; }
+.painted-door:nth-child(7) { animation-delay: 1.45s; }
+.painted-door::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 9rem; height: 9rem; translate: -50% -50%; z-index: -1;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #ffcf8a55, #ffb95a1a 45%, transparent 70%);
+  animation: door-breathe 3.6s ease-in-out infinite;
+}
+.painted-door:nth-child(odd)::before { animation-delay: -1.8s; }
+.painted-door.is-lit::before { background: radial-gradient(circle, #ffe2a888, #ffb95a33 45%, transparent 70%); }
+.painted-door:hover, .painted-door:focus-visible {
+  transform: translate(-50%, -50%) translateY(-4px) scale(1.06);
+  box-shadow: 0 0 28px #ffcf8a99, 0 6px 20px #000a; letter-spacing: .03em;
+}
+@keyframes door-breathe { 0%, 100% { opacity: .45; scale: .85; } 50% { opacity: 1; scale: 1.1; } }
+@keyframes ui-rise { from { opacity: 0; translate: 0 1rem; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: none; } }
+
+/* walking into a door: the hall pushes toward it and goes dark */
+.painted-root.is-diving .painted-plate { transform-origin: var(--dive-x, 50%) var(--dive-y, 50%); animation: painted-dive .75s cubic-bezier(.6,0,.9,.4) forwards; }
+.painted-root.is-diving::after { content: ''; position: absolute; inset: 0; background: #000; animation: painted-dive-dark .75s ease-in forwards; }
+.is-diving-ui .painted-doors, .is-diving-ui .painted-spots { opacity: 0; transition: opacity .3s; }
+@keyframes painted-dive { to { transform: scale(2.2); filter: blur(3px); } }
+@keyframes painted-dive-dark { 0%, 40% { opacity: 0; } 100% { opacity: 1; } }
+
+/* object hotspots: pop in, a ring pings like sonar */
+.painted-spot { animation: ui-pop .7s cubic-bezier(.2,1.5,.4,1) backwards; }
+.painted-spot:nth-child(2) { animation-delay: .2s; }
+.painted-spot:nth-child(3) { animation-delay: .4s; }
+.painted-spot:nth-child(4) { animation-delay: .6s; }
+.painted-spot:nth-child(n+5) { animation-delay: .8s; }
+.painted-spot i { position: relative; transition: transform .25s ease; }
+.painted-spot i::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #ffd7a0;
+  animation: spot-ping 2.4s ease-out infinite;
+}
+.painted-spot:hover i, .painted-spot:focus-visible i { transform: scale(1.5); }
+.painted-spot span { opacity: .85; transition: opacity .25s, letter-spacing .25s; }
+.painted-spot:hover span { opacity: 1; letter-spacing: .04em; }
+@keyframes ui-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+@keyframes spot-ping { 0% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 3.2; } }
+
+/* object cards unfold like paper, subtitles and notebook slide in */
+.painted-cartel { animation: ui-unfold .6s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 0; }
+@keyframes ui-unfold { from { opacity: 0; transform: perspective(900px) rotateX(-55deg) translateY(-.5rem); } to { opacity: 1; transform: none; } }
+.is-painted .p-subtitle { animation: ui-rise .7s cubic-bezier(.2,.7,.2,1) backwards; }
+.is-painted .p-memory { animation: ui-slide 1s cubic-bezier(.2,.7,.2,1) .4s backwards; }
+.is-painted .p-challenge > * { animation: ui-rise .8s cubic-bezier(.2,.7,.2,1) .2s backwards; }
+@keyframes ui-slide { from { opacity: 0; translate: -2rem 0; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-door, .painted-door::before, .painted-spot, .painted-spot i::after, .painted-cartel,
+  .is-painted .p-subtitle, .is-painted .p-memory, .is-painted .p-challenge > * { animation: none !important; }
+  .painted-root.is-diving .painted-plate { animation: none; }
+}

@@ -5,7 +5,23 @@ import { useProgress } from '../core/store'
 import { useUi } from '../core/ui'
 import { enterRoom } from '../museum/navigation'
 import { goToRoom } from '../museum/Paperwork'
+import { useSettings } from '../core/store'
 import { painted } from './mode'
+
+/** push the hall toward the door, then go (skipped under reduced motion) */
+function dive(left: string, top: string, go: () => void) {
+  const root = document.querySelector<HTMLElement>('.painted-root')
+  if (!root || useSettings.getState().reducedMotion) return go()
+  root.style.setProperty('--dive-x', left)
+  root.style.setProperty('--dive-y', top)
+  root.classList.add('is-diving')
+  document.body.classList.add('is-diving-ui')
+  setTimeout(() => {
+    go()
+    root.classList.remove('is-diving')
+    document.body.classList.remove('is-diving-ui')
+  }, 720)
+}
 
 /** Percent positions along the painted hall arc (tune when the image lands). */
 const DOORS: { id: VisitRoom | 'galerie' | 'prive'; label: string; left: string; top: string }[] = [
@@ -48,7 +64,7 @@ export function PaintedHallDoors() {
             type="button"
             className={`painted-door${restored ? ' is-lit' : ''}`}
             style={{ left: d.left, top: d.top }}
-            onClick={() => open(d.id)}
+            onClick={() => dive(d.left, d.top, () => open(d.id))}
           >
             <span className="painted-door__label">{d.label}</span>
             {restored && <span className="painted-door__punch" aria-hidden="true" />}

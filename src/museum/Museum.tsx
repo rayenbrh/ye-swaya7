@@ -29,6 +29,7 @@ import { Galerie } from './spaces/galerie'
 import { UI } from '../content/texts'
 import { painted } from '../painted/mode'
 import { PaintedBackdrop } from '../painted/PaintedBackdrop'
+import { Cinema } from '../painted/Cinema'
 import { PaintedEnter, PaintedHallDoors } from '../painted/PaintedHall'
 import { PaintedHotspots } from '../painted/PaintedHotspots'
 import { usePaintedWelcome } from '../painted/PaintedWelcome'
@@ -103,7 +104,10 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
   return (
     <div ref={setRoot} className={`museum${shown ? ' has-room' : ''}${isPainted ? ' is-painted' : ''}`}>
       {isPainted ? (
-        <PaintedBackdrop space={spaceId} room={shown} onReady={() => setReady(true)} />
+        <>
+          <PaintedBackdrop space={spaceId} room={shown} onReady={() => setReady(true)} />
+          <Cinema space={spaceId} room={shown} />
+        </>
       ) : (
         <World capture={capture} forgotten={0} dawn={0} onReady={() => setReady(true)}>
           <group key={spaceId}>

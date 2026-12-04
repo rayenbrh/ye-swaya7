@@ -127,7 +127,7 @@ export function PaintedBackdrop({
           />
         </>
       ) : (
-        <Plate name={name} broken={broken} style={pastFilter ? { filter: pastFilter } : undefined} />
+        <Plate key={name} name={name} broken={broken} style={pastFilter ? { filter: pastFilter } : undefined} />
       )}
       <div className="painted-vignette" />
       <div className="painted-bottom" />
