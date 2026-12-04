@@ -185,3 +185,66 @@
 /* museum hosts the painted layer under overlays */
 .museum.is-painted .world { display: none; }
 .museum.is-painted .loader { display: none; }
+.museum.is-painted .pins { display: none; }
+
+/* exterior enter */
+.painted-enter {
+  position: fixed;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  z-index: 35;
+  pointer-events: auto;
+}
+.painted-enter__btn {
+  min-height: 48px;
+  min-width: 9rem;
+  padding: 0.7rem 1.6rem;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-title, Georgia, serif);
+  font-size: 1.15rem;
+  color: var(--p-ink, #2a1f14);
+}
+
+/* hall door hotspots */
+.painted-doors {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.painted-door {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid #c8a26666;
+  background: linear-gradient(180deg, #ece2ccdd, #ddd0b3cc);
+  color: #2a1f14;
+  font: 0.85rem/1.2 var(--font-title, Georgia, serif);
+  box-shadow: 0 2px 12px #0008;
+  border-radius: 2px;
+}
+.painted-door.is-lit {
+  box-shadow: 0 0 16px #ffb95a88, 0 2px 12px #0008;
+  border-color: #ffd59a;
+}
+.painted-door__label { display: block; white-space: nowrap; }
+.painted-door__punch {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.35rem;
+  border-radius: 50%;
+  background: #9a3a24;
+  vertical-align: middle;
+}
+@media (max-width: 700px) {
+  .painted-door { font-size: 0.72rem; padding: 0.35rem 0.5rem; }
+  .painted-door__label { max-width: 6.5rem; white-space: normal; }
+}

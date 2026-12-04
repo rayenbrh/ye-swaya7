@@ -1,0 +1,74 @@
+// Hall hotspots over the painted plate: five rooms, Galerie, Privé.
+import { OFFICE, type VisitRoom } from '../core/progress'
+import { navigate } from '../core/router'
+import { useProgress } from '../core/store'
+import { useUi } from '../core/ui'
+import { enterRoom } from '../museum/navigation'
+import { goToRoom } from '../museum/Paperwork'
+import { painted } from './mode'
+
+/** Percent positions along the painted hall arc (tune when the image lands). */
+const DOORS: { id: VisitRoom | 'galerie' | 'prive'; label: string; left: string; top: string }[] = [
+  { id: 'futur-1', label: '1. La Vie connectée', left: '12%', top: '48%' },
+  { id: 'passe-2', label: '2. La Santé', left: '28%', top: '42%' },
+  { id: 'futur-2', label: '3. L’IA générative', left: '50%', top: '38%' },
+  { id: 'passe-3', label: '4. Le Climat', left: '72%', top: '42%' },
+  { id: 'passe-1', label: '5. Les Hasards heureux', left: '88%', top: '48%' },
+  { id: 'galerie', label: 'Galerie', left: '18%', top: '68%' },
+  { id: 'prive', label: 'Privé', left: '82%', top: '68%' },
+]
+
+export function PaintedHallDoors() {
+  const phases = useProgress((s) => s.p.phases)
+  const ticketed = useProgress((s) => s.p.ticketed)
+  if (!painted() || !ticketed) return null
+
+  const open = (id: (typeof DOORS)[number]['id']) => {
+    if (id === 'galerie') {
+      navigate('/galerie')
+      return
+    }
+    if (id === 'prive') {
+      enterRoom(OFFICE)
+      return
+    }
+    if (painted()) enterRoom(id)
+    else goToRoom(id)
+  }
+
+  return (
+    <nav className="painted-doors" aria-label="Portes des salles">
+      {DOORS.map((d) => {
+        const restored = d.id !== 'galerie' && d.id !== 'prive' && phases[d.id as VisitRoom] === 'restored'
+        return (
+          <button
+            key={d.id}
+            type="button"
+            className={`painted-door${restored ? ' is-lit' : ''}`}
+            style={{ left: d.left, top: d.top }}
+            onClick={() => open(d.id)}
+          >
+            <span className="painted-door__label">{d.label}</span>
+            {restored && <span className="painted-door__punch" aria-hidden="true" />}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** Exterior: « Entrer » opens the hall (sets entered). */
+export function PaintedEnter() {
+  if (!painted()) return null
+  return (
+    <div className="painted-enter">
+      <button
+        type="button"
+        className="paper painted-enter__btn"
+        onClick={() => useUi.getState().set({ entered: true })}
+      >
+        Entrer
+      </button>
+    </div>
+  )
+}

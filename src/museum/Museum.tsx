@@ -29,6 +29,8 @@ import { Galerie } from './spaces/galerie'
 import { UI } from '../content/texts'
 import { painted } from '../painted/mode'
 import { PaintedBackdrop } from '../painted/PaintedBackdrop'
+import { PaintedEnter, PaintedHallDoors } from '../painted/PaintedHall'
+import { usePaintedWelcome } from '../painted/PaintedWelcome'
 
 export function Museum({ room, dev = false, gallery = false }: { room: RoomId | null; dev?: boolean; gallery?: boolean }) {
   // screenshots: ?capture=first-frame or ?station=<space>.<id> hide the whole interface
@@ -72,7 +74,7 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
   }, [])
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
-  useCameraInput(root, !capture)
+  useCameraInput(root, !capture && !isPainted)
   usePaperKeys()
   const entered = useUi((s) => s.entered)
   // back from a room, the visitor is inside: '/' is the hall
@@ -81,7 +83,8 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
   }, [shown])
   const spaceId: SpaceId = shown ?? (gallery ? 'galerie' : entered ? 'hall' : 'exterior')
   const quality = useQuality()
-  useWelcome(!shown && !dev && !capture && !gallery)
+  useWelcome(!isPainted && !shown && !dev && !capture && !gallery)
+  usePaintedWelcome(isPainted && !shown && entered && !dev && !capture && !gallery)
   useIdleReactions(!capture && entered)
 
   // the gallery corridor: paper sheet with the quiz after a short walk in
@@ -129,6 +132,8 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
       )}
       {!capture && (
         <>
+          {isPainted && !shown && !entered && <PaintedEnter />}
+          {isPainted && !shown && entered && <PaintedHallDoors />}
           {!shown && entered && (
             <>
               <TicketDesk />
