@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { rooms, type MemoryRoom } from '../../content/rooms'
 import type { VisitRoom } from '../../core/progress'
-import { Instanced, darkMaterial, pearlMaterial } from '../../kit'
+import { Instanced, Pedestal, pearlMaterial } from '../../kit'
 import { surface } from '../../kit/three/surface'
 import { useCamera } from '../../museum/camera/store'
 import { Exhibit } from './Exhibit'
@@ -126,12 +126,19 @@ function Past() {
   const { year } = useVisit()
   return (
     <group>
+      <hemisphereLight args={['#c8b8a0', '#1a1410', 0.4]} />
       <DrawerWall year={year} />
-      {DRAWERS.map((d, i) => (
-        <GuessDrawer key={d.id} archiveId={d.id} pos={OBJECTS[i].pos} openYear={d.year} />
-      ))}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={pearlMaterial(0.4)}>
-        <circleGeometry args={[0.3, 24]} />
+      {DRAWERS.map((d, i) => {
+        const [x, , z] = OBJECTS[i].pos
+        return (
+          <group key={d.id}>
+            <Pedestal position={[x, 0, z]} height={0.78} />
+            <GuessDrawer archiveId={d.id} pos={[x, 0.95, z]} openYear={d.year} />
+          </group>
+        )
+      })}
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={surface('brass')}>
+        <circleGeometry args={[0.28, 24]} />
       </mesh>
     </group>
   )
@@ -145,11 +152,14 @@ function Future() {
         { x: -1.2, title: '2031 · 4 h', text: 'Nuit de l’Info' },
         { x: 1.2, title: 'Linéaire A', text: 'Un bug utile' },
       ].map((c) => (
-        <group key={c.x} position={[c.x, 0.5, 0]}>
-          <mesh material={darkMaterial()}>
-            <boxGeometry args={[1.1, 0.9, 0.9]} />
+        <group key={c.x} position={[c.x, 0, 0]}>
+          <mesh position={[0, 0.45, 0]} material={surface('walnut', { tint: '#3a2618' })} castShadow>
+            <boxGeometry args={[1.1, 0.9, 0.7]} />
           </mesh>
-          <Html position={[0, 0.7, 0.5]} center style={{ color: '#c9d3e0', fontSize: '0.8rem', textAlign: 'center' }}>
+          <mesh position={[0, 0.02, 0]} material={surface('walnut', { tint: '#2e1e14' })}>
+            <boxGeometry args={[1.2, 0.08, 0.8]} />
+          </mesh>
+          <Html position={[0, 1.05, 0.4]} center style={{ color: '#c9d3e0', fontSize: '0.8rem', textAlign: 'center', textShadow: '0 1px 4px #000' }}>
             <div>
               {c.title}
               <br />
@@ -158,6 +168,7 @@ function Future() {
           </Html>
         </group>
       ))}
+      <Pedestal position={[0, 0, -1.8]} height={0.72} />
       <Exhibit cartel={room.futur[0]} position={[0, 0.9, -1.8]}>
         <mesh material={surface('paper')}><boxGeometry args={[0.4, 0.5, 0.02]} /></mesh>
       </Exhibit>
