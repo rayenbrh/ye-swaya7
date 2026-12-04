@@ -18,6 +18,7 @@ import type { TrialRoomModule } from '../kit'
 import { useCamera } from './camera/store'
 import { muteReactions, reaction } from './reactions'
 import { IA_REPLIES } from '../rooms/memoires/IaGenerative'
+import { useDrawerAsk } from '../rooms/memoires/HasardsHeureux'
 
 /** paper word box for room 3 (kept out of the 3D canvas) */
 function WordPaper() {
@@ -41,6 +42,23 @@ function WordPaper() {
       <input id="ia-word" name="w" maxLength={24} disabled={!!chosen} defaultValue={chosen ?? ''} />
       {out && <p>{out}</p>}
     </form>
+  )
+}
+
+/** paper question for room 5 drawers (kept out of the 3D canvas) */
+function DrawerPaper() {
+  const id = useDrawerAsk((s) => s.id)
+  const label = useDrawerAsk((s) => s.label)
+  if (!id) return null
+  return (
+    <div className="p-memory__word paper" role="group" aria-labelledby="drawer-ask">
+      <p id="drawer-ask">À quoi ça servait, au départ ?</p>
+      <p>{label}</p>
+      <div className="p-memory__actions">
+        <PaperButton onClick={() => useDrawerAsk.getState().confirm()}>Ouvrir</PaperButton>
+        <InkLink onClick={() => useDrawerAsk.getState().clear()}>Passer</InkLink>
+      </div>
+    </div>
   )
 }
 
@@ -248,6 +266,7 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
         <h1 id="memory-title"><MemoryTextFx text={entry.title} /></h1>
         <p className="p-memory__line">{room.subtitle}</p>
         {id === 'futur-2' && phase === 'past' && <WordPaper />}
+        {id === 'passe-1' && phase === 'past' && <DrawerPaper />}
         <div className="p-memory__actions">
           {phase === 'past' && <PaperButton onClick={() => void openDoor()}>{UI.openDoor}</PaperButton>}
           {phase === 'glitch' && <PaperButton onClick={() => useProgress.getState().setPhase(id, 'challenge')}>{UI.challenge}</PaperButton>}
