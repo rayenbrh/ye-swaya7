@@ -1,0 +1,19 @@
+Bienvenue. Je suis votre guide. Humain, oui. On est devenus rares. Comme le vinyle.
+<break time="2.5s" />
+Votre tête me dit quelque chose. Laissez.
+<break time="2.5s" />
+Un nom pour votre billet ?
+<break time="2.5s" />
+Le smartphone. Il a donné une banque à une paysanne, un visage à une grand-mère, et à tous une raison de ne plus s’ennuyer. Deux bonnes idées sur trois.
+<break time="2.5s" />
+Maintenant, 2046. Suivez-m… Non. Pas maintenant. Ça s’efface. Tenez bon.
+<break time="2.5s" />
+Les téléphones existent toujours. Ils sont formidables. Ils ont juste arrêté de nous posséder.
+<break time="2.5s" />
+Vieux miroir. Il met du temps à reconnaître les gens.
+<break time="2.5s" />
+Cette salle est silencieuse exprès. En 2020, le monde s’est arrêté. Des millions de gens ne sont pas revenus.
+<break time="2.5s" />
+Une chercheuse travaillait depuis des décennies sur une idée que personne ne voulait payer. Quand le monde en a eu besoin, elle était prête.
+<break time="2.5s" />
+2041. Il s’est passé quelque chose en 2041. Aidez-moi.

@@ -1,0 +1,19 @@
+On ajuste la réalité ? Prenez votre temps.
+<break time="2.5s" />
+Parfois, partir est la bonne idée.
+<break time="2.5s" />
+Presque. L’histoire a vu pire.
+<break time="2.5s" />
+Voilà. Je me souviens, maintenant.
+<break time="2.5s" />
+Vous êtes parti. Je l’ai remarqué. Je remarque toujours.
+<break time="2.5s" />
+Une porte s’ouvre. Vous entendez ?
+<break time="2.5s" />
+Une année est cachée dans la roue. Elle attend.
+<break time="2.5s" />
+La voilà. Allez voir ce qu’elle cache.
+<break time="2.5s" />
+L’atelier. Ici, on a le droit de tout casser.
+<break time="2.5s" />
+Gardez-la. Elle est tiède, non ?

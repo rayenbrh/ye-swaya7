@@ -19,7 +19,9 @@
     "shots": "node scripts/shots.mjs",
     "premiere-image": "node scripts/premiere.mjs",
     "video": "node scripts/video.mjs",
-    "voices:tts": "python scripts/tts-voices.py"
+    "voices:tts": "python scripts/tts-voices.py",
+    "voices:batches": "node scripts/eleven-batches.mjs",
+    "voices:cut": "node scripts/eleven-cut.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.60.0",

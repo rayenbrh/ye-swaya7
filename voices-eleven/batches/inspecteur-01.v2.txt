@@ -1,0 +1,19 @@
+Inspecteur Turing-46. Asseyez-vous. Vous m’avez l’air humain. Trop.
+<break time="2.5s" />
+Suivante. Sans réfléchir, si possible.
+<break time="2.5s" />
+Tamponné. Humain ou pas, vous passez.
+<break time="2.5s" />
+Commençons simple. Qu’est-ce que vous avez mangé ce soir ?
+<break time="2.5s" />
+Café ou thé, le matin ? Répondez sans réfléchir.
+<break time="2.5s" />
+Racontez-moi un souvenir d’enfance. Un petit. Avec une odeur dedans.
+<break time="2.5s" />
+Quel est le dernier truc qui vous a énervé, vraiment énervé ?
+<break time="2.5s" />
+Tout à l’heure, vous m’avez dit que vous preniez du café le matin. C’est bien ça ?
+<break time="2.5s" />
+Tout à l’heure, vous m’avez dit que vous preniez du thé le matin. C’est bien ça ?
+<break time="2.5s" />
+Tout à l’heure, vous m’avez dit que vous ne buviez rien le matin. C’est bien ça ?

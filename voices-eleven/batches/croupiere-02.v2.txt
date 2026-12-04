@@ -1,0 +1,5 @@
+Tiens. La roue tourne autrement, maintenant.
+<break time="2.5s" />
+Quelque chose a changé. Je l’entends dans la bille.
+<break time="2.5s" />
+Elle est tombée. Je n’ai rien vu, rien dit.

@@ -1,0 +1,37 @@
+[dry] [polite] [formal] Inspecteur Turing-46. Asseyez-vous. Vous m’avez l’air humain. Trop.
+
+[long pause]
+
+[flat] Suivante. Sans réfléchir, si possible.
+
+[long pause]
+
+[kind] [slowly] Tamponné. Humain ou pas, vous passez.
+
+[long pause]
+
+[gently] [sly] Commençons simple. Qu’est-ce que vous avez mangé ce soir ?
+
+[long pause]
+
+[quickly] Café ou thé, le matin ? Répondez sans réfléchir.
+
+[long pause]
+
+[curious] [slowly] Racontez-moi un souvenir d’enfance. Un petit. Avec une odeur dedans.
+
+[long pause]
+
+[intimate] [interested] Quel est le dernier truc qui vous a énervé, vraiment énervé ?
+
+[long pause]
+
+[innocent] [pretending] Tout à l’heure, vous m’avez dit que vous preniez du café le matin. C’est bien ça ?
+
+[long pause]
+
+[innocent] [pretending] Tout à l’heure, vous m’avez dit que vous preniez du thé le matin. C’est bien ça ?
+
+[long pause]
+
+[innocent] [pretending] Tout à l’heure, vous m’avez dit que vous ne buviez rien le matin. C’est bien ça ?

@@ -1,0 +1,19 @@
+Dernière salle. Ici, tout est arrivé par chance. Voyons la vôtre.
+<break time="2.5s" />
+Faites vos jeux. Ici, on ne mise que du temps.
+<break time="2.5s" />
+Bonsoir. La roue est lente ce soir, comme moi.
+<break time="2.5s" />
+La roue a de la mémoire. Elle vous attend.
+<break time="2.5s" />
+Pas cette fois. L’année ne sortira pas toute seule.
+<break time="2.5s" />
+Rien. Les années aiment qu’on fasse quelque chose pour elles.
+<break time="2.5s" />
+Encore raté. Je commence à vous apprécier.
+<break time="2.5s" />
+Relisez bien : « La lampe verte voit tout. Elle n’aime pas être vue. »
+<break time="2.5s" />
+« La lampe verte voit tout. Elle n’aime pas être vue. » Ne cherchez pas loin. C’est dans ce salon.
+<break time="2.5s" />
+« La lampe verte voit tout. Elle n’aime pas être vue. » Prenez-le au pied de la lettre, et faites-le.

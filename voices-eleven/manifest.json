@@ -1,0 +1,530 @@
+{
+ "batches": [
+  {
+   "name": "narrateur-01",
+   "voice": "narrateur",
+   "lines": [
+    {
+     "id": "nar-1",
+     "text": "Vous n’étiez pas censé être là.",
+     "tone": "Narrateur, slow, close, documentary"
+    },
+    {
+     "id": "nar-2",
+     "text": "Dans vingt ans, quelqu’un a tapé n’importe quoi dans une machine. Et vous êtes tombé à travers le temps.",
+     "tone": "Narrateur, calm"
+    },
+    {
+     "id": "nar-3",
+     "text": "Ici, on garde ce que l’humanité a réussi. La liste est courte.",
+     "tone": "Narrateur, calm, a little warm"
+    },
+    {
+     "id": "nar-4",
+     "text": "Vos souvenirs de cet endroit s’en vont déjà. Alors marchez vite.",
+     "tone": "Narrateur, lower, urgent without hurry"
+    }
+   ]
+  },
+  {
+   "name": "guide-01",
+   "voice": "guide",
+   "lines": [
+    {
+     "id": "cur-1",
+     "text": "Bienvenue. Je suis votre guide. Humain, oui. On est devenus rares. Comme le vinyle.",
+     "tone": "Le guide, dry humour, warm"
+    },
+    {
+     "id": "cur-2",
+     "text": "Votre tête me dit quelque chose. Laissez.",
+     "tone": "Le guide, puzzled, then lets it go"
+    },
+    {
+     "id": "ticket",
+     "text": "Un nom pour votre billet ?",
+     "tone": "Le guide, light"
+    },
+    {
+     "id": "r1-past",
+     "text": "Le smartphone. Il a donné une banque à une paysanne, un visage à une grand-mère, et à tous une raison de ne plus s’ennuyer. Deux bonnes idées sur trois.",
+     "tone": "Le guide, amused"
+    },
+    {
+     "id": "r1-door",
+     "text": "Maintenant, 2046. Suivez-m… Non. Pas maintenant. Ça s’efface. Tenez bon.",
+     "tone": "Le guide, breaking off"
+    },
+    {
+     "id": "r1-done",
+     "text": "Les téléphones existent toujours. Ils sont formidables. Ils ont juste arrêté de nous posséder.",
+     "tone": "Le guide, relieved, light"
+    },
+    {
+     "id": "r1-frag",
+     "text": "Vieux miroir. Il met du temps à reconnaître les gens.",
+     "tone": "Le guide, aside"
+    },
+    {
+     "id": "r2-past-1",
+     "text": "Cette salle est silencieuse exprès. En 2020, le monde s’est arrêté. Des millions de gens ne sont pas revenus.",
+     "tone": "Le guide, quiet, no joke"
+    },
+    {
+     "id": "r2-past-2",
+     "text": "Une chercheuse travaillait depuis des décennies sur une idée que personne ne voulait payer. Quand le monde en a eu besoin, elle était prête.",
+     "tone": "Le guide, quiet, admiring"
+    },
+    {
+     "id": "r2-door",
+     "text": "2041. Il s’est passé quelque chose en 2041. Aidez-moi.",
+     "tone": "Le guide, worried"
+    }
+   ]
+  },
+  {
+   "name": "guide-02",
+   "voice": "guide",
+   "lines": [
+    {
+     "id": "r2-done",
+     "text": "Jour 0, les capteurs l’ont vu. Jour 2, son génome était partagé. Jour 5, un vaccin. Jour 30, fini. Personne ne se souvient de 2041. C’est le but.",
+     "tone": "Le guide, plain, counting days"
+    },
+    {
+     "id": "r2-frag",
+     "text": "Gardez ça. On ne sait jamais ce qu’on voudra relire.",
+     "tone": "Le guide, gentle"
+    },
+    {
+     "id": "r3-past",
+     "text": "Les machines ont appris à écrire en nous lisant. Puis elles se sont lues entre elles. Et elles ont baissé.",
+     "tone": "Le guide, ironic"
+    },
+    {
+     "id": "r3-door",
+     "text": "Avant d’entrer. Qu’est-ce qui me prouve que vous êtes humain ? Asseyez-vous. Quelqu’un a des questions.",
+     "tone": "Le guide, suspicious, half a joke"
+    },
+    {
+     "id": "r3-done",
+     "text": "Votre cerveau tourne avec vingt watts. À votre époque, il fallait une centrale pour l’imiter.",
+     "tone": "Le guide, proud, quiet"
+    },
+    {
+     "id": "r3-done-2",
+     "text": "Il a douté de moi aussi, une fois. Je suis humain. Promis.",
+     "tone": "Le guide, a little too quick"
+    },
+    {
+     "id": "r3-frag",
+     "text": "Mon café. Touchez. Vous voyez.",
+     "tone": "Le guide, amused"
+    },
+    {
+     "id": "r4-past",
+     "text": "Presque deux cents pays se sont mis d’accord. Une fois. On a encadré le stylo.",
+     "tone": "Le guide, respectful"
+    },
+    {
+     "id": "r4-door",
+     "text": "Il y a une chaise à côté. Je ne sais plus pour qui.",
+     "tone": "Le guide, lost"
+    },
+    {
+     "id": "r4-done",
+     "text": "Vous venez de faire ce métier. Pas mal, pour un début.",
+     "tone": "Le guide, warm"
+    }
+   ]
+  },
+  {
+   "name": "guide-03",
+   "voice": "guide",
+   "lines": [
+    {
+     "id": "r4-frag",
+     "text": "L’eau est montée jusque-là. Puis on s’est levés.",
+     "tone": "Le guide, low"
+    },
+    {
+     "id": "r5-past",
+     "text": "Les plus belles choses, on les a souvent faites par erreur. Statistiquement, vous êtes debout dans l’une d’elles.",
+     "tone": "Le guide, playful"
+    },
+    {
+     "id": "r5-done",
+     "text": "Deux accidents qui ne sont pas encore arrivés. N’y touchez pas, vous pourriez aider.",
+     "tone": "Le guide, conspiratorial"
+    },
+    {
+     "id": "r5-frag",
+     "text": "Le café était infect, cette nuit-là.",
+     "tone": "Le guide, remembering"
+    },
+    {
+     "id": "galerie",
+     "text": "Vingt nuits. Je me souviens de chacune.",
+     "tone": "Le guide, nostalgic"
+    },
+    {
+     "id": "letter-ask",
+     "text": "Écrivez à 2046. Et s’il vous plaît, écrivez-le vous-même.",
+     "tone": "Le guide, serious, close"
+    },
+    {
+     "id": "letter-sealed",
+     "text": "J’en prendrai soin.",
+     "tone": "Le guide, soft"
+    },
+    {
+     "id": "office-read",
+     "text": "Je l’ai relue chaque année.",
+     "tone": "Le guide, very quiet"
+    },
+    {
+     "id": "letter-empty",
+     "text": "Vous n’avez jamais su quoi écrire. Vous ne savez toujours pas.",
+     "tone": "Le guide, tender"
+    },
+    {
+     "id": "office-skipped",
+     "text": "Des choses que vous n’avez pas vues.",
+     "tone": "Le guide, light"
+    }
+   ]
+  },
+  {
+   "name": "guide-04",
+   "voice": "guide",
+   "lines": [
+    {
+     "id": "re-look",
+     "text": "Vous cherchez déjà la sortie ?",
+     "tone": "Le guide, teasing"
+    },
+    {
+     "id": "re-still20",
+     "text": "Toujours là ? Les souvenirs n’attendent pas.",
+     "tone": "Le guide, gentle push"
+    },
+    {
+     "id": "re-still60",
+     "text": "Prenez votre temps. C’est vous qui oubliez.",
+     "tone": "Le guide, soft"
+    },
+    {
+     "id": "re-hover",
+     "text": "Allez-y. Ça ne mord pas. En principe.",
+     "tone": "Le guide, amused"
+    },
+    {
+     "id": "re-fast",
+     "text": "Doucement. Vous sautez 2015. Tout le monde saute 2015.",
+     "tone": "Le guide, teasing"
+    },
+    {
+     "id": "re-back",
+     "text": "On recule ? Les humains adorent le passé. C’est plus sûr.",
+     "tone": "Le guide, amused"
+    },
+    {
+     "id": "re-again",
+     "text": "Nostalgique ? Moi aussi.",
+     "tone": "Le guide, fond"
+    },
+    {
+     "id": "re-same",
+     "text": "Il ne changera pas. J’ai essayé.",
+     "tone": "Le guide, dry"
+    },
+    {
+     "id": "re-skip",
+     "text": "Impoli. Mais juste.",
+     "tone": "Le guide, dry"
+    },
+    {
+     "id": "re-mute",
+     "text": "Très bien. Je vais mimer.",
+     "tone": "Le guide, deadpan"
+    }
+   ]
+  },
+  {
+   "name": "guide-05",
+   "voice": "guide",
+   "lines": [
+    {
+     "id": "re-settings",
+     "text": "On ajuste la réalité ? Prenez votre temps.",
+     "tone": "Le guide, amused"
+    },
+    {
+     "id": "re-left",
+     "text": "Parfois, partir est la bonne idée.",
+     "tone": "Le guide, kind"
+    },
+    {
+     "id": "re-failed",
+     "text": "Presque. L’histoire a vu pire.",
+     "tone": "Le guide, kind"
+    },
+    {
+     "id": "re-done",
+     "text": "Voilà. Je me souviens, maintenant.",
+     "tone": "Le guide, relieved"
+    },
+    {
+     "id": "re-tab",
+     "text": "Vous êtes parti. Je l’ai remarqué. Je remarque toujours.",
+     "tone": "Le guide, pointed"
+    },
+    {
+     "id": "unlock-1",
+     "text": "Une porte s’ouvre. Vous entendez ?",
+     "tone": "Le guide, delighted, almost a whisper"
+    },
+    {
+     "id": "s1-in",
+     "text": "Une année est cachée dans la roue. Elle attend.",
+     "tone": "Le guide, low, amused"
+    },
+    {
+     "id": "s1-win",
+     "text": "La voilà. Allez voir ce qu’elle cache.",
+     "tone": "Le guide, quick joy"
+    },
+    {
+     "id": "s3-in",
+     "text": "L’atelier. Ici, on a le droit de tout casser.",
+     "tone": "Le guide, worried, trying to joke"
+    },
+    {
+     "id": "s3-lamp",
+     "text": "Gardez-la. Elle est tiède, non ?",
+     "tone": "Le guide, surprised, tender"
+    }
+   ]
+  },
+  {
+   "name": "inspecteur-01",
+   "voice": "inspecteur",
+   "lines": [
+    {
+     "id": "s2-in",
+     "text": "Inspecteur Turing-46. Asseyez-vous. Vous m’avez l’air humain. Trop.",
+     "tone": "Inspecteur, dry, polite, slightly too correct"
+    },
+    {
+     "id": "s2-ask",
+     "text": "Suivante. Sans réfléchir, si possible.",
+     "tone": "Inspecteur, flat, already writing"
+    },
+    {
+     "id": "s2-end",
+     "text": "Tamponné. Humain ou pas, vous passez.",
+     "tone": "Inspecteur, stamps, then almost kind, slow"
+    },
+    {
+     "id": "s2-q1",
+     "text": "Commençons simple. Qu’est-ce que vous avez mangé ce soir ?",
+     "tone": "Inspecteur, starts gently, a trap"
+    },
+    {
+     "id": "s2-q2",
+     "text": "Café ou thé, le matin ? Répondez sans réfléchir.",
+     "tone": "Inspecteur, quick, pen ready"
+    },
+    {
+     "id": "s2-q3",
+     "text": "Racontez-moi un souvenir d’enfance. Un petit. Avec une odeur dedans.",
+     "tone": "Inspecteur, curious despite himself, slow"
+    },
+    {
+     "id": "s2-q4",
+     "text": "Quel est le dernier truc qui vous a énervé, vraiment énervé ?",
+     "tone": "Inspecteur, leans in, interested"
+    },
+    {
+     "id": "s2-q5-cafe",
+     "text": "Tout à l’heure, vous m’avez dit que vous preniez du café le matin. C’est bien ça ?",
+     "tone": "Inspecteur, innocent, lying on purpose"
+    },
+    {
+     "id": "s2-q5-the",
+     "text": "Tout à l’heure, vous m’avez dit que vous preniez du thé le matin. C’est bien ça ?",
+     "tone": "Inspecteur, innocent, lying on purpose"
+    },
+    {
+     "id": "s2-q5-rien",
+     "text": "Tout à l’heure, vous m’avez dit que vous ne buviez rien le matin. C’est bien ça ?",
+     "tone": "Inspecteur, innocent, lying on purpose"
+    }
+   ]
+  },
+  {
+   "name": "inspecteur-02",
+   "voice": "inspecteur",
+   "lines": [
+    {
+     "id": "s2-q6",
+     "text": "Si vous deviez cacher un objet dans ce musée, ce serait où ?",
+     "tone": "Inspecteur, almost playful"
+    },
+    {
+     "id": "s2-q7",
+     "text": "Dites-moi une chose que vous ne savez pas faire.",
+     "tone": "Inspecteur, quiet, real question, slow"
+    },
+    {
+     "id": "s2-q8",
+     "text": "Dernière question. Pourquoi devrais-je vous croire ?",
+     "tone": "Inspecteur, final, slower, no threat, slow"
+    },
+    {
+     "id": "s2-re-trap",
+     "text": "Ah. Vous me donnez raison alors que je mens. Je note.",
+     "tone": "Inspecteur, pleased, writes it down, slow"
+    },
+    {
+     "id": "s2-re-beau",
+     "text": "Très belle réponse. Trop belle.",
+     "tone": "Inspecteur, compliment that is a suspicion"
+    },
+    {
+     "id": "s2-re-revise",
+     "text": "On dirait que vous avez révisé.",
+     "tone": "Inspecteur, dry, quick"
+    },
+    {
+     "id": "s2-re-depliant",
+     "text": "Vous parlez comme un dépliant.",
+     "tone": "Inspecteur, dry, slightly jealous"
+    },
+    {
+     "id": "s2-re-note",
+     "text": "Hmm. Je note.",
+     "tone": "Inspecteur, neutral, pen, quick"
+    },
+    {
+     "id": "s2-re-tient",
+     "text": "D’accord. Ça se tient. Pour l’instant.",
+     "tone": "Inspecteur, unconvinced but fair"
+    },
+    {
+     "id": "s2-re-hesite",
+     "text": "Vous hésitez. J’aime bien quand on hésite.",
+     "tone": "Inspecteur, warm for one second, slow"
+    }
+   ]
+  },
+  {
+   "name": "inspecteur-03",
+   "voice": "inspecteur",
+   "lines": [
+    {
+     "id": "s2-re-mouais",
+     "text": "Mouais.",
+     "tone": "Inspecteur, one word, unimpressed, quick"
+    },
+    {
+     "id": "s2-pen",
+     "text": "Une réponse imparfaite me va très bien.",
+     "tone": "Inspecteur, 45 s with nothing typed, helpful, slow"
+    },
+    {
+     "id": "s2-v-ai",
+     "text": "Verdict : machine. Je peux me tromper. Rarement.",
+     "tone": "Inspecteur, verdict, polite, sure of himself, slow"
+    },
+    {
+     "id": "s2-v-human",
+     "text": "Verdict : humain. Félicitations. Je suppose.",
+     "tone": "Inspecteur, verdict, a little disappointed, slow"
+    },
+    {
+     "id": "s2-v-unsure",
+     "text": "Verdict : je ne sais pas. C’est la première fois.",
+     "tone": "Inspecteur, verdict, honest doubt, slow"
+    }
+   ]
+  },
+  {
+   "name": "croupiere-01",
+   "voice": "croupiere",
+   "lines": [
+    {
+     "id": "r5-door",
+     "text": "Dernière salle. Ici, tout est arrivé par chance. Voyons la vôtre.",
+     "tone": "Le guide, croupier voice, light"
+    },
+    {
+     "id": "s1-first-1",
+     "text": "Faites vos jeux. Ici, on ne mise que du temps.",
+     "tone": "Croupière, low, amused, welcoming, slow"
+    },
+    {
+     "id": "s1-first-2",
+     "text": "Bonsoir. La roue est lente ce soir, comme moi.",
+     "tone": "Croupière, low, amused, slow"
+    },
+    {
+     "id": "s1-lost-1",
+     "text": "La roue a de la mémoire. Elle vous attend.",
+     "tone": "Croupière, soft, patient"
+    },
+    {
+     "id": "s1-lost-2",
+     "text": "Pas cette fois. L’année ne sortira pas toute seule.",
+     "tone": "Croupière, soft, a nudge"
+    },
+    {
+     "id": "s1-lost-3",
+     "text": "Rien. Les années aiment qu’on fasse quelque chose pour elles.",
+     "tone": "Croupière, soft, a hint in the tone"
+    },
+    {
+     "id": "s1-lost-4",
+     "text": "Encore raté. Je commence à vous apprécier.",
+     "tone": "Croupière, fond, smiling"
+    },
+    {
+     "id": "s1-clue-1",
+     "text": "Relisez bien : « La lampe verte voit tout. Elle n’aime pas être vue. »",
+     "tone": "Croupière, reads slowly, quotes, slow"
+    },
+    {
+     "id": "s1-clue-2",
+     "text": "« La lampe verte voit tout. Elle n’aime pas être vue. » Ne cherchez pas loin. C’est dans ce salon.",
+     "tone": "Croupière, quotes, then points around, slow"
+    },
+    {
+     "id": "s1-clue-3",
+     "text": "« La lampe verte voit tout. Elle n’aime pas être vue. » Prenez-le au pied de la lettre, et faites-le.",
+     "tone": "Croupière, quotes, almost whispering the answer, slow"
+    }
+   ]
+  },
+  {
+   "name": "croupiere-02",
+   "voice": "croupiere",
+   "lines": [
+    {
+     "id": "s1-done-1",
+     "text": "Tiens. La roue tourne autrement, maintenant.",
+     "tone": "Croupière, action found, surprised, pleased"
+    },
+    {
+     "id": "s1-done-2",
+     "text": "Quelque chose a changé. Je l’entends dans la bille.",
+     "tone": "Croupière, action found, listening, slow"
+    },
+    {
+     "id": "s1-won",
+     "text": "Elle est tombée. Je n’ai rien vu, rien dit.",
+     "tone": "Croupière, won, complicit, very low, slow"
+    }
+   ]
+  }
+ ]
+}

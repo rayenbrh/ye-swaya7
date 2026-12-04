@@ -13,3 +13,6 @@ shots/
 __pycache__/
 *.pyc
 .venv/
+
+# ElevenLabs raw takes (large, regenerated)
+voices-eleven/in/
