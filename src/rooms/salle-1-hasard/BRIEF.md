@@ -55,10 +55,11 @@ A low octagonal salon, curtains and mirrors, one green-shaded lamp. The wheel is
 
 **Contract.** `ctx.complete(result?)` ends the trial (calling it twice changes nothing). The final quiz is **off** by default: the trial itself is the test. `config.stage` says where your project sits on screen: stay inside `safeArea`.
 
-## 4. Place in the story (docs/DIRECTION.md is the truth)
+## 4. Place in the story (`prompts-v3/V3.md` is the truth)
 
-The whole site is the visitor's **memory** of a museum visited in 2046: *Dernier Croissant*, le musée des réussites de l'Humanité, 2006 to 2046. Selma, the curator (« Guide 100 % humaine »), is seen only from behind; her voice guides everything. Each trial is a door with a crescent: winning it sets your value 0 → 1 and opens the first memory room of your wing (Les Hasards heureux); visiting it opens the second (La Vie connectée).
-Mood: wonder, curiosity, tenderness. The museum is about **successes**: never cynical, never a horror game. Visitor text in French with accents; no exclamation marks in system text; no emoji.
+The whole site is the visitor's **memory** of a museum visited in 2046: *Dernier Croissant*, le musée des réussites de l'Humanité, 2006 to 2046, guided by a human curator (« Guide 100 % humain »).
+In V3, **All in** guards the 2046 door of **Room 5, Les Hasards heureux** (`passe-1`, `/memoire/hasards-heureux`, direct link `/salle/1`). The past half (2006–2026: WhatsApp, Instagram, AlexNet, Hanny's Voorwerp, Foldit) never fades; opening the 2046 door glitches the memory. **The casino mechanic of Room 5 must help the visitor, with a useful AI**: the hidden odds start at 0 % and rise to 100 % when the visitor acts on the clue, while the AI croupier guides without spoiling. Restoring it unlocks the 2046 future (« Deux accidents qui ne sont pas encore arrivés ») and completes the chandelier at 100 %.
+Mood: wonder, curiosity, tenderness. Never cynical, never a horror game. Visitor text in French with accents; no exclamation marks in system text; no emoji; no real money.
 
 ## 5. Recorded lines (use them exactly)
 

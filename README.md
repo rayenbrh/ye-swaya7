@@ -1,54 +1,69 @@
 # Dernier Croissant
 
-*Le musée des réussites de l’Humanité, 2006–2046*, Nuit de l’Info 2026.
-You visited a museum in 2046. Back in 2026, the memory of that visit is going. This site is that memory: Selma's voice, nine rooms, a 20-watt lamp, the Grand Oubli, then dawn. Story and look: `docs/DIRECTION.md`.
+*Le musée des réussites de l’Humanité, 2006–2046* — Nuit de l’Info 2026.
 
-## Run
+Vous avez traversé le temps et visité un musée en 2046 ; de retour en 2026, vous marchez dans votre souvenir de cette visite. Un guide « 100 % humain », chaleureux et ironique, réagit à vos gestes et vous accompagne de salle en salle. L’histoire réelle de 2006 à 2026 reste intacte, tandis que les souvenirs de 2046 se brouillent à l’ouverture de chaque porte et ne reviennent qu’après un défi (chaque salle restaurée ajoute 20 % au lustre et perfore votre billet). Cinq salles, une galerie « 20 ans de Nuit de l’Info », puis le bureau où vous écrivez à 2046. Le guide ouvre alors un autre tiroir pour vous rendre une lettre jaunie : la vôtre, entourée de tous vos choix — il est vous, sans que personne ne le dise jamais.
+
+## Lancer le projet
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run check        # types, lint, tests, build, weight limits (must pass before every merge)
 ```
 
-Node 20 or newer. Local development needs no API key: the AI rooms use their scripted version (« mode hors ligne »).
-To test the real AI locally: `npm i -g vercel`, put the key in `.env.local`, run `VITE_USE_AI=1 vercel dev`.
+Prérequis : Node 20 ou plus récent. Sans clé API, les épreuves d’IA basculent automatiquement sur leur version scriptée (« Le guide parle de mémoire, sans réseau »).
 
-## Links
+Vérifications utiles :
 
-| Address | What |
+```bash
+npm run typecheck
+npx vitest run
+npm run check        # types, lint, tests, build, limites de poids
+```
+
+Pour tester la vraie API IA en local : `npm i -g vercel`, renseigner `ANTHROPIC_API_KEY` dans `.env.local`, puis lancer `VITE_USE_AI=1 vercel dev`.
+
+## Parcours jury en 3 minutes (`?jury=1`)
+
+Ouvrir `/?jury=1` affiche le menu **Jury** en haut de l’écran, pré-remplit les choix manquants pour le bureau et permet de sauter directement vers chaque salle dans n’importe quelle phase (`passé`, `défi`, `restauré`), vers la galerie ou vers la fin :
+
+1. `/?jury=1` — Accueil, billet et présentation du guide humain.
+2. Menu **Jury** → Salle 1 (*La Vie connectée*) en phase défi pour casser le mur web (**Casse-site**).
+3. Menu **Jury** → Salle 3 (*L’IA générative*) pour l’interrogatoire d’**Inspecteur Turing-46** (fausse piste du guide).
+4. Menu **Jury** → Salle 2 (*La Santé*) ou Salle 4 (*Le Climat*) pour nos deux défis maison (*Contenir l’épidémie* et *La chaise vide*), ou Salle 5 (*Les Hasards heureux*) pour la roulette.
+5. Menu **Jury → La fin** (`/memoire/chambre-forte?jury=1&scene=fin`) — Lettre à 2046, restitution de la lettre jaunie et bureau rempli de vos choix.
+
+Script détaillé minute par minute : [`docs/DEMO.md`](docs/DEMO.md).
+
+## Où se trouve chaque défi
+
+| Salle | Titre (V3) | Défi | Dossier | Lien direct |
+|---|---|---|---|---|
+| Salle 1 (`futur-1`) | La Vie connectée | **Capgemini — Casse-site** | `src/rooms/salle-3-casse-site/` | `/salle/3` |
+| Salle 2 (`passe-2`) | La Santé | **Contenir l’épidémie** (notre défi) | `src/rooms/confinement/` | via la visite / le plan |
+| Salle 3 (`futur-2`) | L’IA générative | **Deliwrapp & Co — To IA or not to BE** | `src/rooms/salle-2-soupcons/` | `/salle/2` |
+| Salle 4 (`passe-3`) | Le Climat | **La chaise vide** (notre défi) | `src/rooms/chaise/` | via la visite / le plan |
+| Salle 5 (`passe-1`) | Les Hasards heureux | **CGI — All in sur l’expérience utilisateur** | `src/rooms/salle-1-hasard/` | `/salle/1` |
+
+## Liens directs
+
+| Adresse | Contenu |
 |---|---|
-| `/` | the museum (façade, hall, doors) |
-| `/salle/1` `/salle/2` `/salle/3` | the three trial rooms |
-| `/memoire/hasards-heureux` `/memoire/vie-connectee` `/memoire/piece-vide` `/memoire/vingt-watts` `/memoire/chaise-2100` `/memoire/chambre-forte` | the six memory rooms (old `/passe/N` and `/futur/N` redirect) |
-| `/plan` | the whole museum without 3D (opens automatically without WebGL) |
-| `/credits` | credits and sources |
-| `/dev`, `/dev/kit`, `/dev/salle/N` | team pages (separate saved data) |
-| `/?jury=1` | every door open, saved progress untouched, no Grand Oubli |
-| `/?capture=first-frame` | first frame, no interface, no movement (for the intro video) |
+| `/` | Le musée complet (façade, guichet, hall, cinq salles, bureau) |
+| `/salle/1` | Accès direct au défi CGI (*All in*, Salle 5 — *Les Hasards heureux*) |
+| `/salle/2` | Accès direct au défi Deliwrapp (*To IA or not to BE*, Salle 3 — *L’IA générative*) |
+| `/salle/3` | Accès direct au défi Capgemini (*Casse-site*, Salle 1 — *La Vie connectée*) |
+| `/memoire/vie-connectee` `/memoire/piece-vide` `/memoire/vingt-watts` `/memoire/chaise-2100` `/memoire/hasards-heureux` `/memoire/chambre-forte` | Les cinq salles et le bureau |
+| `/galerie` | Exposition temporaire *20 ans de Nuit de l’Info* |
+| `/plan` | Version catalogue complète sans 3D (accessible automatiquement sans WebGL) |
+| `/credits` | Crédits, sources vérifiées et mentions |
+| `/dev`, `/dev/kit`, `/dev/salle/1..3` | Outils d’atelier isolés pour les équipes |
+| `/?jury=1` | Menu jury, accès libre à toutes les phases |
 
-## Who does what
+## Déploiement (Vercel)
 
-| Folder | Owner |
-|---|---|
-| `src/core`, `src/kit`, `src/museum`, `src/content`, `api`, `package.json` | the lead |
-| `src/rooms/salle-1-hasard/` | team 1, Le Salon de la Roulette, défi CGI « All in sur l’expérience utilisateur » |
-| `src/rooms/salle-2-soupcons/` | team 2, Le Poste de Contrôle, défi Deliwrapp « To IA or not to BE » |
-| `src/rooms/salle-3-casse-site/` | team 3, L’Atelier de Casse, défi Capgemini « Casse-site » |
+1. Importer le dépôt sur Vercel (preset Vite ; `vercel.json` conserve les routes SPA et la fonction `/api/ai`).
+2. Variables d’environnement : `ANTHROPIC_API_KEY` (côté serveur uniquement), et en option `ALLOWED_ORIGINS`, `AI_MODEL`.
+3. Définir un plafond mensuel côté Anthropic Console ; sans clé ou en cas de dépassement, le mode hors ligne prend le relais sans bloquer la visite.
 
-Start here: `docs/TEAM-START.md`. Contract: `docs/CONTRACT.md`. Story, plan and look: `docs/DIRECTION.md` and `docs/CINEMA.md`.
-Each team works on `team/salle-N`, edits only its folder (`npm run check:scope -- salle-N`), merges to `main` early and often.
-
-## Deploy (Vercel)
-
-1. Import the GitHub repository in Vercel (framework: Vite). `vercel.json` already rewrites every page address to the app and keeps `/api/ai` as a function.
-2. Settings → Environment Variables: `ANTHROPIC_API_KEY` (server only). Optional: `ALLOWED_ORIGINS`, `AI_MODEL`.
-3. **Spending limit:** in the Anthropic Console, Settings → Limits, set a monthly spend limit for the key's workspace (for example 10 $). The per-visitor limit in `api/ai.ts` lives in the memory of one function instance and is not reliable on its own.
-4. Without a key, or over the limit, the game keeps working with the scripted version.
-
-Voices: drop `public/voices/<line-id>.mp3` (recording sheet: `docs/VOIX.md`). Intro: `public/video/intro.mp4`. Both are optional.
-
-## Challenges
-
-National subject 2026 (« Le musée des réussites de l’Humanité ») + CGI « All in sur l’expérience utilisateur » (room 1), Deliwrapp « To IA or not to BE » (room 2), Capgemini « Casse-site » (room 3).
-Status of every required element: `docs/CHALLENGES.md`.
+Voix enregistrées optionnelles : `public/voices/<id>.mp3` (`docs/VOIX.md`). Vidéo d’ouverture optionnelle : `public/video/intro.mp4`.
