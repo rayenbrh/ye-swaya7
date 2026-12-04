@@ -220,7 +220,7 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
       <section className="p-memory" aria-labelledby="memory-title">
         <p className="p-memory__meta">Salle {n(id)} sur 5</p>
         <h1 id="memory-title"><MemoryTextFx text={entry.title} /></h1>
-        <MemoryText room={room} future={phase === 'restored' ? 'clear' : phase === 'past' ? 'hidden' : 'scrambled'} />
+        <p className="p-memory__line">{room.subtitle}</p>
         <div className="p-memory__actions">
           {phase === 'past' && <PaperButton onClick={() => void openDoor()}>{UI.openDoor}</PaperButton>}
           {phase === 'glitch' && <PaperButton onClick={() => useProgress.getState().setPhase(id, 'challenge')}>{UI.challenge}</PaperButton>}
@@ -232,6 +232,10 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
             <i aria-hidden="true" />
           </button>
         )}
+        {/* cartels stay for screen readers; Exhibit opens them in 3D when clicked */}
+        <div className="sr-only">
+          <MemoryText room={room} future={phase === 'restored' ? 'clear' : phase === 'past' ? 'hidden' : 'scrambled'} />
+        </div>
       </section>
       {phase === 'challenge' && <ChallengeSlot room={id} challenge={entry.challenge} />}
     </div>
