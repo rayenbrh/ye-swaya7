@@ -1,12 +1,14 @@
 // Inside a room. TrialRoom and MemoryRoom are the only two room components; rooms are data.
-import { Component, useEffect, useState, type ReactNode } from 'react'
-import { kindOf, type MemoryId, type RoomId, type TrialId } from '../core/progress'
+import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { isVisitRoom, kindOf, type MemoryId, type RoomId, type TrialId, type VisitRoom } from '../core/progress'
 import type { RoomContext, TrialRoomModule } from '../core/roomContext'
 import { rooms } from '../content/rooms'
 import { centrepieces } from '../rooms/centrepieces'
 import { Crescent, NeuronVault, Plaque, Spotlight, Bench, branchAccent, colors } from '../kit'
 import { useMemoryLevel } from '../kit/hooks'
 import { Curator } from './Curator'
+import { PlaceholderMemoire, RoomShell, FUTURE_LOCAL_Z, PAST_LOCAL_Z } from '../rooms/memoires/RoomShell'
+import { surface } from '../kit/three/surface'
 
 const loaders: Record<TrialId, () => Promise<{ default: TrialRoomModule }>> = {
   'salle-1': () => import('../rooms/salle-1-hasard'),
@@ -60,7 +62,7 @@ export class RoomBoundary extends Component<{ children: ReactNode; fallback: Rea
 
 const ROOM_RADIUS = 7
 
-/** Shared shell of every room: vault, entrance, furniture, light. */
+/** Shared shell of every trial room: vault, entrance, furniture, light. */
 function Shell({ id, children }: { id: RoomId; children: ReactNode }) {
   const memory = useMemoryLevel(id)
   const room = rooms[id]
@@ -82,7 +84,6 @@ export function TrialRoom3D({ id, mod, ctx }: { id: TrialId; mod: TrialRoomModul
   const Scene = mod?.Scene
   return (
     <Shell id={id}>
-      {/* the large crescent light above the door */}
       <Crescent position={[0, 4.4, -ROOM_RADIUS + 0.5]} size={0.9} phase={ctx.unlock ? 0.5 : 0.18} glow={1} />
       {Scene && (
         <RoomBoundary resetKey={id} fallback={null}>
@@ -93,7 +94,50 @@ export function TrialRoom3D({ id, mod, ctx }: { id: TrialId; mod: TrialRoomModul
   )
 }
 
-export function MemoryRoom3D({ id }: { id: MemoryId }) {
+/** Lazy room sets (prompt B). Missing files fall back to the placeholder shell. */
+const memoireLoaders: Partial<Record<VisitRoom, () => Promise<{ default: ComponentType<{ id: VisitRoom }> }>>> = {
+  // filled as C2 / C3 land: VieConnectee, Sante, IaGenerative, Climat, HasardsHeureux
+}
+
+function CentrepiecePast({ id }: { id: VisitRoom }) {
+  const memory = useMemoryLevel(id)
+  const Piece = centrepieces[id]
+  return (
+    <group position={[0, 0, PAST_LOCAL_Z]}>
+      <Piece memory={memory} />
+    </group>
+  )
+}
+
+function CentrepieceFuture({ id }: { id: VisitRoom }) {
+  const memory = useMemoryLevel(id)
+  return (
+    <group position={[0, 0, FUTURE_LOCAL_Z]}>
+      <mesh position={[0, 0.8, 0]} material={surface('plaster', { memory: memory < 1 ? 0.1 : 1 })}>
+        <boxGeometry args={[1.4, 1.4, 1.4]} />
+      </mesh>
+    </group>
+  )
+}
+
+function FallbackMemoire({ id }: { id: VisitRoom }) {
+  return <RoomShell id={id} past={<CentrepiecePast id={id} />} future={<CentrepieceFuture id={id} />} />
+}
+
+function VisitMemory({ id }: { id: VisitRoom }) {
+  const loader = memoireLoaders[id]
+  if (!loader) return <FallbackMemoire id={id} />
+  const Lazy = lazy(loader)
+  return (
+    <Suspense fallback={<FallbackMemoire id={id} />}>
+      <RoomBoundary resetKey={id} fallback={<FallbackMemoire id={id} />}>
+        <Lazy id={id} />
+      </RoomBoundary>
+    </Suspense>
+  )
+}
+
+function OfficeFallback({ id }: { id: MemoryId }) {
   const memory = useMemoryLevel(id)
   const Piece = centrepieces[id]
   const room = rooms[id]
@@ -106,3 +150,10 @@ export function MemoryRoom3D({ id }: { id: MemoryId }) {
     </Shell>
   )
 }
+
+export function MemoryRoom3D({ id }: { id: MemoryId }) {
+  if (isVisitRoom(id)) return <VisitMemory id={id} />
+  return <OfficeFallback id={id} />
+}
+
+export { PlaceholderMemoire }
