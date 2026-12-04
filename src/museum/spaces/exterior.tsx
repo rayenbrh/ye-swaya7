@@ -22,7 +22,7 @@ export function causeway(z: number): number {
   return 2 * Math.exp(-Math.pow((z + 30) / 16, 2))
 }
 
-const ROOT_LIVING = { museumLine: 4, bone: '#5e5048', plum: '#2a1822' }
+const ROOT_LIVING = { museumLine: 1.8, bone: '#3a3028', plum: '#1a1014' }
 const LANTERNS = [-2, -14, -26, -38, -50, -62]
 /** only three are lit, and they are rings of the axon */
 const LIT = new Set([-14, -38, -62])
@@ -122,7 +122,7 @@ function Causeway() {
     g.computeVertexNormals()
     return g
   }, [])
-  return <mesh geometry={geo} material={surface('concrete', { mapping: 'uv', tint: '#7d7a75', floorY: -0.6 })} receiveShadow />
+  return <mesh geometry={geo} material={surface('concrete', { mapping: 'uv', tint: '#3a3630', floorY: -0.6 })} receiveShadow />
 }
 
 /** The drum with blind arches, a cornice, and the dome: plaster below, living fibre above, open by a slit. */
@@ -157,17 +157,15 @@ function CellBody() {
   }, [])
   return (
     <group position={[0, 0, EXT.drum.z]}>
-      <mesh geometry={drum} material={surface('plaster', { tint: '#b9b1a4', floorY: -0.5 })} receiveShadow />
+      <mesh geometry={drum} material={surface('plaster', { tint: '#6a5e4e', floorY: -0.5 })} receiveShadow />
       <BlindArches />
-      <mesh position={[0, EXT.drum.h + 0.25, 0]} material={surface('plaster', { tint: '#d6cfc2' })}>
+      <mesh position={[0, EXT.drum.h + 0.25, 0]} material={surface('plaster', { tint: '#7a6e5a' })}>
         <torusGeometry args={[EXT.drum.r + 0.3, 0.45, 8, 96]} />
       </mesh>
-      <mesh geometry={skin}>
-        <meshStandardMaterial color="#20160f" emissive="#3a2410" emissiveIntensity={0.35} roughness={0.35} transparent opacity={0.82} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={ribs}>
-        <meshStandardMaterial color="#3a322c" roughness={0.92} metalness={0.05} vertexColors />
-      </mesh>
+      <mesh geometry={skin} material={surface('walnut', { tint: '#3a2818' })} />
+      <mesh geometry={ribs} material={surface('walnut', { tint: '#4a3424' })} />
+      {/* cool rim so the dome reads against the night sky */}
+      <directionalLight position={[40, 30, -20]} intensity={0.55} color="#9ab0d0" />
     </group>
   )
 }
@@ -186,7 +184,7 @@ function BlindArches() {
     if (ref.current) ref.current.instanceMatrix.needsUpdate = true
   }, [])
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} material={surface('plaster', { tint: '#8f877c' })}>
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} material={surface('plaster', { tint: '#3a3228' })}>
       <boxGeometry args={[2.6, 5.2, 0.25]} />
     </instancedMesh>
   )
@@ -265,7 +263,7 @@ function Lanterns() {
   })
   return (
     <group>
-      <Nerves net={net} geometry={geo} living={{ museumLine: -5, bone: '#d9c7a8', plum: '#6a4a3a' }} />
+      <Nerves net={net} geometry={geo} living={{ museumLine: -5, bone: '#3a2e24', plum: '#1a1010' }} />
       {LANTERNS.map((z, i) => (
         <group key={z} position={nodes[i].pos}>
           <mesh position={[0, 0.45, 0]} material={surface('brass')}>
@@ -299,12 +297,9 @@ function Walker() {
   const coat = useMemo(() => new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.27, 0), new THREE.Vector2(0.22, 0.7), new THREE.Vector2(0.2, 1.3), new THREE.Vector2(0.15, 1.42), new THREE.Vector2(0, 1.44)], 14), [])
   return (
     <group ref={ref} position={[causeway(-46) + 0.4, 0.4, -46]}>
-      <mesh geometry={coat}>
-        <meshStandardMaterial color="#14110e" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.56, 0]}>
+      <mesh geometry={coat} material={surface('felt', { tint: '#14110e' })} />
+      <mesh position={[0, 1.56, 0]} material={surface('felt', { tint: '#1c1612' })}>
         <sphereGeometry args={[0.11, 12, 10]} />
-        <meshStandardMaterial color="#1c1612" roughness={0.9} />
       </mesh>
       <mesh position={[0.32, 0.72, -0.05]}>
         <sphereGeometry args={[0.06, 10, 8]} />
@@ -416,13 +411,13 @@ export function Exterior({ quality = 'medium' }: { quality?: 'low' | 'medium' | 
       {/* the door of the cell body, a synapse, ajar: a blade of warm light on wet stone */}
       <DoorDirector />
       <Synapse ref={(h) => { extDoor.current = h }} position={[0, 0.4, EXT.door.z + 0.4]} width={2.6} height={4.6} leaf="walnut" />
-      <pointLight position={[0, 2.2, EXT.door.z - 1.2]} color="#ffb060" intensity={60} distance={18} decay={2} />
+      <pointLight position={[0, 2.2, EXT.door.z - 1.2]} color="#ffb060" intensity={28} distance={14} decay={2} />
       <mesh position={[0, 0.41, EXT.door.z + 3]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.6, 6]} />
-        <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.35)} transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.2)} transparent opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>
-      <hemisphereLight args={['#33415e', '#020305', 0.08]} />
-      <directionalLight position={[40, 90, -400]} color="#9fb0d0" intensity={0.35} />
+      <hemisphereLight args={['#445570', '#08060a', 0.22]} />
+      <directionalLight position={[40, 90, -400]} color="#9fb0d0" intensity={0.55} />
     </group>
   )
 }
