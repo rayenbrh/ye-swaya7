@@ -29,7 +29,8 @@ function ChallengePlain({ room }: { room: VisitRoom }) {
   )
 }
 
-function YearSlider({ room }: { room: VisitRoom }) {
+/** Exported for the painted year rail (PAINTED.md P1). */
+export function YearSlider({ room }: { room: VisitRoom }) {
   const choice = entryOf(room)!.choice
   const saved = useProgress((s) => s.p.choices[choice])
   const [year, setYear] = useState(saved && choice === 'year' ? Number(saved) || 2016 : 2016)

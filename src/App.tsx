@@ -7,6 +7,7 @@ import { PlanPage } from './pages/PlanPage'
 import { NotFound } from './pages/NotFound'
 import { Credits } from './pages/Credits'
 import { useUi } from './core/ui'
+import './painted/painted.css'
 
 const DevKit = lazy(() => import('./pages/DevKit'))
 const Studio = lazy(() => import('./pages/Studio'))

@@ -27,6 +27,8 @@ import { Hall } from './spaces/hall'
 import { Bureau } from './spaces/bureau'
 import { Galerie } from './spaces/galerie'
 import { UI } from '../content/texts'
+import { painted } from '../painted/mode'
+import { PaintedBackdrop } from '../painted/PaintedBackdrop'
 
 export function Museum({ room, dev = false, gallery = false }: { room: RoomId | null; dev?: boolean; gallery?: boolean }) {
   // screenshots: ?capture=first-frame or ?station=<space>.<id> hide the whole interface
@@ -34,6 +36,7 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
   const reduced = useSettings((s) => s.reducedMotion)
   const [fade, setFade] = useState(false)
   const [ready, setReady] = useState(false)
+  const isPainted = painted() && !capture && !dev
 
   // a trial's address (/salle/N, for the examiners) opens its room directly on the challenge
   const trial = room && kindOf(room) === 'trial' ? (room as TrialId) : null
@@ -94,25 +97,29 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
 
   const isOffice = shown === OFFICE
   return (
-    <div ref={setRoot} className={`museum${shown ? ' has-room' : ''}`}>
-      <World capture={capture} forgotten={0} dawn={0} onReady={() => setReady(true)}>
-        <group key={spaceId}>
-          {!shown ? (
-            spaceId === 'exterior' ? <Exterior quality={quality} /> : spaceId === 'galerie' ? <Galerie /> : <Hall />
-          ) : isOffice ? (
-            <Bureau />
-          ) : (
-            <group position={ROOM_CENTER}>
-              <MemoryRoom3D id={shown as Exclude<RoomId, TrialId>} />
-            </group>
-          )}
-          {SPACES[spaceId].entrance && <Axone exitColor={SPACES[spaceId].color} />}
-          <SpaceDirector id={spaceId} />
-        </group>
-      </World>
+    <div ref={setRoot} className={`museum${shown ? ' has-room' : ''}${isPainted ? ' is-painted' : ''}`}>
+      {isPainted ? (
+        <PaintedBackdrop space={spaceId} room={shown} onReady={() => setReady(true)} />
+      ) : (
+        <World capture={capture} forgotten={0} dawn={0} onReady={() => setReady(true)}>
+          <group key={spaceId}>
+            {!shown ? (
+              spaceId === 'exterior' ? <Exterior quality={quality} /> : spaceId === 'galerie' ? <Galerie /> : <Hall />
+            ) : isOffice ? (
+              <Bureau />
+            ) : (
+              <group position={ROOM_CENTER}>
+                <MemoryRoom3D id={shown as Exclude<RoomId, TrialId>} />
+              </group>
+            )}
+            {SPACES[spaceId].entrance && <Axone exitColor={SPACES[spaceId].color} />}
+            <SpaceDirector id={spaceId} />
+          </group>
+        </World>
+      )}
       {shown && !capture && (isOffice ? <OfficeOverlay key={shown} /> : isVisitRoom(shown) ? <VisitRoomOverlay key={shown} id={shown} /> : null)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
-      {!ready && !capture && (
+      {!ready && !capture && !isPainted && (
         <div className="loader">
           <Notice center>
             <MoonIcon phase={0.2} size={48} />
@@ -125,7 +132,7 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
           {!shown && entered && (
             <>
               <TicketDesk />
-              <DoorPlaque />
+              {!isPainted && <DoorPlaque />}
             </>
           )}
           {entered && (
