@@ -4,9 +4,9 @@ import { useEffect, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { isVisitRoom, type MemoryId, type VisitRoom } from '../../core/progress'
 import { rooms } from '../../content/rooms'
-import { branchAccent, colors, Plaque, Bench, Spotlight } from '../../kit'
+import { colors, Plaque } from '../../kit'
 import { surface } from '../../kit/three/surface'
-import { ContactShadow, LampPool, playCue } from '../../kit/three/light'
+import { LampPool, playCue } from '../../kit/three/light'
 import { dendriteTubes, grow, mergeGrowths, Nerves, NerveAmbient, NerveLights, NerveNetwork, tubesGeometry } from '../../kit/three/nerve'
 import { Curator } from '../../museum/Curator'
 import { GlitchDoor, DOOR_LOCAL_Z } from './GlitchDoor'
@@ -103,7 +103,6 @@ export function RoomShell({
 }) {
   const visit = useRoomVisit(id, objects)
   const room = rooms[id]
-  const accent = branchAccent[room.branch]
   const { net, geo } = useMemo(() => vaultGeo(), [])
   const tips = useMemo(
     () => net.graph.nodes.map((_, i) => i).filter((i) => !net.graph.edges.some((e) => e.a === i)).slice(0, 6),
@@ -120,8 +119,8 @@ export function RoomShell({
     <VisitProvider value={visit}>
       <group>
         <color attach="background" args={[colors.night]} />
-        <ambientLight intensity={0.22 + 0.1 * visit.memory} />
-        <hemisphereLight args={['#b8a890', '#1a1612', 0.35]} />
+        <ambientLight intensity={0.04 + 0.06 * visit.memory} />
+        <hemisphereLight args={['#6a5a48', '#0a0806', 0.12]} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, PAST_LOCAL_Z]} material={surface('terrazzo')} receiveShadow>
           <planeGeometry args={[9, 14]} />
         </mesh>
@@ -134,12 +133,10 @@ export function RoomShell({
           </mesh>
         ))}
         <Nerves net={net} geometry={geo} castShadow living={{ museumLine: 2.2, bone: '#cdb9a6', plum: '#4a2433' }} />
-        <NerveLights nets={[net]} intensity={2.2} distance={4} />
-        <NerveAmbient net={net} sources={tips} min={5} max={9} />
-        <LampPool position={[-0.4, 5.2, 1]} target={[0, 0.8, 0]} intensity={75} angle={0.55} castShadow radius={3.2} />
-        <pointLight position={[0.5, 4.5, -2]} color={accent} intensity={6 + 8 * visit.memory} distance={14} decay={2} />
+        <NerveLights nets={[net]} intensity={1.1} distance={3.5} />
+        <NerveAmbient net={net} sources={tips} min={2} max={5} />
         {visit.phase === 'restored' && (
-          <LampPool position={[0.2, 4.8, FUTURE_LOCAL_Z]} target={[0, 0.6, FUTURE_LOCAL_Z]} intensity={70} angle={0.5} castShadow radius={2.6} />
+          <LampPool position={[0.2, 4.8, FUTURE_LOCAL_Z]} target={[0, 0.6, FUTURE_LOCAL_Z]} intensity={55} angle={0.45} castShadow radius={2.4} />
         )}
         <Plaque
           position={[3.2, 1.45, 3.2]}
@@ -149,11 +146,7 @@ export function RoomShell({
           width={1}
           memory={visit.memory}
         />
-        {/* bench off the arrival axis so the hero stays clear */}
-        <Bench position={[2.6, 0, 2.4]} rotation={[0, -0.5, 0]} memory={visit.memory} />
-        <ContactShadow position={[2.6, 0, 2.4]} size={[1.9, 0.55]} opacity={0.55} />
         <Curator at={[-2.8, 0, 2.8]} facing={0.85} always />
-        <Spotlight position={[0, 5.2, 0.4]} target={[0, 1.0, 0]} intensity={22 + 18 * visit.memory} angle={0.38} />
         <GlitchDoor phase={visit.phase} futureMemory={visit.futureMemory} />
         <group>{past}</group>
         <group visible={visit.phase !== 'past'}>

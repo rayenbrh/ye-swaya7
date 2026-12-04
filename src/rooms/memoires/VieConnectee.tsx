@@ -1,108 +1,104 @@
-// Room 1 · La Vie connectée (futur-1): screens wake with the years, then the last infinite scroll.
-import { Html } from '@react-three/drei'
+// Room 1 · La Vie connectée: city lights wake year by year; hero is the last scroll into a glass case.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { rooms, type MemoryRoom } from '../../content/rooms'
 import type { VisitRoom } from '../../core/progress'
-import { GlassCase, Instanced, Pedestal, amberMaterial, darkMaterial, pearlMaterial } from '../../kit'
+import { GlassCase, Instanced, Pedestal, Plaque, Spotlight, amberMaterial, pearlMaterial } from '../../kit'
+import { LampPool } from '../../kit/three/light'
 import { surface } from '../../kit/three/surface'
 import { useCamera } from '../../museum/camera/store'
 import { Exhibit } from './Exhibit'
 import { FUTURE_LOCAL_Z, RoomShell } from './RoomShell'
 import { useVisit, type RoomObject } from './useRoomVisit'
 
+/** three small exhibits + the hero ribbon (not listed as an object station) */
 const OBJECTS: RoomObject[] = [
-  { id: 'mpesa', pos: [-2.2, 0.9, 1.2], label: 'M-Pesa' },
-  { id: 'chauffeur', pos: [2.0, 0.9, 0.2], label: 'Le support' },
-  { id: 'carte', pos: [-1.8, 0.9, -2.4], label: 'La carte' },
-  { id: 'appel', pos: [1.9, 0.9, -3.6], label: 'L’appel' },
+  { id: 'mpesa', pos: [-2.4, 0.95, 0.6], label: 'M-Pesa' },
+  { id: 'chauffeur', pos: [2.2, 0.95, 0.2], label: 'Le support' },
+  { id: 'appel', pos: [-2.0, 0.95, -2.8], label: 'L’appel' },
 ]
 
-function CityScreens({ year }: { year: number }) {
-  const geo = useMemo(() => new THREE.PlaneGeometry(0.28, 0.48), [])
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1a2230', emissive: '#5fa8dc', emissiveIntensity: 0, toneMapped: false }), [])
+/** warm squares in the dark — no facade box */
+function CityLights({ year }: { year: number }) {
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.18, 0.22), [])
+  const mat = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#1a1410', emissive: '#ffb95a', emissiveIntensity: 0, toneMapped: false }),
+    [],
+  )
   const positions = useMemo(() => {
     const out: [number, number, number][] = []
-    for (let i = 0; i < 48; i++) {
-      const col = i % 8
-      const row = Math.floor(i / 8)
-      // flush to a facade wall at z = −4.55 so screens never float in void
-      out.push([-3.15 + col * 0.9, 0.95 + (row % 3) * 0.7, -4.52])
+    for (let i = 0; i < 36; i++) {
+      const col = i % 9
+      const row = Math.floor(i / 9)
+      out.push([-3.2 + col * 0.8, 1.0 + row * 0.55, -4.4])
     }
     return out
   }, [])
   useFrame(() => {
-    const lit = Math.max(0, Math.min(1, (year - 2007) / 13))
-    mat.emissiveIntensity = lit * (year >= 2020 ? 1.4 : 0.9)
-    mat.emissive = new THREE.Color(year >= 2020 ? '#f0c8a0' : '#5fa8dc')
+    const n = Math.max(0, Math.min(36, Math.floor((year - 2006) * 1.8)))
+    mat.emissiveIntensity = n > 0 ? (year >= 2020 ? 1.2 : 0.7) : 0
+    mat.emissive = new THREE.Color(year >= 2020 ? '#f0c8a0' : '#ffb95a')
   })
-  return (
-    <group>
-      <mesh position={[0, 2.0, -4.62]} material={surface('concrete', { tint: '#2a2830' })} receiveShadow>
-        <boxGeometry args={[7.4, 4.0, 0.18]} />
-      </mesh>
-      <mesh position={[0, 0.02, -3.6]} rotation={[-Math.PI / 2, 0, 0]} material={surface('concrete', { tint: '#3a3834' })} receiveShadow>
-        <planeGeometry args={[7.4, 2.2]} />
-      </mesh>
-      <Instanced geometry={geo} material={mat} positions={positions} />
-      <pointLight position={[0, 2.4, -3.8]} color="#ffc090" intensity={6} distance={8} decay={2} />
-    </group>
-  )
+  const lit = Math.max(1, Math.min(36, Math.floor((year - 2006) * 1.8) || 1))
+  return <Instanced geometry={geo} material={mat} positions={positions.slice(0, lit)} />
 }
 
+/** thin glowing strip from ceiling into the case — the unforgettable scroll */
 function ScrollRibbon() {
   const [done, setDone] = useState(false)
   const scroll = useRef(0)
-  const mesh = useRef<THREE.Mesh>(null)
   const mat = useMemo(
     () =>
-      new THREE.ShaderMaterial({
-        transparent: true,
-        uniforms: { uScroll: { value: 0 }, uEnd: { value: 0 } },
-        vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-        fragmentShader: `uniform float uScroll; uniform float uEnd; varying vec2 vUv;
-          void main(){
-            float y = fract(vUv.y * 14.0 - uScroll);
-            vec3 c = mix(vec3(0.2,0.35,0.55), vec3(1.0,0.72,0.35), step(0.82, y));
-            float a = 0.55 + 0.35 * (1.0 - uEnd);
-            gl_FragColor = vec4(c * (1.4 - uEnd), a);
-          }`,
+      new THREE.MeshStandardMaterial({
+        color: '#efe6d2',
+        emissive: '#ffe8c0',
+        emissiveIntensity: 1.4,
+        roughness: 0.45,
+        metalness: 0.05,
         toneMapped: false,
       }),
     [],
   )
+  const tube = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 4.2, -0.4),
+      new THREE.Vector3(0.15, 3.0, -0.6),
+      new THREE.Vector3(-0.1, 1.8, -0.9),
+      new THREE.Vector3(0, 0.95, -1.15),
+      new THREE.Vector3(0, 0.55, -1.25),
+    ])
+    return new THREE.TubeGeometry(curve, 48, 0.035, 6, false)
+  }, [])
   useFrame((_, dt) => {
-    if (done) return
-    scroll.current += dt * 0.35
-    mat.uniforms.uScroll.value = scroll.current
+    if (done) {
+      mat.emissiveIntensity = 0.25
+      return
+    }
+    scroll.current += dt * 0.4
+    mat.emissiveIntensity = 1.1 + Math.sin(scroll.current) * 0.25
   })
   const onWheel = (e: { deltaY: number; stopPropagation: () => void }) => {
     e.stopPropagation()
     if (done) return
-    scroll.current += e.deltaY * 0.002
-    if (scroll.current > 18) {
+    scroll.current += Math.abs(e.deltaY) * 0.004
+    if (scroll.current > 14) {
       setDone(true)
-      mat.uniforms.uEnd.value = 1
-      useCamera.getState().walkPose({ eye: [0.2, 1.5, -4.2], look: [0, 1.8, -5.5], lens: 40 }, { seconds: 2.2, ease: 'drift' })
+      useCamera.getState().walkPose({ eye: [0.3, 1.45, -5.2], look: [0, 0.7, -8.1], lens: 40 }, { seconds: 2.2, ease: 'drift' })
     }
   }
   return (
-    <group position={[0, 2.4, -1.5]}>
-      <mesh ref={mesh} material={mat} onWheel={onWheel} position={[0, 0.2, 0]}>
-        <planeGeometry args={[0.55, 5.2]} />
-      </mesh>
-      <pointLight position={[0, 0, 0.4]} color="#ffb95a" intensity={done ? 1 : 8} distance={6} />
-      {done && (
-        <Html position={[0, -1.6, 0.2]} center style={{ width: '14rem', textAlign: 'center', color: '#fff3dc', fontFamily: 'var(--font-title)' }}>
-          <p>Félicitations. En 2026, vous n’auriez jamais vu cet écran.</p>
-        </Html>
-      )}
-      <GlassCase position={[0, -2.2, 0]} size={[0.7, 0.5, 0.4]} memory={1}>
-        <mesh material={amberMaterial(0.8)}>
-          <boxGeometry args={[0.35, 0.02, 0.25]} />
+    <group>
+      <mesh geometry={tube} material={mat} onWheel={onWheel} />
+      <LampPool position={[0.2, 3.6, -0.2]} target={[0, 0.7, -1.2]} intensity={90} angle={0.35} castShadow radius={1.8} />
+      <Spotlight position={[0, 4.5, 0]} target={[0, 0.8, -1.2]} intensity={40} angle={0.32} />
+      <GlassCase position={[0, 0.35, -1.3]} size={[0.75, 0.55, 0.45]} memory={1}>
+        <mesh material={amberMaterial(0.85)}>
+          <boxGeometry args={[0.32, 0.02, 0.22]} />
         </mesh>
       </GlassCase>
+      {done && <Plaque position={[0, 1.15, -1.0]} title="Félicitations" text="En 2026, vous n’auriez jamais vu cet écran." width={0.85} />}
+      <pointLight position={[0, 1.2, -1.0]} color="#ffc090" intensity={done ? 2 : 10} distance={5} decay={2} />
     </group>
   )
 }
@@ -113,33 +109,26 @@ function Past() {
   const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
   return (
     <group>
-      <hemisphereLight args={['#c8b8a0', '#1a1410', 0.45]} />
-      <CityScreens year={year} />
-      {/* phone off the arrival axis — was blocking the hero */}
-      <Pedestal position={[2.4, 0, 1.6]} height={0.85} />
-      <mesh position={[2.4, 1.05, 1.6]} material={surface('brass')}>
-        <boxGeometry args={[0.26, 0.44, 0.05]} />
-      </mesh>
-      <mesh position={[2.4, 1.05, 1.63]}>
-        <planeGeometry args={[0.2, 0.36]} />
-        <meshStandardMaterial color="#1a2230" emissive="#5fa8dc" emissiveIntensity={0.35} toneMapped={false} />
-      </mesh>
-      <Exhibit cartel={byId.mpesa} position={OBJECTS[0].pos} onOpen={() => recordChoice('Messages')}>
-        <mesh material={pearlMaterial(1)}><boxGeometry args={[0.18, 0.34, 0.04]} /></mesh>
-      </Exhibit>
-      <Exhibit cartel={byId.chauffeur} position={OBJECTS[1].pos} onOpen={() => recordChoice('VTC')}>
-        <mesh material={surface('brass')}><boxGeometry args={[0.2, 0.08, 0.28]} /></mesh>
-      </Exhibit>
-      <Exhibit cartel={byId['grand-mere']} position={OBJECTS[3].pos} onOpen={() => recordChoice('Appel vidéo')}>
-        <mesh material={darkMaterial()}><boxGeometry args={[0.4, 0.28, 0.03]} /></mesh>
-      </Exhibit>
-      {/* map on a low stand — was a floating paper plane */}
-      <Pedestal position={[OBJECTS[2].pos[0], 0, OBJECTS[2].pos[2]]} height={0.72} />
-      <group position={[OBJECTS[2].pos[0], 0.78, OBJECTS[2].pos[2]]} onClick={() => recordChoice('Cartes')}>
-        <mesh material={surface('paper')} rotation={[-Math.PI / 2, 0, 0.12]}><planeGeometry args={[0.5, 0.4]} /></mesh>
-        <mesh position={[0.05, 0.02, 0]} material={amberMaterial(1)}><sphereGeometry args={[0.03, 8, 8]} /></mesh>
-      </group>
+      <CityLights year={year} />
       <ScrollRibbon />
+      <Pedestal position={[-2.4, 0, 0.6]} height={0.72} />
+      <Exhibit cartel={byId.mpesa} position={OBJECTS[0].pos} onOpen={() => recordChoice('Messages')}>
+        <mesh material={pearlMaterial(1)}>
+          <boxGeometry args={[0.16, 0.3, 0.04]} />
+        </mesh>
+      </Exhibit>
+      <Pedestal position={[2.2, 0, 0.2]} height={0.72} />
+      <Exhibit cartel={byId.chauffeur} position={OBJECTS[1].pos} onOpen={() => recordChoice('VTC')}>
+        <mesh material={surface('brass')}>
+          <boxGeometry args={[0.18, 0.07, 0.24]} />
+        </mesh>
+      </Exhibit>
+      <Pedestal position={[-2.0, 0, -2.8]} height={0.72} />
+      <Exhibit cartel={byId['grand-mere']} position={OBJECTS[2].pos} onOpen={() => recordChoice('Appel vidéo')}>
+        <mesh material={surface('walnut', { tint: '#3a2618' })}>
+          <boxGeometry args={[0.36, 0.26, 0.03]} />
+        </mesh>
+      </Exhibit>
     </group>
   )
 }
@@ -148,30 +137,32 @@ function Future() {
   const room = rooms['futur-1'] as MemoryRoom
   return (
     <group position={[0, 0, FUTURE_LOCAL_Z]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#6a4530' })} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#5a3a26' })} receiveShadow>
         <planeGeometry args={[6, 8]} />
       </mesh>
-      <Pedestal position={[0, 0, 0]} height={0.9} />
-      <mesh position={[0, 1.15, 0]} material={darkMaterial()}>
-        <boxGeometry args={[0.24, 0.42, 0.05]} />
+      <Pedestal position={[0, 0, 0]} height={0.85} />
+      <mesh position={[0, 1.05, 0]} material={surface('brass')}>
+        <boxGeometry args={[0.22, 0.4, 0.04]} />
       </mesh>
-      <Html position={[0, 1.6, 0.1]} center style={{ color: '#e2c28a', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
-        C’est fini pour aujourd’hui
-      </Html>
-      <Exhibit cartel={room.futur[1]} position={[1.6, 0.9, -1.2]}>
-        <mesh material={surface('paper')}><boxGeometry args={[0.4, 0.5, 0.02]} /></mesh>
+      <Plaque position={[0, 1.55, 0.08]} title="C’est fini pour aujourd’hui" width={0.7} />
+      <LampPool position={[0.3, 3.2, 0.5]} target={[0, 1.0, 0]} intensity={55} angle={0.4} />
+      <Exhibit cartel={room.futur[1]} position={[1.8, 0.9, -1.0]}>
+        <mesh material={surface('paper')}>
+          <boxGeometry args={[0.35, 0.45, 0.02]} />
+        </mesh>
       </Exhibit>
     </group>
   )
 }
 
 function MirrorFrag() {
-  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: '#99aabb', metalness: 0.9, roughness: 0.15 }), [])
   return (
-    <group position={[2.2, 1.1, FUTURE_LOCAL_Z - 1.5]}>
-      <mesh material={surface('brass')}><boxGeometry args={[0.55, 0.9, 0.04]} /></mesh>
-      <mesh position={[0, 0, 0.03]} material={glass}>
-        <planeGeometry args={[0.42, 0.72]} />
+    <group position={[2.0, 1.05, FUTURE_LOCAL_Z - 1.2]}>
+      <mesh material={surface('brass')}>
+        <boxGeometry args={[0.5, 0.8, 0.04]} />
+      </mesh>
+      <mesh position={[0, 0, 0.03]} material={surface('paper', { tint: '#99aabb' })}>
+        <planeGeometry args={[0.38, 0.65]} />
       </mesh>
     </group>
   )
