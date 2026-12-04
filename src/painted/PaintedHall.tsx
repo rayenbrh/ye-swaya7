@@ -9,13 +9,15 @@ import { painted } from './mode'
 
 /** Percent positions along the painted hall arc (tune when the image lands). */
 const DOORS: { id: VisitRoom | 'galerie' | 'prive'; label: string; left: string; top: string }[] = [
-  { id: 'futur-1', label: '1. La Vie connectée', left: '12%', top: '48%' },
-  { id: 'passe-2', label: '2. La Santé', left: '28%', top: '42%' },
-  { id: 'futur-2', label: '3. L’IA générative', left: '50%', top: '38%' },
-  { id: 'passe-3', label: '4. Le Climat', left: '72%', top: '42%' },
-  { id: 'passe-1', label: '5. Les Hasards heureux', left: '88%', top: '48%' },
-  { id: 'galerie', label: 'Galerie', left: '18%', top: '68%' },
-  { id: 'prive', label: 'Privé', left: '82%', top: '68%' },
+  // the five lit arches of hall.jpg, left to right; the gallery is the great alcove on the left,
+  // « Privé » is the desk with the lamp (the office is behind it)
+  { id: 'futur-1', label: '1. La Vie connectée', left: '21%', top: '65%' },
+  { id: 'passe-2', label: '2. La Santé', left: '36.6%', top: '63%' },
+  { id: 'futur-2', label: '3. L’IA générative', left: '50%', top: '54%' },
+  { id: 'passe-3', label: '4. Le Climat', left: '65.6%', top: '63%' },
+  { id: 'passe-1', label: '5. Les Hasards heureux', left: '80.5%', top: '65%' },
+  { id: 'galerie', label: 'Galerie', left: '11%', top: '44%' },
+  { id: 'prive', label: 'Privé', left: '59%', top: '76%' },
 ]
 
 export function PaintedHallDoors() {

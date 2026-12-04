@@ -342,3 +342,6 @@
 .painted-root.is-office-dark .painted-fallback { filter: brightness(0.06); transition: filter 0.8s ease; }
 .painted-root.is-office-lit .painted-plate,
 .painted-root.is-office-lit .painted-fallback { filter: brightness(1.05); transition: filter 2s ease; }
+
+/* rooms: the ticket sits clear under « Retour au hall » */
+.is-painted.has-room .p-corner--left { top: 4.6rem; }
