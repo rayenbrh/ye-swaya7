@@ -17,6 +17,32 @@ import { RoomBoundary, useTrialModule } from './RoomScene'
 import type { TrialRoomModule } from '../kit'
 import { useCamera } from './camera/store'
 import { muteReactions, reaction } from './reactions'
+import { IA_REPLIES } from '../rooms/memoires/IaGenerative'
+
+/** paper word box for room 3 (kept out of the 3D canvas) */
+function WordPaper() {
+  const chosen = useProgress((s) => s.p.choices.word)
+  const [out, setOut] = useState(chosen ? IA_REPLIES[chosen] ?? `« ${chosen} » : une phrase locale, rien de plus.` : '')
+  if (chosen && !out) return null
+  return (
+    <form
+      className="p-memory__word paper"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (useProgress.getState().p.choices.word) return
+        const fd = new FormData(e.currentTarget)
+        const w = String(fd.get('w') || '').trim().toLowerCase().slice(0, 24)
+        if (!w) return
+        useProgress.getState().choose('word', w)
+        setOut(IA_REPLIES[w] ?? `« ${w} » : une phrase locale, rien de plus.`)
+      }}
+    >
+      <label htmlFor="ia-word">Un mot</label>
+      <input id="ia-word" name="w" maxLength={24} disabled={!!chosen} defaultValue={chosen ?? ''} />
+      {out && <p>{out}</p>}
+    </form>
+  )
+}
 
 /** Footsteps glowing on the floor: the places you can walk to from here. Real buttons, keyboard reachable. No arrows. */
 export function FloorArrows() {
@@ -221,6 +247,7 @@ export function VisitRoomOverlay({ id }: { id: VisitRoom }) {
         <p className="p-memory__meta">Salle {n(id)} sur 5</p>
         <h1 id="memory-title"><MemoryTextFx text={entry.title} /></h1>
         <p className="p-memory__line">{room.subtitle}</p>
+        {id === 'futur-2' && phase === 'past' && <WordPaper />}
         <div className="p-memory__actions">
           {phase === 'past' && <PaperButton onClick={() => void openDoor()}>{UI.openDoor}</PaperButton>}
           {phase === 'glitch' && <PaperButton onClick={() => useProgress.getState().setPhase(id, 'challenge')}>{UI.challenge}</PaperButton>}

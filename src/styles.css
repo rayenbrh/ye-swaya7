@@ -230,3 +230,9 @@ code { font-size: .85em; background: #0003; padding: .1em .35em; border-radius: 
 .plan__objects { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .55rem; }
 .plan__objects li { font-size: .92rem; line-height: 1.35; }
 .plan__meta { font-size: .85rem; color: #6b5a44; }
+
+/* room 3 word box (paper card, not in the Canvas) */
+.p-memory__word { margin: .5rem 0 .35rem; padding: .55rem .7rem; max-width: 16rem; }
+.p-memory__word label { display: block; color: #e2c28a; font-size: .8rem; margin-bottom: .25rem; }
+.p-memory__word input { width: 100%; min-height: 36px; background: transparent; border: 0; border-bottom: 1px solid #c8a26688; color: #fff3dc; font: inherit; }
+.p-memory__word p { margin: .4rem 0 0; color: #efe5d2; font-size: .85rem; }
