@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { rooms, type MemoryRoom } from '../../content/rooms'
 import type { VisitRoom } from '../../core/progress'
-import { GlassCase, Instanced, Pedestal, Plaque, Spotlight, amberMaterial, pearlMaterial } from '../../kit'
+import { Instanced, Pedestal, Plaque, Spotlight, amberMaterial, pearlMaterial } from '../../kit'
 import { LampPool } from '../../kit/three/light'
 import { surface } from '../../kit/three/surface'
 import { useCamera } from '../../museum/camera/store'
@@ -62,14 +62,28 @@ function ScrollRibbon() {
   )
   const tube = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 4.2, -0.4),
-      new THREE.Vector3(0.15, 3.0, -0.6),
-      new THREE.Vector3(-0.1, 1.8, -0.9),
-      new THREE.Vector3(0, 0.95, -1.15),
-      new THREE.Vector3(0, 0.55, -1.25),
+      new THREE.Vector3(0, 4.2, 0.2),
+      new THREE.Vector3(0.12, 3.0, 0.05),
+      new THREE.Vector3(-0.08, 1.9, -0.05),
+      new THREE.Vector3(0, 1.05, 0),
+      new THREE.Vector3(0, 0.72, 0),
     ])
-    return new THREE.TubeGeometry(curve, 48, 0.035, 6, false)
+    return new THREE.TubeGeometry(curve, 48, 0.032, 6, false)
   }, [])
+  const glass = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#c8d8e8',
+        transparent: true,
+        opacity: 0.12,
+        roughness: 0.05,
+        metalness: 0.05,
+        transmission: 0.85,
+        thickness: 0.08,
+        depthWrite: false,
+      }),
+    [],
+  )
   useFrame((_, dt) => {
     if (done) {
       mat.emissiveIntensity = 0.25
@@ -84,21 +98,33 @@ function ScrollRibbon() {
     scroll.current += Math.abs(e.deltaY) * 0.004
     if (scroll.current > 14) {
       setDone(true)
-      useCamera.getState().walkPose({ eye: [0.3, 1.45, -5.2], look: [0, 0.7, -8.1], lens: 40 }, { seconds: 2.2, ease: 'drift' })
+      useCamera.getState().walkPose({ eye: [0.35, 1.45, -4.8], look: [0, 0.75, -7.2], lens: 40 }, { seconds: 2.2, ease: 'drift' })
     }
   }
   return (
     <group>
       <mesh geometry={tube} material={mat} onWheel={onWheel} />
-      <LampPool position={[0.2, 3.6, -0.2]} target={[0, 0.7, -1.2]} intensity={90} angle={0.35} castShadow radius={1.8} />
-      <Spotlight position={[0, 4.5, 0]} target={[0, 0.8, -1.2]} intensity={40} angle={0.32} />
-      <GlassCase position={[0, 0.35, -1.3]} size={[0.75, 0.55, 0.45]} memory={1}>
-        <mesh material={amberMaterial(0.85)}>
-          <boxGeometry args={[0.32, 0.02, 0.22]} />
+      <LampPool position={[0.2, 3.5, 0.5]} target={[0, 0.75, 0]} intensity={85} angle={0.32} castShadow radius={1.6} />
+      <Spotlight position={[0, 4.4, 0.6]} target={[0, 0.8, 0]} intensity={38} angle={0.3} />
+      {/* clear glass case with a warm light inside (kit GlassCase was opaque blue) */}
+      <Pedestal height={0.55} />
+      <group position={[0, 0.85, 0]}>
+        <mesh material={surface('brass')}>
+          <boxGeometry args={[0.78, 0.04, 0.48]} />
         </mesh>
-      </GlassCase>
-      {done && <Plaque position={[0, 1.15, -1.0]} title="Félicitations" text="En 2026, vous n’auriez jamais vu cet écran." width={0.85} />}
-      <pointLight position={[0, 1.2, -1.0]} color="#ffc090" intensity={done ? 2 : 10} distance={5} decay={2} />
+        <mesh position={[0, 0.28, 0]} material={glass}>
+          <boxGeometry args={[0.72, 0.5, 0.42]} />
+        </mesh>
+        <mesh position={[0, 0.52, 0]} material={surface('brass')}>
+          <boxGeometry args={[0.78, 0.03, 0.48]} />
+        </mesh>
+        <mesh position={[0, 0.08, 0]} material={amberMaterial(0.9)}>
+          <boxGeometry args={[0.3, 0.02, 0.2]} />
+        </mesh>
+        <pointLight position={[0, 0.2, 0]} color="#ffc090" intensity={done ? 1.5 : 6} distance={1.4} decay={2} />
+      </group>
+      {done && <Plaque position={[0, 1.55, 0.15]} title="Félicitations" text="En 2026, vous n’auriez jamais vu cet écran." width={0.85} />}
+      <pointLight position={[0, 1.3, 0.3]} color="#ffc090" intensity={done ? 2 : 8} distance={4} decay={2} />
     </group>
   )
 }
@@ -137,9 +163,6 @@ function Future() {
   const room = rooms['futur-1'] as MemoryRoom
   return (
     <group position={[0, 0, FUTURE_LOCAL_Z]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#5a3a26' })} receiveShadow>
-        <planeGeometry args={[6, 8]} />
-      </mesh>
       <Pedestal position={[0, 0, 0]} height={0.85} />
       <mesh position={[0, 1.05, 0]} material={surface('brass')}>
         <boxGeometry args={[0.22, 0.4, 0.04]} />
