@@ -6,3 +6,10 @@ dist
 *.log
 tools/
 shots/
+# local pip install junk under the repo (keep scripts/*.py tracked)
+/Lib/
+/Scripts/*.exe
+/Scripts/*.dist-info/
+__pycache__/
+*.pyc
+.venv/

@@ -24,3 +24,4 @@ One line each. Newest at the bottom.
 - `?jury=1` opens every door and skips the Grand Oubli; the visitor's own pass opens every door and keeps the story.
 - Contract v1.1 (additions only, except the croupier task whose card game no longer exists): `complete(result?)`, `config.stage`, `config.quiz` (default false), optional `quiz`.
 - Memory room addresses are `/memoire/<slug>` (`MEMORY_SLUGS` in `core/router.ts`); old `/passe/N` and `/futur/N` redirect with `replace`.
+- Voices generated with edge-tts (`fr-FR-HenriNeural`), post-processed with ffmpeg (`npm run voices:tts`); replaceable by a human recording with the same file names under `public/voices/`.
