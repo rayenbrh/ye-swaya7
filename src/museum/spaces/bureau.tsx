@@ -68,10 +68,9 @@ export function Bureau() {
   const moon = useMemo(() => crescentGeometry(0.2, 0.01), [])
   return (
     <group>
-      <color attach="background" args={['#0a0806']} />
-      <ambientLight intensity={0.2} />
-      <hemisphereLight args={['#c8b89a', '#2a2018', 0.45]} />
-      <pointLight position={[0, 2.6, -7]} color="#ffc090" intensity={8} distance={8} decay={2} />
+      <color attach="background" args={['#050403']} />
+      {/* desk lamp is the only light — darkness around */}
+      <ambientLight intensity={0.03} />
       {/* floor, walls, ceiling */}
       <mesh position={[0, 0, -7]} rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#4a3020' })} receiveShadow>
         <planeGeometry args={[6, 7]} />
@@ -128,8 +127,8 @@ export function Bureau() {
             <coneGeometry args={[0.12, 0.14, 16, 1, true]} />
           </mesh>
         </group>
-        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={28} angle={0.65} distance={4.5} />
-        <pointLight position={[-0.5, 1.35, 0]} color="#ffc090" intensity={6} distance={4} decay={2} />
+        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={42} angle={0.55} distance={4.2} castShadow />
+        <pointLight position={[-0.5, 1.3, 0]} color="#ffc090" intensity={7} distance={3.5} decay={2} />
         {/* the letter on the desk */}
         <mesh position={[0.1, 0.775, 0.1]} rotation={[-Math.PI / 2, 0, 0.08]}>
           <planeGeometry args={[0.3, 0.42]} />

@@ -649,8 +649,8 @@ export function Hall() {
       <PrivateDoor />
       <Curator at={HALL.curator.pos} facing={HALL.curator.yaw} />
       <DoorDirector />
-      {/* the warmth that reaches the floor under the chandelier, and a cold fill from the oculus side */}
-      <hemisphereLight args={['#2a3350', '#0a0806', 0.32]} />
+      {/* cold fill only — chandelier and doors carry the warmth; curator reads as a silhouette */}
+      <hemisphereLight args={['#1a2238', '#050403', 0.12]} />
     </group>
   )
 }
