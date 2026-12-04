@@ -26,6 +26,9 @@ export function Credits() {
       <p>ya_swaya7.</p>
       <h2>Intelligence artificielle</h2>
       <p>Le Salon de la Roulette et le Poste de Contrôle peuvent utiliser l’API Claude d’Anthropic. Ce que vous y écrivez est envoyé à ce service pour la réponse du personnage, et n’est pas conservé. N’y écrivez pas d’informations personnelles. Sans service, une version écrite à l’avance prend le relais (« mode hors ligne »). La lettre à 2046, elle, n’est jamais envoyée : elle reste sur votre appareil.</p>
+      <h2>Images</h2>
+      <p>Images des salles générées avec Gemini, retouchées par l’équipe.</p>
+      <p><a href="/?3d=1">Version 3D (expérimentale)</a></p>
       <h2>Polices</h2>
       <p>Young Serif (Bastien Sozeau) et Atkinson Hyperlegible (Braille Institute), sous licence SIL Open Font.</p>
       <Button onClick={() => navigate('/')}>Retour au musée</Button>
