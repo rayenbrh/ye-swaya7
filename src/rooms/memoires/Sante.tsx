@@ -23,7 +23,12 @@ function Street({ year }: { year: number }) {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1a1814', emissive: '#ffcf8a', emissiveIntensity: 0.4, toneMapped: false }), [])
   const positions = useMemo(() => {
     const out: [number, number, number][] = []
-    for (let i = 0; i < 18; i++) out.push([((i % 6) - 2.5) * 0.9, 1.2 + (i % 3) * 0.15, 3.2 - Math.floor(i / 6) * 1.1])
+    // three storeys of windows on a facade — no free-floating panes
+    for (let i = 0; i < 18; i++) {
+      const col = i % 6
+      const row = Math.floor(i / 6)
+      out.push([-2.25 + col * 0.9, 1.05 + row * 0.85, -4.52])
+    }
     return out
   }, [])
   useFrame(() => {
@@ -35,19 +40,22 @@ function Street({ year }: { year: number }) {
   const shadows = year < 2020
   return (
     <group>
+      <mesh position={[0, 2.0, -4.62]} material={surface('plaster', { tint: '#4a453c' })} receiveShadow>
+        <boxGeometry args={[6.2, 3.6, 0.16]} />
+      </mesh>
       <Instanced geometry={geo} material={mat} positions={positions} />
       {shadows &&
         [0, 1, 2, 3].map((i) => (
-          <mesh key={i} position={[-1.5 + i * 1.0, 0.55, 2.0]} material={darkMaterial()} rotation={[0, 0.2 * i, 0]}>
+          <mesh key={i} position={[-1.5 + i * 1.0, 0.55, -3.4]} material={darkMaterial()} rotation={[0, 0.05 * i, 0]}>
             <cylinderGeometry args={[0.1, 0.12, 0.7, 8]} />
           </mesh>
         ))}
-      {/* brass days on the floor */}
       {[7, 14, 21, 30].map((d, i) => (
         <mesh key={d} position={[-1.5 + i * 1.0, 0.02, -1.2]} rotation={[-Math.PI / 2, 0, 0]} material={surface('brass')}>
           <circleGeometry args={[0.18, 24]} />
         </mesh>
       ))}
+      <pointLight position={[0, 2.2, -3.6]} color="#ffcf8a" intensity={5} distance={7} decay={2} />
     </group>
   )
 }
