@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { rooms, type MemoryRoom } from '../../content/rooms'
 import type { VisitRoom } from '../../core/progress'
-import { Instanced, Bench, darkMaterial, pearlMaterial, amberMaterial } from '../../kit'
+import { Instanced, Bench, Pedestal, darkMaterial, amberMaterial } from '../../kit'
 import { surface } from '../../kit/three/surface'
 import { useCamera } from '../../museum/camera/store'
 import { Exhibit } from './Exhibit'
@@ -70,8 +70,9 @@ function Basin({ year }: { year: number }) {
 
 function SmallChair() {
   const [sat, setSat] = useState(false)
+  // local to Future — do not add FUTURE_LOCAL_Z again
   return (
-    <group position={[0, 0, FUTURE_LOCAL_Z + 0.5]}>
+    <group position={[0, 0, 0.4]}>
       <group
         position={[0, sat ? -0.15 : 0, 0]}
         onClick={() => {
@@ -93,7 +94,7 @@ function SmallChair() {
           <boxGeometry args={[0.28, 0.35, 0.04]} />
         </mesh>
       </group>
-      <Html position={[0, 1.0, 0]} center style={{ color: '#e2c28a', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+      <Html position={[0, 1.0, 0]} center style={{ color: '#e2c28a', fontSize: '0.75rem', whiteSpace: 'nowrap', textShadow: '0 1px 4px #000' }}>
         Réservé : les habitants de 2100
       </Html>
     </group>
@@ -105,7 +106,7 @@ function Votes() {
   const [picked, setPicked] = useState<string[]>([])
   const options = ['pour', 'pourquoi', 'pourtant']
   return (
-    <Html position={[1.9, 1.6, -4.0]} center style={{ width: '11rem' }}>
+    <Html position={[0, 0.55, 0.15]} center style={{ width: '11rem' }}>
       <div className="paper" style={{ padding: '0.5rem', background: '#0c0e12ee' }}>
         <p style={{ color: '#e2c28a', margin: 0, fontSize: '0.8rem' }}>Trois votes</p>
         {options.map((o) => (
@@ -135,23 +136,31 @@ function Past() {
   const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
   return (
     <group>
+      <hemisphereLight args={['#9fd6c6', '#1a2018', 0.4]} />
       <Basin year={year} />
-      <Exhibit cartel={byId['de-brum']} position={OBJECTS[0].pos}>
+      <Pedestal position={[OBJECTS[0].pos[0], 0, OBJECTS[0].pos[2]]} height={0.72} />
+      <Exhibit cartel={byId['de-brum']} position={[OBJECTS[0].pos[0], 0.9, OBJECTS[0].pos[2]]}>
         <mesh material={surface('walnut')}><boxGeometry args={[0.35, 0.55, 0.35]} /></mesh>
       </Exhibit>
-      <Exhibit cartel={byId.accord} position={OBJECTS[1].pos}>
+      <Pedestal position={[OBJECTS[1].pos[0], 0, OBJECTS[1].pos[2]]} height={0.72} />
+      <Exhibit cartel={byId.accord} position={[OBJECTS[1].pos[0], 0.9, OBJECTS[1].pos[2]]}>
         <mesh material={surface('brass')} rotation={[0, 0, 0.4]}><cylinderGeometry args={[0.01, 0.01, 0.28, 8]} /></mesh>
       </Exhibit>
-      <Exhibit cartel={byId.retrait} position={OBJECTS[2].pos}>
-        <mesh material={pearlMaterial(1)}><planeGeometry args={[0.55, 0.4]} /></mesh>
+      <Pedestal position={[OBJECTS[2].pos[0], 0, OBJECTS[2].pos[2]]} height={0.72} />
+      <Exhibit cartel={byId.retrait} position={[OBJECTS[2].pos[0], 0.9, OBJECTS[2].pos[2]]}>
+        <mesh material={surface('paper', { tint: '#e0d8c8' })}><boxGeometry args={[0.5, 0.36, 0.02]} /></mesh>
       </Exhibit>
-      <group position={OBJECTS[3].pos}>
+      <Pedestal position={[OBJECTS[3].pos[0], 0, OBJECTS[3].pos[2]]} height={0.72} />
+      <group position={[OBJECTS[3].pos[0], 0.9, OBJECTS[3].pos[2]]}>
         <Votes />
       </group>
-      <mesh position={[-3.2, 1.2, -1]} material={surface('brass')}>
+      <mesh position={[-3.2, 0.7, -1]} material={surface('brass')}>
         <boxGeometry args={[0.08, 1.4, 0.08]} />
       </mesh>
-      <Html position={[-3.2, 2.0, -1]} center style={{ color: '#9fd6c6', fontSize: '0.7rem' }}>
+      <mesh position={[-3.2, 0.02, -1]} material={surface('concrete', { tint: '#5a5854' })}>
+        <cylinderGeometry args={[0.18, 0.22, 0.04, 16]} />
+      </mesh>
+      <Html position={[-3.2, 1.6, -1]} center style={{ color: '#9fd6c6', fontSize: '0.7rem', textShadow: '0 1px 3px #000' }}>
         {((year - 2006) * 0.08 + 0.8).toFixed(1)} m
       </Html>
     </group>
@@ -161,9 +170,9 @@ function Past() {
 function Future() {
   const room = rooms['passe-3'] as MemoryRoom
   const sea = useRef<THREE.Mesh>(null)
-  const seaMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a5a78', transparent: true, opacity: 0.7 }), [])
+  const seaMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a5a78', transparent: true, opacity: 0.7, roughness: 0.25 }), [])
   useFrame(({ clock }) => {
-    if (sea.current) sea.current.position.y = 1.4 + Math.sin(clock.elapsedTime * 0.4) * 0.05
+    if (sea.current) sea.current.position.y = 0.12 + Math.sin(clock.elapsedTime * 0.4) * 0.03
   })
   return (
     <group position={[0, 0, FUTURE_LOCAL_Z]}>
@@ -171,14 +180,16 @@ function Future() {
         <circleGeometry args={[3.5, 48]} />
       </mesh>
       <Bench position={[1.4, 0, 0.8]} memory={1} />
-      <mesh ref={sea} position={[0, 1.4, -3.2]} material={seaMat}>
-        <planeGeometry args={[8, 2.5]} />
+      {/* sea as a low pool on the floor — was a floating vertical plane */}
+      <mesh ref={sea} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, -1.8]} material={seaMat}>
+        <circleGeometry args={[2.8, 48]} />
       </mesh>
       <SmallChair />
+      <Pedestal position={[-1.8, 0, 1.0]} height={0.72} />
       <Exhibit cartel={room.futur[0]} position={[-1.8, 0.9, 1.0]}>
         <mesh material={surface('paper')}><boxGeometry args={[0.35, 0.45, 0.02]} /></mesh>
       </Exhibit>
-      <pointLight position={[0, 2.5, 0]} color="#9fd6c6" intensity={8} distance={8} />
+      <pointLight position={[0, 2.5, 0]} color="#9fd6c6" intensity={10} distance={9} />
     </group>
   )
 }
