@@ -552,10 +552,10 @@
 @keyframes ui-rise { from { opacity: 0; translate: 0 1rem; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: none; } }
 
 /* walking into a door: the hall pushes toward it and goes dark */
-.painted-root.is-diving .painted-plate { transform-origin: var(--dive-x, 50%) var(--dive-y, 50%); animation: painted-dive .75s cubic-bezier(.6,0,.9,.4) forwards; }
-.painted-root.is-diving::after { content: ''; position: absolute; inset: 0; background: #000; animation: painted-dive-dark .75s ease-in forwards; }
+.painted-root.is-diving .painted-plate { transform-origin: var(--dive-x, 50%) var(--dive-y, 50%); animation: painted-dive .95s cubic-bezier(.45,0,.25,1) forwards; }
+.painted-root.is-diving::after { content: ''; position: absolute; inset: 0; background: #000; animation: painted-dive-dark .95s ease-in forwards; }
 .is-diving-ui .painted-doors, .is-diving-ui .painted-spots { opacity: 0; transition: opacity .3s; }
-@keyframes painted-dive { to { transform: scale(2.2); filter: blur(3px); } }
+@keyframes painted-dive { 0% { transform: translateY(0); } 30% { transform: scale(1.12) translateY(.4%); } 60% { transform: scale(1.32) translateY(-.2%); } to { transform: scale(1.6); filter: blur(2px) brightness(1.2); } }
 @keyframes painted-dive-dark { 0%, 40% { opacity: 0; } 100% { opacity: 1; } }
 
 /* object hotspots: pop in, a ring pings like sonar */
@@ -764,3 +764,52 @@ body:has(.p-office.is-end) .p-corner--left { opacity: 0; pointer-events: none; }
 /* the ticket has an entrance animation that holds its opacity: hide it with visibility in strong moments */
 body.is-strong .p-corner--left, body:has(.p-office.is-end) .p-corner--left, body:has(.p-office.is-reveal) .p-corner--left,
 body:has(.p-office.is-years) .p-corner--left, body:has(.p-office.is-sealed) .p-corner--left { visibility: hidden; }
+
+/* ================= the opening (PaintedOpening.tsx) ================= */
+.popen { position: fixed; inset: 0; z-index: 95; background: #000; color: #efe6d4; display: grid; place-content: center; justify-items: center;
+  text-align: center; gap: 1.4rem; padding: 2rem; outline: none; overflow: hidden; }
+.popen__nerve { position: absolute; left: 0; right: 0; top: 50%; width: 100%; height: 22vh; translate: 0 -64%; pointer-events: none; overflow: visible; }
+.popen__nerve path { fill: none; stroke: #ffc277; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round;
+  stroke-dasharray: 1200; stroke-dashoffset: 1200; filter: drop-shadow(0 0 6px #ffb95a) drop-shadow(0 0 18px #ff9a3a88);
+  animation: popen-draw 2.2s cubic-bezier(.5,0,.2,1) 1s forwards, popen-dim 2s ease 3.4s forwards; }
+@keyframes popen-draw { to { stroke-dashoffset: 0; } }
+@keyframes popen-dim { to { opacity: .28; } }
+.popen__title { position: relative; margin: 0; font-family: var(--font-title, Georgia, serif); font-size: clamp(2.8rem, 8vw, 6.5rem); line-height: 1;
+  color: #f6ead2; opacity: 0; text-shadow: 0 0 30px #ffb95a55; animation: popen-found 2.4s ease 1.9s forwards; }
+@keyframes popen-found { 0% { opacity: 0; filter: blur(6px); } 35% { opacity: 1; filter: none; text-shadow: 0 0 40px #ffcf8aaa; } 100% { opacity: .92; } }
+.popen__line { margin: 0; max-width: 34ch; font-family: var(--font-title, Georgia, serif); font-size: clamp(1.1rem, 2.2vw, 1.55rem); line-height: 1.5; }
+.popen__line span { opacity: 0; animation: popen-word .9s ease forwards; animation-delay: calc(3.4s + var(--i) * 90ms); }
+.popen__line span.is-forgetting { animation: popen-word .9s ease forwards, popen-forget 2.6s ease-in-out 5.8s 1; animation-delay: calc(3.4s + var(--i) * 90ms), 5.8s; }
+@keyframes popen-word { to { opacity: .9; } }
+@keyframes popen-forget { 0%, 100% { opacity: .9; filter: none; } 45%, 60% { opacity: .08; filter: blur(3px); } }
+.popen__go { margin-top: 1.6rem; min-height: 44px; padding: .6rem 1.2rem; background: none; border: 0; border-bottom: 1px solid #ffb95a66;
+  color: #ffc98a; font: inherit; font-size: 1.02rem; letter-spacing: .08em; opacity: 0; visibility: hidden; transition: opacity 1.2s ease, letter-spacing .4s ease; }
+.popen.is-ready .popen__go { opacity: 1; visibility: visible; }
+.popen.is-ready .popen__go:hover, .popen__go:focus-visible { letter-spacing: .12em; outline: none; border-bottom-color: #ffc98a; }
+.popen__links { position: absolute; bottom: 1.6rem; left: 0; right: 0; display: flex; justify-content: center; gap: 2rem; font-size: .82rem; opacity: 0; transition: opacity 1.2s ease .6s; }
+.popen.is-ready .popen__links { opacity: 1; }
+.popen__links a { color: #efe6d488; text-decoration: none; border-bottom: 1px solid #efe6d433; padding: .5rem 0; }
+/* a click before the end: everything is there at once */
+.popen.is-ready .popen__title, .popen.is-ready .popen__line span { animation: none; opacity: .92; filter: none; }
+.popen.is-ready .popen__nerve path { animation: none; stroke-dashoffset: 0; opacity: .28; }
+/* the click: the line of light rushes to the centre and becomes the glow of the door */
+.popen__glow { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(circle, #fff1d6, #ffc277 30%, #ff9a3a00 70%); opacity: 0; pointer-events: none; }
+.popen.is-going .popen__nerve path { animation: popen-rush .7s cubic-bezier(.7,0,.3,1) forwards; opacity: 1; }
+.popen.is-going .popen__nerve { transform-origin: 50% 50%; animation: popen-collapse .8s cubic-bezier(.7,0,.3,1) forwards; }
+.popen.is-going .popen__title, .popen.is-going .popen__line, .popen.is-going .popen__go, .popen.is-going .popen__links { opacity: 0 !important; transition: opacity .35s ease; }
+.popen.is-going .popen__glow { animation: popen-glow .9s cubic-bezier(.6,0,.4,1) forwards; }
+@keyframes popen-collapse { to { transform: scaleX(0); } }
+@keyframes popen-rush { to { stroke-width: 4; } }
+@keyframes popen-glow { 0% { opacity: 0; width: 2px; height: 2px; } 50% { opacity: 1; width: 18vmin; height: 18vmin; } 100% { opacity: .9; width: 40vmin; height: 40vmin; } }
+.popen.is-calm * { animation: none !important; }
+.popen.is-calm .popen__title, .popen.is-calm .popen__line span { opacity: .92; }
+.popen.is-calm .popen__nerve path { stroke-dashoffset: 0; opacity: .28; }
+
+/* ================= the entrance: start close on the door light, pull back until we see the size ================= */
+body.is-arriving .painted-plate img { transform-origin: 50% 59%; animation: painted-pullback 4.8s cubic-bezier(.25,.1,.2,1) both; }
+@keyframes painted-pullback { from { transform: scale(3.2); filter: brightness(1.5) blur(2px); } 30% { filter: none; } to { transform: scale(1.06); } }
+body.is-arriving .cine-letterbox::before, body.is-arriving .cine-letterbox::after { height: max(7vh, calc((100vh - 100vw / 2.39) / 2)); transition-duration: .9s; }
+body.is-arriving .painted-enter { opacity: 0; visibility: hidden; pointer-events: none; }
+.painted-enter { transition: opacity 1.4s ease .3s; }
+@media (prefers-reduced-motion: reduce) { body.is-arriving .painted-plate img { animation: none; } }

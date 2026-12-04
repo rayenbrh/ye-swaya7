@@ -7,6 +7,7 @@ import { enterRoom } from '../museum/navigation'
 import { goToRoom } from '../museum/Paperwork'
 import { soundWanted, useSettings } from '../core/store'
 import { allowSound } from '../museum/Intro'
+import { footstep } from '../core/audio'
 import { painted } from './mode'
 
 /** push the hall toward the door, then go (skipped under reduced motion) */
@@ -21,7 +22,7 @@ function dive(left: string, top: string, go: () => void) {
     go()
     root.classList.remove('is-diving')
     document.body.classList.remove('is-diving-ui')
-  }, 720)
+  }, 900)
 }
 
 /** Percent positions along the painted hall arc (tune when the image lands). */
@@ -89,7 +90,9 @@ export function PaintedEnter() {
           // a returning visitor skipped the opening screen: this click is where the sound comes back
           const st = useSettings.getState()
           if (st.warned && !st.sound && soundWanted) allowSound(true)
-          useUi.getState().set({ entered: true })
+          // walk the path: three steps on stone, then the door light fills the screen
+          ;[0, 420, 840].forEach((t) => setTimeout(() => footstep('stone', 0.8), t))
+          dive('50%', '59%', () => useUi.getState().set({ entered: true }))
         }}
       >
         Entrer

@@ -11,6 +11,8 @@ import { useCamera } from './camera/store'
 import { useCurator } from './Curator'
 import { Intro, OpeningScreen, allowSound } from './Intro'
 import { reaction } from './reactions'
+import { painted } from '../painted/mode'
+import { PaintedOpening } from '../painted/PaintedOpening'
 
 /** Opening screen and prologue (first visit). */
 export function Onboarding() {
@@ -18,6 +20,8 @@ export function Onboarding() {
   const introDone = useProgress((s) => s.p.heard.includes('intro:done'))
   const entered = useUi((s) => s.entered)
   const [film, setFilm] = useState(true)
+  // painted version: its own black opening, no 3D prologue (?3d=1 keeps the old one)
+  if (painted()) return warned ? null : <PaintedOpening onStart={(sound) => allowSound(sound)} />
   if (!warned) return <OpeningScreen onStart={(sound, f) => { setFilm(f); allowSound(sound) }} />
   if (!introDone && !entered) return <Intro film={film} onDone={() => undefined} />
   return null
