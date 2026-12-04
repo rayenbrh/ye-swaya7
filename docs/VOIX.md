@@ -60,6 +60,43 @@ Une seule voix grave, calme, documentaire pour le narrateur et le guide, enregis
 
 ## Inspecteur Turing-46 (salle 3, équipe)
 
-56. `s2-in` (dry, fast) : Inspecteur Turing-46. Asseyez-vous. Vous m’avez l’air humain. Trop.
-57. `s2-ask` (flat) : Suivante. Sans réfléchir, si possible.
-58. `s2-end` (gruff, then softer) : Tamponné. Humain ou pas, vous passez.
+56. `s2-in` (Inspecteur, dry, polite, slightly too correct) : Inspecteur Turing-46. Asseyez-vous. Vous m’avez l’air humain. Trop.
+57. `s2-ask` (Inspecteur, flat, already writing) : Suivante. Sans réfléchir, si possible.
+58. `s2-end` (Inspecteur, stamps, then almost kind, slow) : Tamponné. Humain ou pas, vous passez.
+59. `s2-q1` (Inspecteur, starts gently, a trap) : Commençons simple. Qu’est-ce que vous avez mangé ce soir ?
+60. `s2-q2` (Inspecteur, quick, pen ready) : Café ou thé, le matin ? Répondez sans réfléchir.
+61. `s2-q3` (Inspecteur, curious despite himself, slow) : Racontez-moi un souvenir d’enfance. Un petit. Avec une odeur dedans.
+62. `s2-q4` (Inspecteur, leans in, interested) : Quel est le dernier truc qui vous a énervé, vraiment énervé ?
+63. `s2-q5-cafe` (Inspecteur, innocent, lying on purpose) : Tout à l’heure, vous m’avez dit que vous preniez du café le matin. C’est bien ça ?
+64. `s2-q5-the` (Inspecteur, innocent, lying on purpose) : Tout à l’heure, vous m’avez dit que vous preniez du thé le matin. C’est bien ça ?
+65. `s2-q5-rien` (Inspecteur, innocent, lying on purpose) : Tout à l’heure, vous m’avez dit que vous ne buviez rien le matin. C’est bien ça ?
+66. `s2-q6` (Inspecteur, almost playful) : Si vous deviez cacher un objet dans ce musée, ce serait où ?
+67. `s2-q7` (Inspecteur, quiet, real question, slow) : Dites-moi une chose que vous ne savez pas faire.
+68. `s2-q8` (Inspecteur, final, slower, no threat, slow) : Dernière question. Pourquoi devrais-je vous croire ?
+69. `s2-re-trap` (Inspecteur, pleased, writes it down, slow) : Ah. Vous me donnez raison alors que je mens. Je note.
+70. `s2-re-beau` (Inspecteur, compliment that is a suspicion) : Très belle réponse. Trop belle.
+71. `s2-re-revise` (Inspecteur, dry, quick) : On dirait que vous avez révisé.
+72. `s2-re-depliant` (Inspecteur, dry, slightly jealous) : Vous parlez comme un dépliant.
+73. `s2-re-note` (Inspecteur, neutral, pen, quick) : Hmm. Je note.
+74. `s2-re-tient` (Inspecteur, unconvinced but fair) : D’accord. Ça se tient. Pour l’instant.
+75. `s2-re-hesite` (Inspecteur, warm for one second, slow) : Vous hésitez. J’aime bien quand on hésite.
+76. `s2-re-mouais` (Inspecteur, one word, unimpressed, quick) : Mouais.
+77. `s2-pen` (Inspecteur, 45 s with nothing typed, helpful, slow) : Une réponse imparfaite me va très bien.
+78. `s2-v-ai` (Inspecteur, verdict, polite, sure of himself, slow) : Verdict : machine. Je peux me tromper. Rarement.
+79. `s2-v-human` (Inspecteur, verdict, a little disappointed, slow) : Verdict : humain. Félicitations. Je suppose.
+80. `s2-v-unsure` (Inspecteur, verdict, honest doubt, slow) : Verdict : je ne sais pas. C’est la première fois.
+
+## La croupière (salle 5, équipe)
+
+81. `s1-first-1` (Croupière, low, amused, welcoming, slow) : Faites vos jeux. Ici, on ne mise que du temps.
+82. `s1-first-2` (Croupière, low, amused, slow) : Bonsoir. La roue est lente ce soir, comme moi.
+83. `s1-lost-1` (Croupière, soft, patient) : La roue a de la mémoire. Elle vous attend.
+84. `s1-lost-2` (Croupière, soft, a nudge) : Pas cette fois. L’année ne sortira pas toute seule.
+85. `s1-lost-3` (Croupière, soft, a hint in the tone) : Rien. Les années aiment qu’on fasse quelque chose pour elles.
+86. `s1-lost-4` (Croupière, fond, smiling) : Encore raté. Je commence à vous apprécier.
+87. `s1-clue-1` (Croupière, reads slowly, quotes, slow) : Relisez bien : « La lampe verte voit tout. Elle n’aime pas être vue. »
+88. `s1-clue-2` (Croupière, quotes, then points around, slow) : « La lampe verte voit tout. Elle n’aime pas être vue. » Ne cherchez pas loin. C’est dans ce salon.
+89. `s1-clue-3` (Croupière, quotes, almost whispering the answer, slow) : « La lampe verte voit tout. Elle n’aime pas être vue. » Prenez-le au pied de la lettre, et faites-le.
+90. `s1-done-1` (Croupière, action found, surprised, pleased) : Tiens. La roue tourne autrement, maintenant.
+91. `s1-done-2` (Croupière, action found, listening, slow) : Quelque chose a changé. Je l’entends dans la bille.
+92. `s1-won` (Croupière, won, complicit, very low, slow) : Elle est tombée. Je n’ai rien vu, rien dit.

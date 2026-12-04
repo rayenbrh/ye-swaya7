@@ -18,3 +18,6 @@ __pycache__/
 voices-eleven/in/
 voices-eleven/report.md
 voices-eleven/backup/
+# old edge-tts voices and voice tests (local only)
+public/voices-backup/
+scripts/voice-tests/
