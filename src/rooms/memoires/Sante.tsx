@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { rooms, type MemoryRoom } from '../../content/rooms'
 import type { VisitRoom } from '../../core/progress'
-import { Instanced, Pedestal, darkMaterial, pearlMaterial, amberMaterial } from '../../kit'
+import { Instanced, Pedestal, darkMaterial, amberMaterial } from '../../kit'
 import { surface } from '../../kit/three/surface'
 import { Exhibit } from './Exhibit'
 import { FUTURE_LOCAL_Z, RoomShell } from './RoomShell'
@@ -68,9 +68,14 @@ function Lever() {
     return a
   }, [])
   const geo = useMemo(() => new THREE.SphereGeometry(0.04, 6, 6), [])
+  // local to Future group — do not add FUTURE_LOCAL_Z again
   return (
-    <group position={[2.4, 0.9, FUTURE_LOCAL_Z + 1.5]}>
+    <group position={[2.2, 0.85, 1.2]}>
+      <mesh position={[0, 0.02, 0]} material={surface('walnut', { tint: '#4a3020' })}>
+        <boxGeometry args={[0.35, 0.06, 0.35]} />
+      </mesh>
       <mesh
+        position={[0, 0.28, 0]}
         material={surface('brass')}
         rotation={[held ? 0.6 : 0, 0, 0]}
         onPointerDown={() => setHeld(true)}
@@ -79,7 +84,7 @@ function Lever() {
       >
         <boxGeometry args={[0.08, 0.45, 0.08]} />
       </mesh>
-      <Html position={[0, 0.5, 0]} center style={{ color: '#e2c28a', fontSize: '0.75rem', width: '10rem', textAlign: 'center' }}>
+      <Html position={[0, 0.7, 0]} center style={{ color: '#e2c28a', fontSize: '0.75rem', width: '10rem', textAlign: 'center', textShadow: '0 1px 4px #000' }}>
         Et si on l’avait vu 30 jours plus tard ?
       </Html>
       {held && <Instanced geometry={geo} material={darkMaterial()} positions={pts} />}
@@ -93,22 +98,29 @@ function Past() {
   const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
   return (
     <group>
+      <hemisphereLight args={['#a8c0d8', '#1a1410', 0.4]} />
       <Street year={year} />
-      <Exhibit cartel={byId.kariko} position={OBJECTS[0].pos}>
+      <Pedestal position={[OBJECTS[0].pos[0], 0, OBJECTS[0].pos[2]]} height={0.78} />
+      <Exhibit cartel={byId.kariko} position={[OBJECTS[0].pos[0], 0.95, OBJECTS[0].pos[2]]}>
         <mesh material={surface('paper')}><boxGeometry args={[0.22, 0.3, 0.04]} /></mesh>
       </Exhibit>
-      <Exhibit cartel={byId.genome} position={OBJECTS[1].pos}>
-        <mesh material={pearlMaterial(1)} rotation={[-0.4, 0.2, 0]}><planeGeometry args={[0.45, 0.6]} /></mesh>
+      {/* genome sheet on a stand — was a floating pearl plane */}
+      <Pedestal position={[OBJECTS[1].pos[0], 0, OBJECTS[1].pos[2]]} height={0.78} />
+      <Exhibit cartel={byId.genome} position={[OBJECTS[1].pos[0], 0.95, OBJECTS[1].pos[2]]}>
+        <mesh material={surface('paper', { tint: '#e8e4d8' })} rotation={[-0.15, 0.1, 0]}>
+          <boxGeometry args={[0.42, 0.55, 0.02]} />
+        </mesh>
       </Exhibit>
-      <Exhibit cartel={byId.biontech} position={OBJECTS[2].pos}>
+      <Pedestal position={[OBJECTS[2].pos[0], 0, OBJECTS[2].pos[2]]} height={0.78} />
+      <Exhibit cartel={byId.biontech} position={[OBJECTS[2].pos[0], 0.95, OBJECTS[2].pos[2]]}>
         <mesh material={amberMaterial(0.5)}><cylinderGeometry args={[0.04, 0.04, 0.16, 12]} /></mesh>
       </Exhibit>
-      <group position={OBJECTS[3].pos}>
-        <mesh material={surface('brass')}><boxGeometry args={[0.5, 0.7, 0.04]} /></mesh>
-        <Html position={[0, 0, 0.05]} center style={{ color: '#1a1a1a', fontSize: '0.7rem' }}>
-          RUE VIDE
-        </Html>
-      </group>
+      <mesh position={[OBJECTS[3].pos[0], 1.0, OBJECTS[3].pos[2]]} material={surface('brass')}>
+        <boxGeometry args={[0.5, 0.7, 0.04]} />
+      </mesh>
+      <Html position={[OBJECTS[3].pos[0], 1.0, OBJECTS[3].pos[2] + 0.04]} center style={{ color: '#1a1a1a', fontSize: '0.7rem', fontWeight: 700 }}>
+        RUE VIDE
+      </Html>
       {year >= 2020 && year < 2022 && (
         <pointLight position={[0, 2.2, -1]} color="#a8c8ff" intensity={12} distance={8} />
       )}
@@ -136,16 +148,19 @@ function Future() {
           </mesh>
         ))}
       </group>
-      <mesh position={[-1.5, 1.4, -2]} material={surface('walnut')}>
+      <mesh position={[0, 1.6, -3.4]} material={surface('plaster', { tint: '#e8e4dc' })}>
+        <boxGeometry args={[5.5, 3.0, 0.12]} />
+      </mesh>
+      <mesh position={[-1.5, 1.4, -3.32]} material={surface('walnut')}>
         <boxGeometry args={[0.5, 0.7, 0.04]} />
       </mesh>
-      <Html position={[-1.5, 1.4, -1.95]} center style={{ color: '#333', fontSize: '0.85rem' }}>
+      <Html position={[-1.5, 1.4, -3.25]} center style={{ color: '#333', fontSize: '0.85rem' }}>
         2041
       </Html>
-      <mesh position={[1.2, 1.5, -2.2]} material={surface('paper')}>
+      <mesh position={[1.2, 1.5, -3.32]} material={surface('paper')}>
         <planeGeometry args={[0.7, 0.9]} />
       </mesh>
-      <Html position={[1.2, 1.5, -2.15]} center style={{ color: '#222', fontSize: '0.7rem', textAlign: 'center', width: '6rem' }}>
+      <Html position={[1.2, 1.5, -3.25]} center style={{ color: '#222', fontSize: '0.7rem', textAlign: 'center', width: '6rem' }}>
         LE MONDE CONFINÉ
       </Html>
       <Exhibit cartel={room.futur[4]} position={[0, 0.9, 1.2]}>
