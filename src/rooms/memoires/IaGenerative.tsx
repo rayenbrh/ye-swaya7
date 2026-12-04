@@ -1,0 +1,171 @@
+// Room 3 · L’IA générative (futur-2): words into a glowing web, then the 20 W bulb.
+import { Html } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { rooms, type MemoryRoom } from '../../content/rooms'
+import type { VisitRoom } from '../../core/progress'
+import { Instanced, Pedestal, darkMaterial, pearlMaterial, amberMaterial } from '../../kit'
+import { surface } from '../../kit/three/surface'
+import { useCamera } from '../../museum/camera/store'
+import { Exhibit } from './Exhibit'
+import { FUTURE_LOCAL_Z, RoomShell } from './RoomShell'
+import { useVisit, type RoomObject } from './useRoomVisit'
+
+const OBJECTS: RoomObject[] = [
+  { id: 'imagenet', pos: [-2.4, 1.0, 1.0], label: 'ImageNet' },
+  { id: 'annotateurs', pos: [2.2, 0.9, -0.4], label: 'Le bureau' },
+  { id: 'mot', pos: [0, 1.0, -2.2], label: 'La machine' },
+  { id: 'copies', pos: [-1.6, 1.0, -3.8], label: 'Les copies' },
+]
+
+const REPLIES: Record<string, string> = {
+  demain: 'Demain est déjà écrit quelque part.',
+  oui: 'Oui. Ensuite vient la question.',
+  non: 'Non. Et pourtant ça continue.',
+  humain: 'Vingt watts. C’est tout.',
+}
+
+function WordFall({ year }: { year: number }) {
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.35, 0.12), [])
+  const mat = useMemo(() => pearlMaterial(1), [])
+  const n = Math.min(40, 6 + Math.floor((year - 2006) * 1.5))
+  const positions = useMemo(() => {
+    return Array.from({ length: 40 }, (_, i) => {
+      const a = i * 1.7
+      return [Math.sin(a) * (0.4 + (i % 5) * 0.15), 2.2 - (i % 7) * 0.25, -1.2 - (i % 9) * 0.2] as [number, number, number]
+    })
+  }, [])
+  return (
+    <group>
+      <Instanced geometry={geo} material={mat} positions={positions.slice(0, n)} />
+      <mesh position={[0, 0.9, -1.5]}>
+        <sphereGeometry args={[0.9, 16, 12]} />
+        <meshStandardMaterial color="#2a1830" emissive="#c9b8f0" emissiveIntensity={0.15 + (year - 2006) * 0.03} wireframe />
+      </mesh>
+    </group>
+  )
+}
+
+function WordBox() {
+  const { recordChoice } = useVisit()
+  const [out, setOut] = useState('')
+  return (
+    <Html position={[0, 1.6, -2.2]} center style={{ width: '12rem' }}>
+      <form
+        className="paper"
+        style={{ padding: '0.5rem 0.7rem', background: '#0c0e12ee' }}
+        onSubmit={(e) => {
+          e.preventDefault()
+          const fd = new FormData(e.currentTarget)
+          const w = String(fd.get('w') || '').trim().toLowerCase().slice(0, 24)
+          if (!w) return
+          recordChoice(w)
+          setOut(REPLIES[w] ?? `« ${w} » : une phrase locale, rien de plus.`)
+        }}
+      >
+        <label htmlFor="ia-word" style={{ color: '#e2c28a', fontSize: '0.8rem' }}>
+          Un mot
+        </label>
+        <input id="ia-word" name="w" maxLength={24} style={{ width: '100%', marginTop: 4 }} />
+        {out && <p style={{ color: '#fff3dc', fontSize: '0.85rem' }}>{out}</p>}
+      </form>
+    </Html>
+  )
+}
+
+function Bulb20W() {
+  const bulb = useRef<THREE.Mesh>(null)
+  useFrame(({ clock }) => {
+    if (bulb.current) (bulb.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + Math.sin(clock.elapsedTime * 2) * 0.15
+  })
+  return (
+    <group position={[0, 1.4, 2]}>
+      <mesh
+        ref={bulb}
+        position={[0, 0.5, 0]}
+        onClick={() =>
+          useCamera.getState().walkPose({ eye: [0, 1.5, -16.5], look: [0, 1.6, -20], lens: 35 }, { seconds: 2.5, ease: 'reveal' })
+        }
+      >
+        <sphereGeometry args={[0.12, 16, 16]} />
+        <meshStandardMaterial color="#ffe8a8" emissive="#ffb95a" emissiveIntensity={1.3} toneMapped={false} />
+      </mesh>
+      <Html position={[0, -0.2, 0]} center style={{ color: '#e2c28a', fontSize: '0.8rem' }}>
+        20 W : un cerveau humain
+      </Html>
+      <mesh position={[0, 1.2, -4.5]} material={darkMaterial()}>
+        <boxGeometry args={[4.5, 3.2, 1.2]} />
+      </mesh>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} position={[-1.4 + i * 1.4, 3.0, -4.5]} material={darkMaterial()}>
+          <cylinderGeometry args={[0.15, 0.2, 1.2, 8]} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Past() {
+  const { year } = useVisit()
+  const room = rooms['futur-2'] as MemoryRoom
+  const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
+  return (
+    <group>
+      <WordFall year={year} />
+      <Exhibit cartel={byId.imagenet} position={OBJECTS[0].pos}>
+        <mesh material={surface('paper')}><boxGeometry args={[0.5, 0.6, 0.02]} /></mesh>
+      </Exhibit>
+      <Exhibit cartel={byId.annotateurs} position={OBJECTS[1].pos}>
+        <mesh material={surface('walnut')}><boxGeometry args={[0.7, 0.05, 0.45]} /></mesh>
+        <mesh position={[0, 0.2, 0]} material={pearlMaterial(1)}><boxGeometry args={[0.2, 0.28, 0.02]} /></mesh>
+      </Exhibit>
+      <group position={OBJECTS[2].pos}>
+        <Pedestal height={0.7} />
+        <WordBox />
+      </group>
+      <Exhibit cartel={byId['vingt-watts']} position={OBJECTS[3].pos}>
+        <mesh material={darkMaterial()}><boxGeometry args={[0.5, 0.35, 0.04]} /></mesh>
+      </Exhibit>
+    </group>
+  )
+}
+
+function Future() {
+  const room = rooms['futur-2'] as MemoryRoom
+  const drawerGeo = useMemo(() => new THREE.BoxGeometry(0.38, 0.32, 0.35), [])
+  const drawers = useMemo(
+    () => Array.from({ length: 24 }, (_, i) => [((i % 6) - 2.5) * 0.45, 0.6 + Math.floor(i / 6) * 0.4, -1.5] as [number, number, number]),
+    [],
+  )
+  return (
+    <group position={[0, 0, FUTURE_LOCAL_Z]}>
+      <Instanced geometry={drawerGeo} material={surface('walnut')} positions={drawers} />
+      <mesh position={[1.8, 0.9, 0.5]} material={surface('brass')}>
+        <cylinderGeometry args={[0.04, 0.04, 2.2, 8]} />
+      </mesh>
+      <mesh position={[1.8, 0.35, 1.4]} material={amberMaterial(0.6)}>
+        <boxGeometry args={[0.5, 0.35, 0.5]} />
+      </mesh>
+      <Exhibit cartel={room.futur[0]} position={[-1.8, 0.9, 0.8]}>
+        <mesh material={surface('paper')}><boxGeometry args={[0.35, 0.45, 0.02]} /></mesh>
+      </Exhibit>
+      <Bulb20W />
+    </group>
+  )
+}
+
+function MugFrag() {
+  return (
+    <group position={[-2.0, 0.95, FUTURE_LOCAL_Z + 1.2]}>
+      <mesh material={surface('plaster', { tint: '#c9b8a0' })}>
+        <cylinderGeometry args={[0.07, 0.06, 0.12, 12]} />
+      </mesh>
+      <pointLight position={[0, 0.1, 0]} color="#ffb95a" intensity={2} distance={1.2} />
+    </group>
+  )
+}
+
+export default function IaGenerative({ id }: { id: VisitRoom }) {
+  return <RoomShell id={id} objects={OBJECTS} past={<Past />} future={<Future />} fragment={<MugFrag />} light="brain" />
+}
