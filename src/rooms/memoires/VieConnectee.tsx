@@ -115,12 +115,12 @@ function Past() {
     <group>
       <hemisphereLight args={['#c8b8a0', '#1a1410', 0.45]} />
       <CityScreens year={year} />
-      <Pedestal position={[0, 0, 2.8]} height={0.85} />
-      {/* phone on pedestal: brass frame + dim screen, not a plastic black slab */}
-      <mesh position={[0, 1.05, 2.8]} material={surface('brass')}>
+      {/* phone off the arrival axis — was blocking the hero */}
+      <Pedestal position={[2.4, 0, 1.6]} height={0.85} />
+      <mesh position={[2.4, 1.05, 1.6]} material={surface('brass')}>
         <boxGeometry args={[0.26, 0.44, 0.05]} />
       </mesh>
-      <mesh position={[0, 1.05, 2.83]}>
+      <mesh position={[2.4, 1.05, 1.63]}>
         <planeGeometry args={[0.2, 0.36]} />
         <meshStandardMaterial color="#1a2230" emissive="#5fa8dc" emissiveIntensity={0.35} toneMapped={false} />
       </mesh>

@@ -39,11 +39,12 @@ const st = (id: string, eye: Vec3, look: Vec3, lens: number, label: string, next
 
 /** Stations along −Z: arrival → objects → door → future → fragment → back. */
 export function visitShotlist(id: VisitRoom, objects: RoomObject[] = []): Shotlist {
-  const past: Vec3 = [0, 1.2, -7]
-  const door: Vec3 = [0, 1.6, -13]
+  // hero at past centre (world −7); camera ~6.5 m back at eye height, nothing closer than 2 m
+  const hero: Vec3 = [0, 1.05, -7]
+  const door: Vec3 = [0, 1.55, -13]
   const fut: Vec3 = [0, 1.2, -20]
   const stations: Station[] = [
-    st('arrival', [0, 1.6, -1.2], past, 28, 'L’entrée', [{ to: objects[0] ? `obj-${objects[0].id}` : 'door' }, { to: 'back' }]),
+    st('arrival', [0, 1.6, -0.5], hero, 34, 'L’entrée', [{ to: objects[0] ? `obj-${objects[0].id}` : 'door' }, { to: 'back' }]),
   ]
   objects.forEach((o, i) => {
     const nextId = i < objects.length - 1 ? `obj-${objects[i + 1].id}` : 'door'
