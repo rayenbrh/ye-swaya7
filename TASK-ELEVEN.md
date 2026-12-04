@@ -15,7 +15,7 @@ in this flow, ElevenLabs is used in its website.
   and `voices-eleven/README.md` (which voice, which batch). `--missing` only lines with no mp3 yet.
 - `npm run voices:cut`: for each file in `voices-eleven/in/` named like a batch (`guide-01.mp3`), finds the
   pauses, cuts one file per line, names it by id, trims, fades, mono 44.1 kHz 96 kb/s, -18 LUFS, writes
-  `public/voices/<id>.mp3`, keeps the old file once in `public/voices-backup/before-eleven/`, writes
+  `public/voices/<id>.mp3`, keeps the old file once in `voices-eleven/backup/` (not committed), writes
   `voices-eleven/report.md`. A file named by an id (`r2-door.mp3`) is one line redone alone.
   `--dry` shows the cuts without writing.
 - It refuses a batch (writes nothing for it, exit code 2) when the number of lines heard is wrong or a piece is
@@ -39,7 +39,7 @@ in this flow, ElevenLabs is used in its website.
    `s1-done-*`, `s1-won`): check `TASK-VOICES-2.md`. Each must be triggered by the game through `speak(id)`
    or the `say()` text-to-id map in `src/core/speak.ts`. If a line has a file but nothing plays it, wire it.
 6. `npm run check` must pass.
-7. Commit only `public/voices/*.mp3`, `public/voices-backup/before-eleven/`, and code you changed.
+7. Commit only `public/voices/*.mp3` and code you changed.
    Never commit `voices-eleven/in/` (ignored). Message: `Voices: ElevenLabs batch <names>`. No push.
 
 ## Rules

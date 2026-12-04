@@ -11,7 +11,7 @@
 // doubled or cut in two. That batch is refused (nothing written) and named, so it can be generated again.
 // A single line can also be redone alone: name the file by its id (r2-door.mp3); it is only cleaned.
 // Every file is trimmed, faded, mono 44.1 kHz 96 kb/s, loudness -18 LUFS like the current voices.
-// The file it replaces is kept once in public/voices-backup/before-eleven/.
+// The file it replaces is kept once in voices-eleven/backup/ (not shipped, not committed).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -22,7 +22,7 @@ const IN = join(ROOT, 'voices-eleven', 'in')
 const args = process.argv.slice(2)
 const dry = args.includes('--dry')
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : join(ROOT, 'public', 'voices')
-const BACKUP = join(ROOT, 'public', 'voices-backup', 'before-eleven')
+const BACKUP = join(ROOT, 'voices-eleven', 'backup') // outside public/: never shipped
 
 function findFfmpeg() {
   const probe = spawnSync('ffmpeg', ['-version'])
@@ -91,16 +91,19 @@ function plan(file, lines) {
       found = i
     }
   }
-  if (desc.length > need && jump < 1.5) found = -1
-  if (found !== need) {
-    return {
-      error: found < 0
-        ? 'pauses between lines are not longer than the breaths inside them (make the pauses longer)'
-        : `found ${found + 1} lines for ${lines.length} (a line is missing, added or split)`,
-    }
+  let gaps
+  let aligned = false
+  if (found === need && (desc.length === need || jump >= 1.5) && (!need || len(desc[need - 1]) >= 0.5)) {
+    // clear case: the N-1 longest silences stand apart from every breath
+    gaps = desc.slice(0, need).sort((a, b) => a.start - b.start)
+  } else {
+    // pauses and breaths overlap (v3 shortens [long pause]): choose the cuts so that every piece lasts what
+    // its text needs. Dynamic programming over the silences, cost = squared log error of each piece's length,
+    // minus a small bonus for cutting in a longer silence. Then the usual checks decide.
+    gaps = align(inner.sort((a, b) => a.start - b.start), lines, voiceStart, voiceEnd)
+    aligned = true
+    if (!gaps) return { error: `could not place ${lines.length} lines in this take` }
   }
-  if (need && len(desc[need - 1]) < 0.5) return { error: 'pauses between lines shorter than 0.5 s (make the pauses longer)' }
-  const gaps = desc.slice(0, need).sort((a, b) => a.start - b.start)
   const cuts = []
   let from = voiceStart
   for (let i = 0; i < lines.length; i++) {
@@ -111,11 +114,66 @@ function plan(file, lines) {
   // check every piece against its words: seconds per character, compared to the batch median
   const rates = cuts.map((c) => c.speech / Math.max(8, c.text.length))
   const med = [...rates].sort((a, b) => a - b)[Math.floor(rates.length / 2)]
-  const bad = cuts.filter((c, i) => rates[i] < med * 0.45 || rates[i] > med * 2.2)
+  const [lo, hi] = aligned ? [0.6, 1.65] : [0.45, 2.2]
+  // a short dramatic line (« Verdict : humain. Félicitations. ») carries pauses: a little more room above
+  const bad = cuts.filter((c, i) => rates[i] < med * lo || rates[i] > med * (c.text.length < 50 ? hi * 1.15 : hi))
   const shortest = gaps.length ? Math.min(...gaps.map((g) => g.end - g.start)) : 0
   const nextLongest = inner.length > need ? [...inner].sort((a, b) => b.end - b.start - (a.end - a.start))[need] : null
-  const margin = nextLongest ? shortest - (nextLongest.end - nextLongest.start) : Infinity
-  return { cuts, bad, shortest, margin }
+  const margin = aligned ? 0 : nextLongest ? shortest - (nextLongest.end - nextLongest.start) : Infinity
+  return { cuts, bad, shortest, margin, aligned }
+}
+
+function align(cand, lines, voiceStart, voiceEnd) {
+  const N = lines.length
+  const K = cand.length
+  if (N === 1) return []
+  const chars = lines.map((l) => Math.max(8, l.text.length))
+  const totalChars = chars.reduce((a, b) => a + b, 0)
+  // rate in seconds per character, refined once from the first answer
+  let rate = (voiceEnd - voiceStart) / totalChars
+  let best = null
+  for (let pass = 0; pass < 3; pass++) {
+    // ends[k]: where speech stops if a line ends at candidate k; starts[k]: where the next one starts
+    const startOf = (k) => (k < 0 ? voiceStart : cand[k].end)
+    const endOf = (k) => (k === K ? voiceEnd : cand[k].start)
+    const segCost = (i, a, b) => {
+      const dur = endOf(b) - startOf(a)
+      if (dur <= 0.2) return Infinity
+      const e = Math.log(dur / (chars[i] * rate))
+      return e * e
+    }
+    const gapBonus = (k) => 0.35 * Math.log(Math.max(0.05, cand[k].end - cand[k].start) / 0.3)
+    // dp[i][k]: best cost with lines 0..i placed, line i ending at candidate k
+    const dp = Array.from({ length: N - 1 }, () => new Array(K).fill(Infinity))
+    const from = Array.from({ length: N - 1 }, () => new Array(K).fill(-1))
+    for (let k = 0; k < K; k++) dp[0][k] = segCost(0, -1, k) - gapBonus(k)
+    for (let i = 1; i < N - 1; i++)
+      for (let k = i; k < K; k++)
+        for (let j = i - 1; j < k; j++) {
+          if (dp[i - 1][j] === Infinity) continue
+          const c = dp[i - 1][j] + segCost(i, j, k) - gapBonus(k)
+          if (c < dp[i][k]) {
+            dp[i][k] = c
+            from[i][k] = j
+          }
+        }
+    let end = -1
+    let cost = Infinity
+    for (let k = N - 2; k < K; k++) {
+      const c = dp[N - 2][k] + segCost(N - 1, k, K)
+      if (c < cost) {
+        cost = c
+        end = k
+      }
+    }
+    if (end < 0) return best
+    const picked = []
+    for (let i = N - 2, k = end; i >= 0; k = from[i][k], i--) picked.unshift(k)
+    best = picked.map((k) => cand[k])
+    const speech = voiceEnd - voiceStart - best.reduce((a, g) => a + g.end - g.start, 0)
+    rate = speech / totalChars
+  }
+  return best
 }
 
 function encode(src, start, end, dest) {
@@ -183,7 +241,7 @@ for (const f of takes) {
     if (p.cuts) for (const c of p.cuts) console.log(`   ${c.id.padEnd(14)} ${c.start.toFixed(2)}-${c.end.toFixed(2)}  ${c.text.slice(0, 50)}`)
     continue
   }
-  console.log(`${f}: ${p.cuts.length} lines, shortest pause ${p.shortest.toFixed(2)} s${p.margin < 0.25 ? '  (pauses close to breaths: listen to the report)' : ''}`)
+  console.log(`${f}: ${p.cuts.length} lines, shortest pause ${p.shortest.toFixed(2)} s${p.aligned ? '  (placed by text length: listen)' : p.margin < 0.25 ? '  (pauses close to breaths: listen)' : ''}`)
   for (const c of p.cuts) {
     console.log(`   ${c.id.padEnd(14)} ${c.start.toFixed(2)}-${c.end.toFixed(2)}  ${c.text.slice(0, 50)}`)
     report.push(`| ${f} | ${c.id} | ${c.start.toFixed(2)} | ${c.end.toFixed(2)} | ${c.text} |`)

@@ -17,3 +17,4 @@ __pycache__/
 # ElevenLabs raw takes (large, regenerated)
 voices-eleven/in/
 voices-eleven/report.md
+voices-eleven/backup/
