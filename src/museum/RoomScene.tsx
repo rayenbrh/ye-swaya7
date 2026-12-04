@@ -97,7 +97,9 @@ export function TrialRoom3D({ id, mod, ctx }: { id: TrialId; mod: TrialRoomModul
 /** Lazy room sets (prompt B). Missing files fall back to the placeholder shell. */
 const memoireLoaders: Partial<Record<VisitRoom, () => Promise<{ default: ComponentType<{ id: VisitRoom }> }>>> = {
   'futur-1': () => import('../rooms/memoires/VieConnectee'),
+  'passe-2': () => import('../rooms/memoires/Sante'),
   'futur-2': () => import('../rooms/memoires/IaGenerative'),
+  'passe-3': () => import('../rooms/memoires/Climat'),
   'passe-1': () => import('../rooms/memoires/HasardsHeureux'),
 }
 
