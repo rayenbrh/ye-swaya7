@@ -549,34 +549,32 @@ function RoomDoor({ i, p }: { i: number; p: Progress }) {
       </mesh>
       {/* the crescent: full when the room is restored, a thin warm one on the door the guide suggests */}
       <Crescent position={[0, 6.45, 0.3]} phase={done ? 1 : 0.22} size={0.5} glow={done ? 1.1 : next ? 0.8 : 0.15} />
-      {next && (
-        <mesh position={[0, 0.03, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[2.3, 0.6]} />
-          <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.8)} transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-        </mesh>
-      )}
       <Plaque position={[2.2, 1.6, 0.4]} title={`${i + 1}. ${v.title}`} text={done ? 'Restauré' : ''} width={0.62} />
-      <pointLight position={[0, 6.1, 1.6]} color="#ffb862" intensity={done || next ? 10 : 3} distance={9} decay={1.8} />
+      {/* warm fill so brass/dark doors still read; no additive floor strip */}
+      <pointLight position={[0, 2.4, 1.4]} color="#ffc090" intensity={done || next ? 14 : 7} distance={7} decay={1.8} />
+      <pointLight position={[0, 6.1, 1.6]} color="#ffb862" intensity={done || next ? 12 : 5} distance={9} decay={1.8} />
+      <ContactShadow position={[0, 0, 0.4]} size={[3.2, 1.4]} opacity={0.45} />
     </group>
   )
 }
 
-/** « Privé »: a small plain door in the drum, with a light under it. */
+/** « Privé »: a small plain door in the drum, grounded on the floor. */
 function PrivateDoor() {
   const { pos, yaw } = HALL.prive
   return (
     <group position={pos} rotation={[0, yaw, 0]}>
-      <mesh position={[0, 1.1, 0.05]} material={surface('walnut', { tint: '#3a2618' })}>
+      <mesh position={[0, 0.01, 0.2]} rotation={[-Math.PI / 2, 0, 0]} material={surface('terrazzo', { tint: '#3a3834' })} receiveShadow>
+        <circleGeometry args={[1.1, 32]} />
+      </mesh>
+      <mesh position={[0, 1.1, 0.05]} material={surface('walnut', { tint: '#3a2618' })} castShadow>
         <boxGeometry args={[1, 2.2, 0.08]} />
       </mesh>
       <mesh position={[0.36, 1.05, 0.1]} material={surface('brass')}>
         <sphereGeometry args={[0.03, 10, 8]} />
       </mesh>
       <Plaque position={[0, 1.6, 0.11]} title="Privé" width={0.3} />
-      <mesh position={[0, 0.015, 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.9, 0.5]} />
-        <meshBasicMaterial color={new THREE.Color('#ffb060').multiplyScalar(0.6)} transparent opacity={0.6} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-      </mesh>
+      <pointLight position={[0, 1.8, 0.8]} color="#ffc090" intensity={8} distance={4} decay={2} />
+      <ContactShadow position={[0, 0, 0.2]} size={[1.4, 1.0]} opacity={0.55} />
     </group>
   )
 }
