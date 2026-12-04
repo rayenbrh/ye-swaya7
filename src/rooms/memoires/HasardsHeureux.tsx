@@ -32,17 +32,32 @@ function DrawerWall({ year }: { year: number }) {
     for (let i = 0; i < 60; i++) {
       const col = i % 10
       const row = Math.floor(i / 10)
-      out.push([-3.6 + col * 0.72, 0.5 + row * 0.4, -4.6])
+      // drawers sit inside a cabinet carcass (not floating in the void)
+      out.push([-3.24 + col * 0.72, 0.55 + row * 0.4, -4.45])
     }
     return out
   }, [])
   const lit = Math.max(1, Math.min(60, year - 2005))
   return (
     <group>
+      <mesh position={[0, 1.55, -4.72]} material={surface('walnut', { tint: '#3a2618' })} castShadow receiveShadow>
+        <boxGeometry args={[7.4, 2.9, 0.2]} />
+      </mesh>
+      <mesh position={[0, 0.08, -4.4]} material={surface('walnut', { tint: '#2e1e14' })} receiveShadow>
+        <boxGeometry args={[7.5, 0.16, 0.7]} />
+      </mesh>
+      <mesh position={[0, 3.05, -4.4]} material={surface('walnut', { tint: '#3a2618' })}>
+        <boxGeometry args={[7.5, 0.12, 0.55]} />
+      </mesh>
+      {([-3.7, 3.7] as const).map((x) => (
+        <mesh key={x} position={[x, 1.55, -4.4]} material={surface('walnut', { tint: '#3a2618' })}>
+          <boxGeometry args={[0.12, 2.9, 0.55]} />
+        </mesh>
+      ))}
       <Instanced geometry={geo} material={closed} positions={positions.slice(0, lit)} />
       {positions.slice(0, lit).map((p, i) =>
         i % 7 === 0 ? (
-          <pointLight key={i} position={[p[0], p[1], p[2] + 0.3]} color="#ffb95a" intensity={0.8} distance={1.4} />
+          <pointLight key={i} position={[p[0], p[1], p[2] + 0.35]} color="#ffb95a" intensity={0.9} distance={1.5} />
         ) : null,
       )}
     </group>
