@@ -470,8 +470,8 @@
   animation: cine-split .16s steps(2) infinite;
 }
 .cine-tear__year::before {
-  content: attr(data-y); position: absolute; inset: 0; color: #22e4ff;
-  clip-path: inset(40% 0 44% 0); transform: translateX(.06em); opacity: .8;
+  content: attr(data-y); position: absolute; inset: 0; color: #f4f1ea;
+  clip-path: inset(40% 0 44% 0); transform: translateX(.06em); opacity: .5;
   animation: cine-slice .3s steps(3) infinite;
 }
 .cine-tear.is-soft { animation: cine-tear-life 1.95s ease both; }
@@ -486,8 +486,8 @@
 @keyframes cine-roll { to { background-position: 0 60px; } }
 @keyframes cine-band { to { top: 110vh; } }
 @keyframes cine-split {
-  0% { text-shadow: -.04em 0 #ff2d55cc, .04em 0 #22e4ffcc; transform: skewX(0); }
-  100% { text-shadow: .07em 0 #ff2d55cc, -.05em 0 #22e4ffcc; transform: skewX(-4deg); }
+  0% { text-shadow: -.015em 0 #ff2d5566, .015em 0 #22e4ff66; transform: skewX(0); opacity: 1; }
+  100% { text-shadow: .025em 0 #ff2d5566, -.02em 0 #22e4ff66; transform: skewX(-2deg); opacity: .82; }
 }
 @keyframes cine-slice {
   0% { clip-path: inset(40% 0 44% 0); transform: translateX(.06em); }
@@ -587,4 +587,79 @@
   .painted-door, .painted-door::before, .painted-spot, .painted-spot i::after, .painted-cartel,
   .is-painted .p-subtitle, .is-painted .p-memory, .is-painted .p-challenge > * { animation: none !important; }
   .painted-root.is-diving .painted-plate { animation: none; }
+}
+
+/* ================= director pass ================= */
+
+/* 2.39:1 bars: watch, don't play. In over 900 ms, out over 600 ms */
+.cine-letterbox::before, .cine-letterbox::after { transition: height .6s cubic-bezier(.4,0,.2,1); }
+.cine-letterbox.is-on::before, .cine-letterbox.is-on::after {
+  height: max(7vh, calc((100vh - 100vw / 2.39) / 2)); transition-duration: .9s;
+}
+
+/* the tear starts with 600 ms where nothing moves */
+.cine-tear.is-hold { background: transparent; animation: none; }
+.cine-tear.is-break { animation: cine-tear-life 2.9s steps(1) both, cine-shake .12s steps(2) 3; }
+/* a memory failing, not a computer bug: colour leaves, the image forgets itself */
+body.is-tearing .painted-plate img { filter: saturate(.15) contrast(1.15) brightness(.8); transition: filter 1.4s ease; }
+.cine-tear__year { text-shadow: -.02em 0 #ff2d5588, .02em 0 #22e4ff88; }
+.cine-tear.is-break { background-color: #02050a99; }
+
+/* the health room: no noise, the room fades like a photo left in the sun */
+.cine-sunfade { position: fixed; inset: 0; z-index: 58; pointer-events: none; background: #f3e6c8; mix-blend-mode: soft-light; opacity: 0; }
+.cine-sunfade.is-break { animation: cine-sun 3s ease-in-out forwards; }
+body.is-sunfading .painted-plate img { filter: sepia(.5) saturate(.4) brightness(1.15) contrast(.75); transition: filter 3s ease-in-out; }
+@keyframes cine-sun { 0% { opacity: 0; } 60% { opacity: .55; } 100% { opacity: .35; } }
+
+/* 2046 comes back from the centre to the edges */
+.painted-over.is-in { animation: painted-from-centre 3.2s cubic-bezier(.3,0,.2,1) both; }
+@keyframes painted-from-centre {
+  from { clip-path: circle(0% at 50% 50%); filter: saturate(0) brightness(1.6); }
+  45% { filter: saturate(.3) brightness(1.25); }
+  to { clip-path: circle(80% at 50% 50%); filter: none; }
+}
+.cine-restore__stamp { animation-delay: 3s; animation-duration: 2.3s; }
+.cine-restore__sweep { animation-delay: .6s; animation-duration: 2.4s; }
+
+/* strong moments: the interface steps back, then returns quietly */
+.painted-spots, .painted-rail, .p-memory, .painted-doors, .p-corner { transition: opacity 1s ease .2s; }
+body.is-strong .painted-spots, body.is-strong .painted-rail, body.is-strong .p-memory,
+body.is-strong .painted-doors, body.is-strong .p-corner { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+
+/* looking at an object: the room goes down, it comes back slower than it went */
+.painted-plate img { transition: filter 1.2s ease; }
+body:has(.painted-cartel) .painted-plate img { filter: brightness(.68); transition: filter .45s ease; }
+
+/* hints: light leaks under a door, an object glints, the 2046 door breathes */
+.painted-door.is-hint::before { animation-duration: 1.8s; background: radial-gradient(circle, #ffe2a8aa, #ffb95a44 45%, transparent 70%); }
+.painted-door.is-hint-2 { box-shadow: 0 0 30px #ffcf8acc, 0 2px 12px #0008; }
+.painted-spot.is-glint i { animation: spot-glint 1.4s ease 2; }
+@keyframes spot-glint { 50% { transform: scale(1.9); box-shadow: 0 0 24px #fff3d6, 0 0 48px #ffb95aaa; } }
+.is-breathe { animation: door-call 3.2s ease-in-out infinite; }
+@keyframes door-call { 50% { box-shadow: 0 0 26px #ffcf8a99; } }
+
+/* Privé stays dark until the five rooms are back, then a line of light under it */
+.painted-door.is-private-dark { opacity: .55; filter: grayscale(.6); }
+.painted-door.is-private-dark::before { display: none; }
+.painted-door.is-private-ready::after {
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -5px; height: 2px; border-radius: 2px;
+  background: #ffd38a; box-shadow: 0 0 12px #ffb95a, 0 0 26px #ffb95a88; animation: door-breathe 3s ease-in-out infinite;
+}
+
+/* the cursor is a small warm light that grows near what can be touched */
+@media (pointer: fine) {
+  .is-painted, .is-painted * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23ffb95a' fill-opacity='.18'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23ffe2b0'/%3E%3C/svg%3E") 12 12, auto; }
+  .is-painted button, .is-painted a, .is-painted [role=button], .is-painted input[type=range] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='15' fill='%23ffb95a' fill-opacity='.22'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23fff0d0'/%3E%3C/svg%3E") 18 18, pointer;
+  }
+  .is-painted input[type=text], .is-painted textarea { cursor: text; }
+}
+@media (pointer: coarse) {
+  .painted-spot i { animation: spot-glint-slow 7s ease 3s infinite; }
+  @keyframes spot-glint-slow { 0%, 82%, 100% { transform: none; } 90% { transform: scale(1.7); box-shadow: 0 0 22px #fff3d6; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-over.is-in { animation: none; }
+  .is-breathe, .painted-spot.is-glint i, .painted-door.is-private-ready::after { animation: none !important; }
 }

@@ -150,11 +150,15 @@ export function restoreRoom(room: VisitRoom, why: 'completed' | 'left' | 'failed
   if (st.p.phases[room] === 'restored') return
   st.restore(room)
   muteReactions(false)
+  // the restore is a 4 s shot (Cinema.tsx): nerve note, light from the centre, the earned notes at 3 s,
+  // the ticket punched at 4.2 s, then 2 s to look before anyone speaks
   sfx('chime')
-  theme(false)
+  const earned = Object.values(useProgress.getState().p.phases).filter((x) => x === 'restored').length
+  setTimeout(() => theme(false, earned), 3000)
+  setTimeout(() => sfx('chip'), 4200)
   announce(`${entryOf(room)!.title} : souvenir restauré. Mémoire plus 20 %.`)
   if (why === 'completed' || why === 'left' || why === 'failed') reaction(why)
-  setTimeout(() => void speakAll(DONE(room)), why === 'stand-in' ? 300 : 2600)
+  setTimeout(() => void speakAll(DONE(room)), why === 'stand-in' ? 300 : 6200)
 }
 
 // ---------------------------------------------------------------- the challenge slot

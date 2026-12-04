@@ -41,6 +41,7 @@ export function PaintedHallDoors() {
   const phases = useProgress((s) => s.p.phases)
   const ticketed = useProgress((s) => s.p.ticketed)
   if (!painted() || !ticketed) return null
+  const allBack = Object.values(phases).every((x) => x === 'restored')
 
   const open = (id: (typeof DOORS)[number]['id']) => {
     if (id === 'galerie') {
@@ -63,7 +64,7 @@ export function PaintedHallDoors() {
           <button
             key={d.id}
             type="button"
-            className={`painted-door${restored ? ' is-lit' : ''}`}
+            className={`painted-door${restored ? ' is-lit' : ''}${d.id === 'prive' ? (allBack ? ' is-private-ready' : ' is-private-dark') : ''}`}
             style={{ left: d.left, top: d.top }}
             onClick={() => dive(d.left, d.top, () => open(d.id))}
           >

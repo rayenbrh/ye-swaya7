@@ -329,7 +329,8 @@ export function footstep(material: Material = 'terrazzo', speed = 1) {
 
 // ---------------------------------------------------------------- the theme: five notes, felt piano
 
-const THEME = [392, 466.16, 523.25, 587.33, 698.46]
+// E4 G4 D5 C5 B4: it never resolves until the office, where it lands on C major
+const THEME = [329.63, 392, 587.33, 523.25, 493.88]
 
 function feltNote(f: number, at: number, vol: number, out: AudioNode) {
   const c = ctx!
@@ -350,14 +351,21 @@ function feltNote(f: number, at: number, vol: number, out: AudioNode) {
   lp.connect(g).connect(out)
 }
 
-/** The theme. Until dawn it stops on the fourth note, always. */
-export function theme(complete = false) {
+/** The theme. One more note per restored room (count); complete = the office, resolved on C major. */
+export function theme(complete = false, count = 4) {
   const c = ensure()
   if (!c) return
   const t = c.currentTime + 0.1
-  const notes = complete ? THEME : THEME.slice(0, 4)
+  const notes = complete ? THEME : THEME.slice(0, Math.max(1, Math.min(5, count)))
   notes.forEach((f, i) => feltNote(f, t + i * 0.62, 0.09, bus.music!))
-  if (complete) feltNote(THEME[0] / 2, t + 0.62 * 4, 0.06, bus.music!)
+  if (complete) [130.81, 261.63, 329.63, 392].forEach((f, i) => feltNote(f, t + 0.62 * 5 + i * 0.03, i ? 0.05 : 0.06, bus.music!))
+}
+
+/** One quiet note of the theme (the hall doors lighting up one after the other). */
+export function themeNote(i: number, vol = 0.05) {
+  const c = ensure()
+  if (!c) return
+  feltNote(THEME[i % THEME.length], c.currentTime + 0.02, vol, bus.music!)
 }
 
 // ---------------------------------------------------------------- objects: soft, close, real. No beeps, no jingle.

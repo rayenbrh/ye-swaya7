@@ -32,11 +32,13 @@ const FALLBACK: Record<string, Parameters<typeof sfx>[0] | null> = {
   seal: 'stamp',
   drawer: 'paper',
   opening: 'whoosh',
+  paper: 'paper',
+  'door-hint': null,
 }
 
 /** one shot */
-export function cue(name: string) {
-  const v = volume('fx')
+export function cue(name: string, gain = 1) {
+  const v = volume('fx') * gain
   if (v <= 0) return
   void has(name).then((ok) => {
     if (ok) {
