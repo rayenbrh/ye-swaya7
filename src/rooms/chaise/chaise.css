@@ -1,0 +1,115 @@
+/* Paper-styled dossier and 2100 table model for « La chaise vide ». */
+.chaise-card {
+  padding: 1rem 1.1rem 1.1rem;
+  color: var(--p-ink, #2a1f14);
+  font-size: 0.92rem;
+}
+
+.chaise-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 1px solid #6b5a4455;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.chaise-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-family: var(--font-title);
+}
+
+.chaise-meta {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-ink-soft, #5a4a38);
+}
+
+.chaise-placard {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #6b5a4488;
+  background: #f5ebd5;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+}
+
+.chaise-model-wrap {
+  border: 1px solid #6b5a4455;
+  background: #f4ecda;
+  padding: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.chaise-model {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chaise-model-desc {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--p-ink-soft, #5a4a38);
+  display: grid;
+  gap: 0.15rem;
+}
+
+.chaise-motion {
+  margin: 0.6rem 0;
+}
+
+.chaise-motion h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-family: var(--font-title);
+}
+
+.chaise-motion p {
+  margin: 0.25rem 0;
+}
+
+.chaise-votes {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+
+.chaise-votes .p-btn {
+  width: 100%;
+  text-align: left;
+}
+
+.chaise-effect {
+  border-left: 2px solid #9a3a24;
+  padding: 0.3rem 0 0.3rem 0.65rem;
+  margin: 0.6rem 0;
+  background: #efe4cb;
+}
+
+.chaise-summary {
+  margin: 0.5rem 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.chaise-summary li {
+  margin: 0.3rem 0;
+}
+
+.chaise-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
