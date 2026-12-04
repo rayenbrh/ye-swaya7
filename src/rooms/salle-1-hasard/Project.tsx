@@ -30,6 +30,11 @@ export default function Project({ ctx }: ProjectProps) {
       clue: CLUE,
     })
     setTalk(out)
+    // the croupière says it, then the hint (each line plays its recording when there is one)
+    void (async () => {
+      await ctx.say(out.remark, 'La croupière')
+      if (out.hint) await ctx.say(out.hint, 'La croupière')
+    })()
     if (won) ctx.complete({ note: 'L’année 2009 est sortie.' })
   }
 

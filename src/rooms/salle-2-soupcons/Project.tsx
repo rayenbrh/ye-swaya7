@@ -17,7 +17,10 @@ export default function Project({ ctx }: ProjectProps) {
       answers: [{ question, answer: answer.slice(0, 400), ms: ctx.settings.timer ? Date.now() - startedAt : null, pasted: null }],
     })
     setOut(r)
-    void ctx.say(r.reply, 'Inspecteur Turing-46')
+    void (async () => {
+      await ctx.say(r.reply, 'Inspecteur Turing-46')
+      await ctx.say(r.reason, 'Inspecteur Turing-46')
+    })()
   }
 
   return (

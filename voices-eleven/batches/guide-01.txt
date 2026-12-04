@@ -1,3 +1,19 @@
+[slowly] [intimate] [calm] Vous n’étiez pas censé être là.
+
+[long pause]
+
+[calm] Dans vingt ans, quelqu’un a tapé n’importe quoi dans une machine. Et vous êtes tombé à travers le temps.
+
+[long pause]
+
+[calm] [warm] Ici, on garde ce que l’humanité a réussi. La liste est courte.
+
+[long pause]
+
+[low voice] [serious] Vos souvenirs de cet endroit s’en vont déjà. Alors marchez vite.
+
+[long pause]
+
 [dry] [warm] Bienvenue. Je suis votre guide. Humain, oui. On est devenus rares. Comme le vinyle.
 
 [long pause]
@@ -35,3 +51,35 @@
 [long pause]
 
 [worried] 2041. Il s’est passé quelque chose en 2041. Aidez-moi.
+
+[long pause]
+
+[plain] [wistful] Jour 0, les capteurs l’ont vu. Jour 2, son génome était partagé. Jour 5, un vaccin. Jour 30, fini. Personne ne se souvient de 2041. C’est le but.
+
+[long pause]
+
+[gentle] Gardez ça. On ne sait jamais ce qu’on voudra relire.
+
+[long pause]
+
+[ironic] Les machines ont appris à écrire en nous lisant. Puis elles se sont lues entre elles. Et elles ont baissé.
+
+[long pause]
+
+[suspicious] [half joking] Avant d’entrer. Qu’est-ce qui me prouve que vous êtes humain ? Asseyez-vous. Quelqu’un a des questions.
+
+[long pause]
+
+[proud] [softly] Votre cerveau tourne avec vingt watts. À votre époque, il fallait une centrale pour l’imiter.
+
+[long pause]
+
+[a bit too fast] Il a douté de moi aussi, une fois. Je suis humain. Promis.
+
+[long pause]
+
+[amused] Mon café. Touchez. Vous voyez.
+
+[long pause]
+
+[respectful] Presque deux cents pays se sont mis d’accord. Une fois. On a encadré le stylo.

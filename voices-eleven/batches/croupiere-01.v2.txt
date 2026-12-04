@@ -17,3 +17,15 @@ Relisez bien : « La lampe verte voit tout. Elle n’aime pas être vue. »
 « La lampe verte voit tout. Elle n’aime pas être vue. » Ne cherchez pas loin. C’est dans ce salon.
 <break time="2.5s" />
 « La lampe verte voit tout. Elle n’aime pas être vue. » Prenez-le au pied de la lettre, et faites-le.
+<break time="2.5s" />
+Tiens. La roue tourne autrement, maintenant.
+<break time="2.5s" />
+Quelque chose a changé. Je l’entends dans la bille.
+<break time="2.5s" />
+Elle est tombée. Je n’ai rien vu, rien dit.
+<break time="2.5s" />
+Relisez ce qui est écrit sur la table.
+<break time="2.5s" />
+L’indice est sur la table, pas dans la roue.
+<break time="2.5s" />
+Levez les yeux de la roue. Ce qu’il faut faire est écrit près de vous.

@@ -1,17 +1,18 @@
-// Writes the ElevenLabs batch scripts from docs/VOIX.md (the only source of the voice lines).
+// Writes the ElevenLabs batch scripts from docs/VOIX.md, docs/VOIX-EXTRA.md and the object labels of
+// src/content/rooms.ts. Also writes src/content/voice-lines.json, the list the site plays from.
 // One batch = one voice, about ten lines, read in one generation. Each line carries its emotion as
 // ElevenLabs v3 audio tags ([slowly] [amused] ...), taken from the direction already written in VOIX.md.
 // Lines are separated by a long pause; scripts/eleven-cut.mjs cuts the recording back at those pauses.
 //
-//   node scripts/eleven-batches.mjs              all 92 lines
+//   node scripts/eleven-batches.mjs              every line
 //   node scripts/eleven-batches.mjs --missing    only lines with no file in public/voices/
 //   node scripts/eleven-batches.mjs --only s2-   only ids starting with s2-
 //
 // Output: voices-eleven/batches/<batch>.txt (paste into ElevenLabs), <batch>.v2.txt (same lines with
 // <break> tags for Multilingual v2, no emotion tags) and voices-eleven/manifest.json (ids in order, for the cutter).
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'voices-eleven')
@@ -19,8 +20,8 @@ const args = process.argv.slice(2)
 const missingOnly = args.includes('--missing')
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null
 
-const MAX_LINES = 10
-const MAX_CHARS = 1400 // well under the v3 limit, and a failed take costs little
+
+const MAX_CHARS = 2900 // Eleven v3 takes 3,000 characters per generation
 
 // same parsing and casting rules as scripts/tts-voices.py
 const LINE_RE = /^\d+\.\s+`([^`]+)`\s+\(([^)]*)\)\s*:\s*(.+)$/
@@ -63,17 +64,48 @@ function tagsFor(tone) {
 }
 
 const VOICE_NOTE = {
-  narrateur: 'Narrateur. Deep, calm, documentary voice, close to the microphone. Same person as the guide.',
-  guide: 'Le guide. Curator of the museum in 2046. Deep, calm, ironic, warm. Same voice as the narrator, a little lighter.',
+  guide: 'Le guide and the narrateur (nar-* lines), one voice. Curator of the museum in 2046. Deep, calm, ironic, warm. The narrator lines a little slower and closer.',
+  cartels: 'Audioguide: the object labels, read by the guide (same voice, same settings). Calm, warm, a little slower, like a museum audioguide.',
   inspecteur: 'Inspecteur Turing-46. Border inspector, man around 55, dry humour, fast, suspicious, amused by himself. French crime film.',
   croupiere: 'La croupière. Woman, casino croupier of 2046, low and complicit, slow, a smile in the voice.',
 }
 
-const lines = readFileSync(join(ROOT, 'docs', 'VOIX.md'), 'utf8')
-  .split(/\r?\n/)
-  .map((s) => s.trim().match(LINE_RE))
-  .filter(Boolean)
-  .map(([, id, tone, text]) => ({ id, tone, text: text.trim(), voice: character(tone, id), tags: tagsFor(tone) }))
+const parse = (file) =>
+  readFileSync(join(ROOT, 'docs', file), 'utf8')
+    .split(/\r?\n/)
+    .map((s) => s.trim().match(LINE_RE))
+    .filter(Boolean)
+    .map(([, id, tone, text]) => ({ id, tone, text: text.trim(), voice: character(tone, id), tags: tagsFor(tone) }))
+
+// the object labels the painted rooms show (three archives, three memories of 2046 per room), read from
+// src/content/rooms.ts so the recording always matches the card: the guide reads them as an audioguide
+async function cartels() {
+  const { buildSync } = await import('esbuild')
+  const tmp = join(OUT, '.rooms.mjs')
+  buildSync({ entryPoints: [join(ROOT, 'src', 'content', 'rooms.ts')], bundle: true, format: 'esm', platform: 'node', outfile: tmp, logLevel: 'error' })
+  const { rooms } = await import(`${pathToFileURL(tmp).href}?t=${Date.now()}`)
+  rmSync(tmp, { force: true })
+  const out = []
+  for (const r of Object.values(rooms)) {
+    if (!r.archives) continue
+    for (const c of [...r.archives.slice(0, 3), ...(r.futur ?? []).slice(0, 3)]) {
+      out.push({ id: `c-${c.id}`, tone: 'Le guide, audioguide, calm, warm', text: `${c.title}. ${c.text}`, voice: 'cartels', tags: '[calm] [warm]' })
+    }
+  }
+  return out
+}
+
+mkdirSync(OUT, { recursive: true })
+const all = [...parse('VOIX.md'), ...parse('VOIX-EXTRA.md'), ...(await cartels())]
+const dup = all.map((l) => l.id).filter((id, i, a) => a.indexOf(id) !== i)
+if (dup.length) throw new Error(`duplicate voice ids: ${dup.join(', ')}`)
+// what the site needs to play every line: id, voice, text (say() finds a recording by its text)
+writeFileSync(
+  join(ROOT, 'src', 'content', 'voice-lines.json'),
+  JSON.stringify(all.map(({ id, voice, text }) => ({ id, voice: voice === 'cartels' ? 'guide' : voice, text })), null, 1) + '\n',
+)
+
+const lines = all
   .filter((l) => !only || l.id.startsWith(only))
   .filter((l) => !missingOnly || !existsSync(join(ROOT, 'public', 'voices', `${l.id}.mp3`)))
 
@@ -82,26 +114,38 @@ if (!lines.length) {
   process.exit(0)
 }
 
-rmSync(join(OUT, 'batches'), { recursive: true, force: true })
+// overwrite in place (a batch file open in an editor cannot be deleted on Windows); old batch names are removed if possible
 mkdirSync(join(OUT, 'batches'), { recursive: true })
+const stale = readdirSync(join(OUT, 'batches'))
 mkdirSync(join(OUT, 'in'), { recursive: true })
 
+// one recording voice per batch: the narrator is the guide's voice, so they share batches.
+// As few batches as fit under the v3 limit (counting tags and pauses), split evenly.
+const SPEAKER = { narrateur: 'guide', guide: 'guide', cartels: 'cartels', inspecteur: 'inspecteur', croupiere: 'croupiere' }
+const cost = (l) => `${l.tags} ${l.text}`.length + 18
 const batches = []
-for (const voice of ['narrateur', 'guide', 'inspecteur', 'croupiere']) {
-  const mine = lines.filter((l) => l.voice === voice)
+for (const voice of ['guide', 'cartels', 'inspecteur', 'croupiere']) {
+  const mine = lines.filter((l) => SPEAKER[l.voice] === voice)
+  if (!mine.length) continue
+  const total = mine.reduce((n, l) => n + cost(l), 0)
+  const parts = Math.ceil(total / MAX_CHARS)
+  const target = total / parts
   let cur = []
-  const flush = () => {
-    if (!cur.length) return
-    batches.push({ name: `${voice}-${String(batches.filter((b) => b.voice === voice).length + 1).padStart(2, '0')}`, voice, lines: cur })
-    cur = []
-  }
+  let size = 0
   for (const l of mine) {
-    const size = cur.reduce((n, x) => n + x.text.length, 0)
-    if (cur.length >= MAX_LINES || size + l.text.length > MAX_CHARS) flush()
+    if (cur.length && size + cost(l) > target + 40 && batches.filter((b) => b.voice === voice).length < parts - 1) {
+      batches.push({ voice, lines: cur })
+      cur = []
+      size = 0
+    }
     cur.push(l)
+    size += cost(l)
   }
-  flush()
+  batches.push({ voice, lines: cur })
 }
+batches.forEach((b) => {
+  b.name = `${b.voice}-${String(batches.filter((x) => x.voice === b.voice).indexOf(b) + 1).padStart(2, '0')}`
+})
 
 // v3: paragraph per line, emotion tags first, then a long pause the cutter will find
 const PAUSE_V3 = '\n\n[long pause]\n\n'
@@ -109,6 +153,15 @@ const PAUSE_V2 = '\n<break time="2.5s" />\n'
 for (const b of batches) {
   writeFileSync(join(OUT, 'batches', `${b.name}.txt`), b.lines.map((l) => `${l.tags} ${l.text}`.trim()).join(PAUSE_V3) + '\n')
   writeFileSync(join(OUT, 'batches', `${b.name}.v2.txt`), b.lines.map((l) => l.text).join(PAUSE_V2) + '\n')
+}
+for (const f of stale) {
+  if (!batches.some((b) => f === `${b.name}.txt` || f === `${b.name}.v2.txt`)) {
+    try {
+      rmSync(join(OUT, 'batches', f))
+    } catch {
+      console.log(`  (could not remove old ${f}: close it)`)
+    }
+  }
 }
 writeFileSync(
   join(OUT, 'manifest.json'),
@@ -125,7 +178,7 @@ const sheet = [
   'Settings: stability 40 to 50, similarity 75, style 30 to 40, speaker boost on. Same settings for every batch of a voice.',
   'A take with a missing, doubled or misread line: generate that batch again. The cutter says which batch.',
   '',
-  ...['narrateur', 'guide', 'inspecteur', 'croupiere'].flatMap((v) => {
+  ...['guide', 'cartels', 'inspecteur', 'croupiere'].flatMap((v) => {
     const bs = batches.filter((b) => b.voice === v)
     if (!bs.length) return []
     return [`## ${VOICE_NOTE[v]}`, '', ...bs.map((b) => `- \`${b.name}\`: ${b.lines.length} lines (${b.lines.map((l) => l.id).join(', ')})`), '']

@@ -1,9 +1,0 @@
-Mouais.
-<break time="2.5s" />
-Une réponse imparfaite me va très bien.
-<break time="2.5s" />
-Verdict : machine. Je peux me tromper. Rarement.
-<break time="2.5s" />
-Verdict : humain. Félicitations. Je suppose.
-<break time="2.5s" />
-Verdict : je ne sais pas. C’est la première fois.

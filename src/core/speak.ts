@@ -3,7 +3,7 @@
 import { duck, sfx } from './audio'
 import { useProgress, useSettings } from './store'
 import { useUi } from './ui'
-import { effectOf, lines, readingMs, voiceNames } from './voices'
+import { effectOf, lineIdOf, lines, readingMs, voiceNames } from './voices'
 
 const exists = new Map<string, Promise<boolean>>()
 
@@ -131,6 +131,31 @@ export function speak(id: string, _opts: SpeakOptions = {}): Promise<void> {
   })
 }
 
+/** The audioguide: reads an object label with no subtitle (the card is on screen). Returns stop. */
+export function audioguide(id: string): () => void {
+  if (!useSettings.getState().sound || !lines[id]) return () => {}
+  let audio: HTMLAudioElement | null = null
+  let stopped = false
+  void fileExists(id).then((ok) => {
+    if (!ok || stopped) return
+    audio = new Audio(`/voices/${id}.mp3`)
+    audio.volume = Math.max(0, Math.min(1, useSettings.getState().volVoice ?? 1))
+    audio.play().catch(() => {})
+  })
+  return () => {
+    stopped = true
+    const a = audio
+    if (!a) return
+    const fade = setInterval(() => {
+      a.volume = Math.max(0, a.volume - 0.15)
+      if (a.volume <= 0.01) {
+        clearInterval(fade)
+        a.pause()
+      }
+    }, 30)
+  }
+}
+
 /** Plays several lines one after the other. Stops if another line interrupts. */
 export async function speakAll(ids: string[]) {
   for (const id of ids) {
@@ -141,8 +166,10 @@ export async function speakAll(ids: string[]) {
   return true
 }
 
-/** An extra line, as text only (teams, AI replies). */
+/** An extra line by its text (teams, scripted replies). A line that has a recording plays it; a live AI reply is text only. */
 export function say(text: string, speaker = 'Le guide'): Promise<void> {
+  const id = lineIdOf(text)
+  if (id) return speak(id)
   stopCurrent()
   const my = ++seq
   useUi.getState().set({ subtitle: { key: my, id: null, speaker, text: text.slice(0, 400), broken: false } })

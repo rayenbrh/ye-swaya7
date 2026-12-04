@@ -1,9 +1,9 @@
 // Three object hotspots per room + a silent fragment after restore.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { entryOf, type VisitRoom } from '../core/progress'
 import { rooms, type Cartel, type MemoryRoom } from '../content/rooms'
 import { sfx } from '../core/audio'
-import { speak } from '../core/speak'
+import { audioguide, speak } from '../core/speak'
 import { useProgress } from '../core/store'
 import { Stamp } from '../kit/paper'
 import { ROOM_N } from './keys'
@@ -47,6 +47,8 @@ const SPOTS: Record<1 | 2 | 3 | 4 | 5, { left: string; top: string }[]> = {
 
 function CartelCard({ c, onClose }: { c: Cartel; onClose: () => void }) {
   const future = /2046/.test(c.mark)
+  // the guide reads the label while it is open (stops when it closes)
+  useEffect(() => audioguide(`c-${c.id}`), [c.id])
   return (
     <div className="painted-cartel paper" role="dialog" aria-labelledby={`pc-${c.id}`}>
       <Stamp tone={future ? 'blue' : 'red'}>{future ? 'Souvenir de 2046' : 'Archives'}</Stamp>

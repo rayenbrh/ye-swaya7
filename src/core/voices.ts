@@ -1,20 +1,31 @@
 import data from '../content/voices.json'
+// every line the ElevenLabs batches record (VOIX.md, VOIX-EXTRA.md, object labels), written by scripts/eleven-batches.mjs
+import recorded from '../content/voice-lines.json'
 
 export interface VoiceLine {
   id: string
-  voice: keyof typeof data.voices
+  voice: string
   trigger: string
   direction: string
   text: string
 }
 
-export const voiceNames: Record<string, string> = Object.fromEntries(
-  Object.entries(data.voices).map(([k, v]) => [k, v.name]),
-)
+export const voiceNames: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(data.voices).map(([k, v]) => [k, v.name])),
+  croupiere: 'La croupière',
+}
 
-export const lines: Record<string, VoiceLine> = Object.fromEntries(
-  (data.lines as VoiceLine[]).map((l) => [l.id, l]),
-)
+// the recorded text wins over voices.json: the subtitle must be what the voice says
+const base: Record<string, VoiceLine> = Object.fromEntries((data.lines as VoiceLine[]).map((l) => [l.id, l]))
+export const lines: Record<string, VoiceLine> = { ...base }
+for (const l of recorded as { id: string; voice: string; text: string }[]) {
+  lines[l.id] = { trigger: base[l.id]?.trigger ?? '', direction: base[l.id]?.direction ?? '', id: l.id, voice: l.voice, text: l.text }
+}
+
+// say(text) finds the recording of a line by its text (spaces and apostrophes evened out)
+const norm = (t: string) => t.replace(/[’']/g, '’').replace(/\s+/g, ' ').trim()
+const byText = new Map(Object.values(lines).map((l) => [norm(l.text), l.id]))
+export const lineIdOf = (text: string) => byText.get(norm(text)) ?? null
 
 export const lineIds = Object.keys(lines)
 

@@ -1,19 +1,41 @@
-Si vous deviez cacher un objet dans ce musée, ce serait où ?
+Verdict : machine. Je peux me tromper. Rarement.
 <break time="2.5s" />
-Dites-moi une chose que vous ne savez pas faire.
+Verdict : humain. Félicitations. Je suppose.
 <break time="2.5s" />
-Dernière question. Pourquoi devrais-je vous croire ?
+Verdict : je ne sais pas. C’est la première fois.
 <break time="2.5s" />
-Ah. Vous me donnez raison alors que je mens. Je note.
+Vous avez parlé d’instructions ou de modèle de langage. Un humain dit rarement ça.
 <break time="2.5s" />
-Très belle réponse. Trop belle.
+Des réponses longues et complètes, comme une notice.
 <break time="2.5s" />
-On dirait que vous avez révisé.
+Des réponses courtes, un peu paresseuses. Très humain.
 <break time="2.5s" />
-Vous parlez comme un dépliant.
+Une ponctuation impeccable, à une heure pareille.
 <break time="2.5s" />
-Hmm. Je note.
+Des détails familiers, un peu de flemme dans le ton.
 <break time="2.5s" />
-D’accord. Ça se tient. Pour l’instant.
+Des détails précis et un peu inutiles.
 <break time="2.5s" />
-Vous hésitez. J’aime bien quand on hésite.
+Un plan en plusieurs parties. Personne ne fait ça sans y être obligé.
+<break time="2.5s" />
+Des hésitations et des points d’exclamation en trop.
+<break time="2.5s" />
+Une réponse collée d’un coup. Indice faible : on peut coller pour mille raisons.
+<break time="2.5s" />
+Une vitesse de frappe surhumaine. Indice faible : la dictée vocale existe.
+<break time="2.5s" />
+Vous avez confirmé une chose que vous n’aviez jamais dite. Trop poli pour me contredire.
+<break time="2.5s" />
+Vous m’avez corrigé quand je mentais. Bon réflexe.
+<break time="2.5s" />
+Rien de remarquable. C’est peut-être ça, le plus suspect.
+<break time="2.5s" />
+Vos réponses ont un rythme irrégulier.
+<break time="2.5s" />
+Vous n’avez pas cherché à me flatter.
+<break time="2.5s" />
+Vous avez répondu à toutes mes questions, sans exception.
+<break time="2.5s" />
+Je peux me tromper : certaines personnes écrivent très bien, ou utilisent une dictée vocale.
+<break time="2.5s" />
+Je peux me tromper : une machine bien réglée sait aussi faire des fautes exprès.

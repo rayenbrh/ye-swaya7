@@ -5,7 +5,11 @@ You do everything else. Work in this repo, branch `v3-wip`. No push. Do not touc
 in this flow, ElevenLabs is used in its website.
 
 ## What exists
-- `docs/VOIX.md`: the 92 lines (id, direction, text). The only source. Do not change the French text.
+- 140 lines, 7 batches (two at most per voice): `docs/VOIX.md` (92 lines), `docs/VOIX-EXTRA.md` (22 lines the game
+  says through `say(text)`: office nudge, croupière hints, inspector reasons and doubts) and the 26 object labels of
+  `src/content/rooms.ts` (ids `c-<cartel id>`, read by the guide as an audioguide while a label is open, no subtitle).
+  Do not change the French text. After any text change, run `npm run voices:batches` again: it also rewrites
+  `src/content/voice-lines.json`, the list the site plays from, and `say(text)` finds a recording by its exact text.
 - `npm run voices:batches`: writes `voices-eleven/batches/*.txt` (Eleven v3, emotion tags from the direction,
   `[long pause]` between lines), `*.v2.txt` (Multilingual v2 fallback), `voices-eleven/manifest.json` (ids in order)
   and `voices-eleven/README.md` (which voice, which batch). `--missing` only lines with no mp3 yet.
@@ -31,7 +35,7 @@ in this flow, ElevenLabs is used in its website.
 4. Play them in the site (`npm run dev`, click Entrer once for sound): the prologue for `nar-*`, a room for
    `r*-*`, the inspector room for `s2-*`, the roulette for `s1-*`, the office for `letter-*`/`office-*`.
    The subtitle shown must be the line heard.
-5. New ids (59 to 92 in VOIX.md, `s2-q*`, `s2-re-*`, `s2-pen`, `s2-v-*`, `s1-first`, `s1-lost`, `s1-clue`,
+5. Every id in `src/content/voice-lines.json` is known to the site. New ids (59 to 92 in VOIX.md, `s2-q*`, `s2-re-*`, `s2-pen`, `s2-v-*`, `s1-first`, `s1-lost`, `s1-clue`,
    `s1-done-*`, `s1-won`): check `TASK-VOICES-2.md`. Each must be triggered by the game through `speak(id)`
    or the `say()` text-to-id map in `src/core/speak.ts`. If a line has a file but nothing plays it, wire it.
 6. `npm run check` must pass.

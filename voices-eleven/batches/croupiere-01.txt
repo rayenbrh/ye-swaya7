@@ -35,3 +35,27 @@
 [long pause]
 
 [whispers] [slowly] « La lampe verte voit tout. Elle n’aime pas être vue. » Prenez-le au pied de la lettre, et faites-le.
+
+[long pause]
+
+[surprised] [pleased] Tiens. La roue tourne autrement, maintenant.
+
+[long pause]
+
+[listening] [slowly] Quelque chose a changé. Je l’entends dans la bille.
+
+[long pause]
+
+[complicit] [whispers] [slowly] Elle est tombée. Je n’ai rien vu, rien dit.
+
+[long pause]
+
+[encouraging] [low voice] Relisez ce qui est écrit sur la table.
+
+[long pause]
+
+[knowing] [low voice] L’indice est sur la table, pas dans la roue.
+
+[long pause]
+
+[whispers] [slowly] Levez les yeux de la roue. Ce qu’il faut faire est écrit près de vous.

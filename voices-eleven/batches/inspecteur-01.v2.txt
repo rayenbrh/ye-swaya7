@@ -17,3 +17,27 @@ Tout à l’heure, vous m’avez dit que vous preniez du café le matin. C’est
 Tout à l’heure, vous m’avez dit que vous preniez du thé le matin. C’est bien ça ?
 <break time="2.5s" />
 Tout à l’heure, vous m’avez dit que vous ne buviez rien le matin. C’est bien ça ?
+<break time="2.5s" />
+Si vous deviez cacher un objet dans ce musée, ce serait où ?
+<break time="2.5s" />
+Dites-moi une chose que vous ne savez pas faire.
+<break time="2.5s" />
+Dernière question. Pourquoi devrais-je vous croire ?
+<break time="2.5s" />
+Ah. Vous me donnez raison alors que je mens. Je note.
+<break time="2.5s" />
+Très belle réponse. Trop belle.
+<break time="2.5s" />
+On dirait que vous avez révisé.
+<break time="2.5s" />
+Vous parlez comme un dépliant.
+<break time="2.5s" />
+Hmm. Je note.
+<break time="2.5s" />
+D’accord. Ça se tient. Pour l’instant.
+<break time="2.5s" />
+Vous hésitez. J’aime bien quand on hésite.
+<break time="2.5s" />
+Mouais.
+<break time="2.5s" />
+Une réponse imparfaite me va très bien.
