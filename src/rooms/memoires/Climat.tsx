@@ -22,34 +22,48 @@ const OBJECTS: RoomObject[] = [
 function Basin({ year }: { year: number }) {
   const waterY = 0.08 + Math.max(0, (year - 2006) / 20) * 0.35
   const desks = year >= 2015
-  const deskGeo = useMemo(() => new THREE.BoxGeometry(0.18, 0.12, 0.12), [])
-  const waterMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a6a88', transparent: true, opacity: 0.65, roughness: 0.2 }), [])
+  const deskGeo = useMemo(() => new THREE.BoxGeometry(0.22, 0.05, 0.16), [])
+  const waterMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#3a6a88',
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.18,
+        metalness: 0.05,
+        transmission: 0.35,
+        thickness: 0.2,
+      }),
+    [],
+  )
+  // fewer seats on the rim — not a plastic ring floating outside the basin
   const positions = useMemo(() => {
     const out: [number, number, number][] = []
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2
-      out.push([Math.cos(a) * 2.6, 0.2, Math.sin(a) * 2.6 - 1.5])
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2
+      out.push([Math.cos(a) * 2.05, 0.22, Math.sin(a) * 2.05])
     }
     return out
   }, [])
   return (
     <group position={[0, 0, -1.2]}>
-      <mesh material={surface('concrete')} receiveShadow>
-        <cylinderGeometry args={[2.2, 2.3, 0.35, 48]} />
+      <mesh material={surface('concrete', { tint: '#6a6862' })} receiveShadow castShadow>
+        <cylinderGeometry args={[2.2, 2.35, 0.4, 48]} />
       </mesh>
-      <mesh position={[0, waterY, 0]} material={waterMat}>
-        <cylinderGeometry args={[2.05, 2.05, 0.08, 48]} />
+      <mesh position={[0, waterY, 0]} material={waterMat} receiveShadow>
+        <cylinderGeometry args={[2.05, 2.05, 0.1, 48]} />
       </mesh>
       {[0, 1, 2, 3, 4].map((i) => (
-        <mesh key={i} position={[Math.cos(i * 1.4) * 0.7, waterY + 0.12, Math.sin(i * 1.4) * 0.7]} material={surface('plaster', { tint: '#c9b89a' })}>
-          <boxGeometry args={[0.25, 0.12, 0.35]} />
+        <mesh key={i} position={[Math.cos(i * 1.4) * 0.7, waterY + 0.1, Math.sin(i * 1.4) * 0.7]} material={surface('plaster', { tint: '#c9b89a' })} castShadow>
+          <boxGeometry args={[0.28, 0.1, 0.38]} />
         </mesh>
       ))}
-      {desks && <Instanced geometry={deskGeo} material={surface('walnut')} positions={positions} />}
+      {desks && <Instanced geometry={deskGeo} material={surface('walnut', { tint: '#5a3a26' })} positions={positions} />}
       {desks &&
         positions.filter((_, i) => i % 4 === 0).map((p, i) => (
-          <pointLight key={i} position={[p[0], 0.45, p[2]]} color="#ffb95a" intensity={1.2} distance={1.2} />
+          <pointLight key={i} position={[p[0], 0.55, p[2]]} color="#ffb95a" intensity={1.4} distance={1.6} />
         ))}
+      <pointLight position={[0, 1.8, 0]} color="#9fd6c6" intensity={6} distance={6} decay={2} />
     </group>
   )
 }
