@@ -69,8 +69,9 @@ export function Bureau() {
   return (
     <group>
       <color attach="background" args={['#0a0806']} />
-      <ambientLight intensity={0.14} />
-      <hemisphereLight args={['#c8b89a', '#2a2018', 0.35]} />
+      <ambientLight intensity={0.2} />
+      <hemisphereLight args={['#c8b89a', '#2a2018', 0.45]} />
+      <pointLight position={[0, 2.6, -7]} color="#ffc090" intensity={8} distance={8} decay={2} />
       {/* floor, walls, ceiling */}
       <mesh position={[0, 0, -7]} rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#4a3020' })} receiveShadow>
         <planeGeometry args={[6, 7]} />
@@ -127,21 +128,33 @@ export function Bureau() {
             <coneGeometry args={[0.12, 0.14, 16, 1, true]} />
           </mesh>
         </group>
-        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={52} angle={0.75} distance={5.5} />
-        <pointLight position={[-0.5, 1.35, 0]} color="#ffc090" intensity={10} distance={5} decay={2} />
+        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={28} angle={0.65} distance={4.5} />
+        <pointLight position={[-0.5, 1.35, 0]} color="#ffc090" intensity={6} distance={4} decay={2} />
         {/* the letter on the desk */}
         <mesh position={[0.1, 0.775, 0.1]} rotation={[-Math.PI / 2, 0, 0.08]}>
           <planeGeometry args={[0.3, 0.42]} />
           <meshStandardMaterial color={p.letter ? '#d9c59a' : '#efe6d2'} roughness={0.95} />
         </mesh>
+        {/* desk apron so the top is not a floating slab */}
+        <mesh position={[0, 0.62, 0]} material={surface('walnut', { tint: '#5a3a26' })}>
+          <boxGeometry args={[1.7, 0.18, 0.82]} />
+        </mesh>
       </group>
       {/* shelves along the back wall: what was behind */}
+      <mesh position={[0, 0.9, -10.35]} material={surface('walnut', { tint: '#2e1e14' })}>
+        <boxGeometry args={[5.5, 0.08, 0.5]} />
+      </mesh>
       <mesh position={[0, 1.2, -10.25]} material={surface('walnut', { tint: '#3a2618' })}>
         <boxGeometry args={[5.4, 0.04, 0.36]} />
       </mesh>
       <mesh position={[0, 1.9, -10.25]} material={surface('walnut', { tint: '#3a2618' })}>
         <boxGeometry args={[5.4, 0.04, 0.36]} />
       </mesh>
+      {([-2.65, 2.65] as const).map((x) => (
+        <mesh key={x} position={[x, 1.55, -10.25]} material={surface('walnut', { tint: '#3a2618' })}>
+          <boxGeometry args={[0.08, 1.3, 0.4]} />
+        </mesh>
+      ))}
       {list.map((r, i) => {
         const x = -2.2 + i * 1.1
         return (
