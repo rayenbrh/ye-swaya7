@@ -199,7 +199,14 @@ function ChallengeSlot({ room, challenge }: { room: VisitRoom; challenge: Challe
   })
   useEffect(() => {
     muteReactions(true)
-    return () => muteReactions(false)
+    // a team room opens with its host's line (croupière, inspector, workshop) before the challenge speaks
+    const intro = team ? ((rooms[team] as { lines?: string[] }).lines ?? []) : []
+    const t = intro.length ? window.setTimeout(() => void speakAll(intro), 700) : 0
+    return () => {
+      clearTimeout(t)
+      muteReactions(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const standIn = (
     <Notice center>

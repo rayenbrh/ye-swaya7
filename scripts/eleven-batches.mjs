@@ -186,5 +186,15 @@ const sheet = [
 ]
 writeFileSync(join(OUT, 'README.md'), sheet.join('\n'))
 
+// everything in one file to copy from: each part is one generation in ElevenLabs. Copy only the text
+// between two ===== lines (no numbers, no ids: the voice-over as it is read).
+const VOICE_FR = { guide: 'Voix du guide', cartels: 'Voix du guide (audioguide, un peu plus lent)', inspecteur: 'Voix de l’inspecteur', croupiere: 'Voix de la croupière' }
+writeFileSync(
+  join(OUT, 'ELEVENLABS.txt'),
+  batches
+    .map((b) => `===== ${b.name}  |  ${VOICE_FR[b.voice]}  |  enregistrer sous ${b.name}.mp3 =====\n\n${b.lines.map((l) => `${l.tags} ${l.text}`.trim()).join(PAUSE_V3)}\n`)
+    .join('\n\n') + '\n===== fin =====\n',
+)
+
 console.log(`${lines.length} lines in ${batches.length} batches -> voices-eleven/batches/`)
 for (const b of batches) console.log(`  ${b.name.padEnd(14)} ${b.lines.length} lines`)
