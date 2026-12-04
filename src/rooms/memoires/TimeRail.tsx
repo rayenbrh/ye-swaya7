@@ -1,6 +1,6 @@
 // Brass time rail, 2006–2026: a real range input under a drawn skin, low in the frame.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { createPortal } from 'react-dom'
+import { Html } from '@react-three/drei'
 import { entryOf, type VisitRoom } from '../../core/progress'
 import { useProgress } from '../../core/store'
 import { sfx } from '../../core/audio'
@@ -62,7 +62,7 @@ export function TimeRail({
 
   const t = (smooth - MIN) / (MAX - MIN)
   const skin: CSSProperties = {
-    position: 'fixed',
+    position: 'absolute',
     left: '50%',
     bottom: '1.4rem',
     transform: 'translateX(-50%)',
@@ -143,6 +143,6 @@ export function TimeRail({
     </div>
   )
 
-  if (typeof document === 'undefined') return null
-  return createPortal(body, document.body)
+  // DOM inside the 3D scene must go through drei Html, never a react-dom portal
+  return <Html fullscreen zIndexRange={[28, 0]} style={{ pointerEvents: 'none' }}>{body}</Html>
 }
