@@ -2,9 +2,10 @@
 // Placed at ROOM_CENTER [0,0,−7]: local 0 = past centre (world −7), door at −6 (world −13), future at −13 (world −20).
 import { useEffect, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
+import { useThree } from '@react-three/fiber'
 import { isVisitRoom, type MemoryId, type VisitRoom } from '../../core/progress'
 import { rooms } from '../../content/rooms'
-import { colors, Plaque } from '../../kit'
+import { Plaque } from '../../kit'
 import { surface } from '../../kit/three/surface'
 import { LampPool, playCue } from '../../kit/three/light'
 import { dendriteTubes, grow, mergeGrowths, Nerves, NerveAmbient, NerveLights, NerveNetwork, tubesGeometry } from '../../kit/three/nerve'
@@ -18,12 +19,16 @@ export const PAST_LOCAL_Z = 0
 /** Local z of the future centre (world −20). */
 export const FUTURE_LOCAL_Z = -13
 
-let sharedNet: { net: NerveNetwork; geo: THREE.BufferGeometry } | null = null
+const STAGE_BLACK = '#020203'
+let floorMat: THREE.MeshStandardMaterial | null = null
+const stageFloor = () => (floorMat ??= new THREE.MeshStandardMaterial({ color: '#0b0a09', roughness: 0.55, metalness: 0.2 }))
+
+let sharedNet:{ net: NerveNetwork; geo: THREE.BufferGeometry } | null = null
 function vaultGeo() {
   if (sharedNet) return sharedNet
   const left = grow({
     seed: 41,
-    root: [-3.2, 0.2, 0],
+    root: [-4.6, 0.2, -1.5],
     dir: [0.2, 1, -0.15],
     length: 5.5,
     radius: 0.16,
@@ -37,7 +42,7 @@ function vaultGeo() {
   })
   const right = grow({
     seed: 77,
-    root: [3.2, 0.2, 0],
+    root: [4.6, 0.2, -1.5],
     dir: [-0.2, 1, -0.15],
     length: 5.5,
     radius: 0.16,
@@ -109,29 +114,31 @@ export function RoomShell({
     [net],
   )
 
+  // every visit room is a black stage; a cold-lit room (Santé) keeps its colour
+  const cue = light === 'hall-grey' ? 'stage-cold' : 'stage'
+  // the background goes on the scene itself (a <color attach> inside a group lands on the group)
+  const scene = useThree((s) => s.scene)
   useEffect(() => {
-    playCue(light, 1.2)
-  }, [light, id])
+    const before = scene.background
+    scene.background = new THREE.Color(STAGE_BLACK)
+    return () => {
+      scene.background = before
+    }
+  }, [scene])
+  useEffect(() => {
+    playCue(cue, 1.2)
+  }, [cue, id])
 
   const scrambled = visit.phase !== 'restored' && visit.phase !== 'past'
 
   return (
     <VisitProvider value={visit}>
       <group>
-        <color attach="background" args={[colors.night]} />
-        <ambientLight intensity={0.04 + 0.06 * visit.memory} />
-        <hemisphereLight args={['#6a5a48', '#0a0806', 0.12]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, PAST_LOCAL_Z]} material={surface('terrazzo')} receiveShadow>
-          <planeGeometry args={[9, 14]} />
+        <ambientLight intensity={0.015 + 0.03 * visit.memory} />
+        {/* polished black stone: it only shows the lights it reflects; the fog eats its edges */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, DOOR_LOCAL_Z]} material={stageFloor()} receiveShadow>
+          <planeGeometry args={[40, 60]} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, FUTURE_LOCAL_Z]} material={surface('terrazzo', { memory: visit.futureMemory })} receiveShadow>
-          <planeGeometry args={[9, 14]} />
-        </mesh>
-        {([-4.4, 4.4] as const).map((x) => (
-          <mesh key={x} position={[x, 0.08, DOOR_LOCAL_Z]} material={surface('walnut', { tint: '#5a3a26' })}>
-            <boxGeometry args={[0.08, 0.16, 26]} />
-          </mesh>
-        ))}
         <Nerves net={net} geometry={geo} castShadow living={{ museumLine: 2.2, bone: '#cdb9a6', plum: '#4a2433' }} />
         <NerveLights nets={[net]} intensity={1.1} distance={3.5} />
         <NerveAmbient net={net} sources={tips} min={2} max={5} />

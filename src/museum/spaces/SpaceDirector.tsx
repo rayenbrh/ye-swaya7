@@ -36,6 +36,7 @@ export function SpaceDirector({ id }: { id: SpaceId }) {
     window.__ready = false
     window.__cam = useCamera
     window.__gl = gl
+    if (import.meta.env.DEV) (window as unknown as { __scene: unknown }).__scene = { scene, camera }
     window.__shots = Object.fromEntries(Object.values(SPACES).map((s) => [s.id, s.shotlist().stations.map((x) => x.id)]))
     frames.current = -1
     // textures go to the GPU before the space is seen

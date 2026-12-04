@@ -65,16 +65,44 @@ export function TimeRail({
   }
 
   const t = (smooth - MIN) / (MAX - MIN)
+  const wide = typeof window !== 'undefined' && window.innerWidth >= 1000
   const skin: CSSProperties = {
     position: 'absolute',
-    left: '50%',
-    bottom: '1.4rem',
-    transform: 'translateX(-50%)',
+    // beside the room card on a wide screen, above it on a narrow one
+    ...(wide
+      ? { left: '26rem', right: '5.5rem', bottom: '1.6rem' }
+      : { left: '50%', bottom: '9rem', transform: 'translateX(-50%)', width: 'min(36rem, 88vw)' }),
     zIndex: 28,
-    width: 'min(36rem, 88vw)',
     pointerEvents: 'auto',
     fontFamily: 'var(--font-body, system-ui)',
   }
+
+  // the year itself is the backdrop of the room: huge, faint, behind everything the eye reads
+  const backdrop = (
+    <p
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: '9%',
+        margin: 0,
+        textAlign: 'center',
+        fontFamily: 'var(--font-title, Georgia, serif)',
+        fontSize: 'clamp(6rem, 24vw, 17rem)',
+        lineHeight: 1,
+        letterSpacing: '0.04em',
+        fontVariantNumeric: 'tabular-nums',
+        color: '#ffd9a0',
+        opacity: 0.11,
+        mixBlendMode: 'screen',
+        pointerEvents: 'none',
+        userSelect: 'none',
+      }}
+    >
+      {Math.round(smooth)}
+    </p>
+  )
 
   const body = (
     <div className="time-rail no-glitch" style={skin} role="group" aria-label="Ligne du temps, 2006 à 2026">
@@ -148,5 +176,11 @@ export function TimeRail({
   )
 
   // DOM inside the 3D scene must go through drei Html, never a react-dom portal
-  return <Html fullscreen zIndexRange={[28, 0]} style={{ pointerEvents: 'none' }}>{body}</Html>
+  // pinned to the viewport, not to the room's 3D origin
+  return (
+    <Html fullscreen calculatePosition={(_el, _cam, size) => [size.width / 2, size.height / 2]} zIndexRange={[28, 0]} style={{ pointerEvents: 'none' }}>
+      {backdrop}
+      {body}
+    </Html>
+  )
 }

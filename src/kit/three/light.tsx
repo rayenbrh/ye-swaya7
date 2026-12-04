@@ -27,6 +27,9 @@ const CUES: Record<string, Cue> = {
   kit: { key: 1, keyColor: '#ffc27a', fill: 0.05, fillColor: '#6a86b0', exposure: 1.05, fog: '#06090f', fogNear: 8, fogFar: 30 },
   hall: { key: 1, keyColor: '#ffb95a', fill: 0.08, fillColor: '#4d6290', exposure: 1.1, fog: '#040507', fogNear: 14, fogFar: 62 },
   'hall-grey': { key: 0.5, keyColor: '#c9c2b8', fill: 0.09, fillColor: '#6a6e78', exposure: 0.95, fog: '#0b0c0e', fogNear: 8, fogFar: 44 },
+  // the five visit rooms: a black stage, everything beyond the lit subject dissolves
+  stage: { key: 1.15, keyColor: '#ffc27a', fill: 0.015, fillColor: '#4a5a80', exposure: 1.15, fog: '#020203', fogNear: 4.5, fogFar: 15 },
+  'stage-cold': { key: 0.9, keyColor: '#dfe6ee', fill: 0.02, fillColor: '#6a7080', exposure: 1.05, fog: '#030405', fogNear: 4.5, fogFar: 15 },
   dawn: { key: 1.3, keyColor: '#ffd2a0', fill: 0.4, fillColor: '#c9b6d8', exposure: 1.2, fog: '#5a4a5a', fogNear: 20, fogFar: 120 },
 }
 

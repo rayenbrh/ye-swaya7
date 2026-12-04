@@ -7,7 +7,7 @@ import {
   archFrameGeometry,
   archPanelGeometry,
   crescentGeometry,
-  pedestalGeometry,
+  latheGeometry,
   postGeometry,
   roundedSlabGeometry,
   tubeGeometry,
@@ -73,8 +73,21 @@ export function Crescent({ phase = 0.22, size = 1, glow = 1, color = colors.ambe
   )
 }
 
+// a slim museum plinth: black lacquer column, a thin brass lip under the object
+const plinthGeometry = () =>
+  latheGeometry('plinth', [[0, 0], [0.19, 0], [0.19, 0.015], [0.15, 0.03], [0.15, 0.965], [0.19, 0.975], [0.19, 1.0], [0, 1.0]], 40)
+let plinthMat: THREE.MeshStandardMaterial | null = null
+const plinthMaterial = () => (plinthMat ??= new THREE.MeshStandardMaterial({ color: '#0e0c0b', roughness: 0.32, metalness: 0.15 }))
+
 export function Pedestal({ memory = 1, height = 1, ...p }: Placed & WithMemory & { height?: number }) {
-  return <mesh {...p} geometry={pedestalGeometry()} material={pearlMaterial(memory)} scale={[1, height, 1]} castShadow receiveShadow />
+  return (
+    <group {...p}>
+      <mesh geometry={plinthGeometry()} material={plinthMaterial()} scale={[1, height, 1]} castShadow receiveShadow />
+      <mesh position={[0, height - 0.012, 0]} material={brassMaterial(memory)}>
+        <cylinderGeometry args={[0.195, 0.195, 0.024, 40]} />
+      </mesh>
+    </group>
+  )
 }
 
 export function Bench({ memory = 1, ...p }: Placed & WithMemory) {
