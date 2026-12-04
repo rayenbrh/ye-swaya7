@@ -2,7 +2,7 @@
 // (settings), the folded plan (navigation, also the accessible list), the notebook, the door plaques, the jury menu.
 import { useEffect, useRef, useState } from 'react'
 import { OFFICE, VISIT, memory, ticketName, type RoomId, type VisitRoom } from '../core/progress'
-import { navigate, roomPath } from '../core/router'
+import { navigate, roomPath, useRoute } from '../core/router'
 import { speak } from '../core/speak'
 import { rememberedAt, storageWorks, useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
@@ -98,22 +98,70 @@ export function TicketDesk() {
 
 // ---------------------------------------------------------------- the two corners at rest
 
+// ---------------------------------------------------------------- the ticket is the only guide
+
+/** The one handwritten line of the ticket: what to do now. Written only, never read aloud. */
+export function useGoal(): string | null {
+  const p = useProgress((s) => s.p)
+  useRoute() // re-render on every move; the path itself is read below
+  const path = location.pathname
+  const room = Object.values(rooms).find((r) => r.path === path)
+  const n = VISIT.filter((v) => p.phases[v.room] === 'restored').length
+  if (room?.id === OFFICE) return 'Écrivez.'
+  const visit = room && VISIT.find((v) => v.room === room.id)
+  if (visit) {
+    const ph = p.phases[visit.room]
+    if (ph === 'past') return 'Regardez. Puis touchez 2046.'
+    if (ph === 'restored') return 'Ça revient. Continuez.'
+    return 'Réparez le souvenir.'
+  }
+  if (path === '/' && p.ticketed) return n === 0 ? 'Cinq portes. Choisissez.' : n < 5 ? 'Il en manque encore.' : 'Il reste la petite porte.'
+  return null
+}
+
 export function TicketCorner() {
   const p = useProgress((s) => s.p)
+  const goal = useGoal()
+  const [nudge, setNudge] = useState(false)
+  const last = useRef<string | null>(null)
+  // the ticket moves a little when the goal changes: one soft paper sound, never twice for one goal
+  useEffect(() => {
+    if (!goal || goal === last.current) return
+    const first = last.current === null
+    last.current = goal
+    if (first) return
+    setNudge(true)
+    sfx('paper')
+    const t = setTimeout(() => setNudge(false), 900)
+    return () => clearTimeout(t)
+  }, [goal])
+  // the first time in the hall, after the welcome, the ticket opens by itself for 3 s: this is where help is
+  const welcomed = p.heard.includes('welcome:done')
+  useEffect(() => {
+    if (!painted() || !welcomed || location.pathname !== '/' || localStorage.getItem('dc:ticket-taught')) return
+    localStorage.setItem('dc:ticket-taught', '1')
+    const open = setTimeout(() => useUi.getState().set({ panel: 'plan' }), 1500)
+    const shut = setTimeout(() => useUi.getState().panel === 'plan' && useUi.getState().set({ panel: null }), 4500)
+    return () => {
+      clearTimeout(open)
+      clearTimeout(shut)
+    }
+  }, [welcomed])
   if (!p.ticketed) return null
   const m = memory(p)
+  const n = VISIT.filter((v) => p.phases[v.room] === 'restored').length
   return (
-    <div className="p-corner p-corner--left no-glitch">
+    <div className={`p-corner p-corner--left no-glitch${nudge ? ' is-nudge' : ''}`}>
       <Ticket
         torn
         title={ticketName(p)}
-        text={`${UI.memory} ${m} % · plan (P)`}
+        text={`${UI.memory} ${m} %`}
         aside={
           <span className="p-punches" aria-hidden="true">
             {VISIT.map((v) => <i key={v.room} className={p.phases[v.room] === 'restored' ? 'is-punched' : undefined} />)}
           </span>
         }
-        aria-label={`Votre billet. Mémoire ${m} %. Ouvrir le plan.`}
+        aria-label={`Votre billet. ${goal ?? ''} ${n} salle${n > 1 ? 's' : ''} sur 5 restaurée${n > 1 ? 's' : ''}. Ouvrir le plan.`}
         onClick={() => useUi.getState().set({ panel: 'plan' })}
       />
     </div>
@@ -152,12 +200,15 @@ const angle = (i: number) => ((-150 + i * 60) * Math.PI) / 180 - Math.PI / 2
 export function FoldedPlan() {
   const open = useUi((s) => s.panel === 'plan')
   const p = useProgress((s) => s.p)
+  const goal = useGoal()
   if (!open) return null
   const close = () => useUi.getState().set({ panel: null })
   const here = location.pathname
   const next = suggested(p)
+  const restoredN = VISIT.filter((v) => p.phases[v.room] === 'restored').length
   return (
     <HeldSheet title="Plan du musée" labelId="plan-title" onClose={close}>
+      {goal && <p className="p-plan__goal">{goal}</p>}
       <div className="p-plan">
         <svg viewBox="0 0 460 380" aria-hidden="true">
           {Array.from({ length: 22 }, (_, i) => (
@@ -175,7 +226,7 @@ export function FoldedPlan() {
             return (
               <g key={v.room}>
                 <line className={done ? 'p-plan__route' : 'p-plan__engraving'} x1={CX + Math.cos(a) * 70} y1={CY + Math.sin(a) * 70} x2={x} y2={y} strokeDasharray={done ? undefined : '3 3'} />
-                <rect className={`p-plan__room${here === rooms[v.room].path ? ' is-here' : ''}${done ? ' is-done' : ''}`} x={x - 40} y={y - 15} width={80} height={30} />
+                <rect className={`p-plan__room${here === rooms[v.room].path ? ' is-here' : ''}${done ? ' is-done' : restoredN > 0 ? ' is-missing' : ''}`} x={x - 40} y={y - 15} width={80} height={30} />
                 <text className="p-plan__label" x={x} y={y + 4} textAnchor="middle">{`${i + 1}. ${v.title.replace(/^(La|Le|Les|L’) ?/, '')}`}</text>
               </g>
             )
@@ -190,7 +241,7 @@ export function FoldedPlan() {
               <li key={v.room}>
                 <InkLink onClick={() => goToRoom(v.room)} aria-label={`${v.title}. ${phaseLabel(p.phases[v.room])}${v.room === next ? `. ${UI.suggested}` : ''}`}>
                   <span>{v.title}</span>
-                  <span aria-hidden="true">{p.phases[v.room] === 'restored' ? '✓' : v.room === next ? '←' : ''}</span>
+                  <span aria-hidden="true">{p.phases[v.room] === 'restored' ? '✓' : ''}</span>
                 </InkLink>
               </li>
             ))}

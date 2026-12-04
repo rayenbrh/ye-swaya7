@@ -740,3 +740,18 @@ body:has(.p-office.is-years) .p-corner, body:has(.p-office.is-sealed) .p-corner 
 @media (prefers-reduced-motion: reduce) {
   .p-years__window, .p-years__lamp, .p-seal[data-step='5'] { animation: none; }
 }
+
+/* ================= the ticket is the only guide ================= */
+.p-corner--left.is-nudge { animation: ticket-nudge .9s cubic-bezier(.3,1.4,.4,1); }
+@keyframes ticket-nudge { 0% { transform: none; } 25% { transform: rotate(-4deg) translateY(-3px); } 60% { transform: rotate(1.5deg); } 100% { transform: none; } }
+.p-plan__goal {
+  margin: 0 0 .6rem; text-align: center; font-family: 'Segoe Print', 'Bradley Hand', cursive; font-size: 1.25rem; color: #2a2346;
+  transform: rotate(-1.2deg);
+}
+.p-plan__room.is-done { fill: #e0b45a55; stroke: #a8771f; }
+.p-plan__room.is-missing { stroke: #c98a2a; animation: plan-missing 2.4s ease-in-out infinite; }
+@keyframes plan-missing { 50% { fill: #ffd59a33; } }
+/* hidden during the glitch, the old letter and the ending */
+body:has(.p-office.is-end) .p-corner--left { opacity: 0; pointer-events: none; }
+@media (max-width: 600px) { .p-plan__goal { font-size: 1.05rem; } }
+@media (prefers-reduced-motion: reduce) { .p-corner--left.is-nudge, .p-plan__room.is-missing { animation: none; } }
