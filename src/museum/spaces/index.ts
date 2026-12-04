@@ -1,12 +1,13 @@
 // Every space of the site: its scene, its shots, its light. The SpaceManager shows one at a time.
 import type { ComponentType } from 'react'
-import { ROOMS, VISIT, type RoomId } from '../../core/progress'
+import { isVisitRoom, ROOMS, VISIT, type RoomId } from '../../core/progress'
 import { useProgress } from '../../core/store'
 import { rooms } from '../../content/rooms'
 import { HALL, beforeDoor } from './hall'
 import type { Shotlist, Station, Vec3 } from '../camera/types'
 import { axoneStations } from './axone'
 import { galerieStations } from './galerie'
+import { visitShotlist } from '../../rooms/memoires/useRoomVisit'
 
 export type SpaceId = 'exterior' | 'hall' | 'axone' | 'kit' | 'atmosphere' | 'galerie' | RoomId
 
@@ -57,9 +58,10 @@ function hallShots(): Shotlist {
 /** a returning visitor (already welcomed) starts under the chandelier */
 const startStation = () => (useProgress.getState().p.heard.includes('welcome:done') ? 'centre' : 'hall-1')
 
-/** Rooms (temporary sets, replaced room by room): entrance at the origin, the room centred at z = −7. */
+/** Rooms: entrance at the origin, the past half centred at z = −7. */
 export const ROOM_CENTER: Vec3 = [0, 0, -7]
 function roomShots(id: RoomId): Shotlist {
+  if (isVisitRoom(id)) return visitShotlist(id)
   const c = ROOM_CENTER
   const st = (sid: string, eye: Vec3, look: Vec3, lens: number, label: string): Station => ({ id: sid, eye, look, lens, next: [], label })
   const list = [

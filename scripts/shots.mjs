@@ -38,6 +38,7 @@ const urlFor = (space, id) => {
   if (space === 'kit') return `${BASE}/dev/kit?${q}`
   if (space === 'atmosphere') return `${BASE}/dev/atmosphere?${q}`
   if (space === 'axone') return `${BASE}/dev/camera/axone?${q}`
+  if (space === 'galerie') return `${BASE}/galerie?${q}`
   if (space.startsWith('salle')) return `${BASE}/salle/${space.slice(-1)}?${q}`
   const slugs = { 'passe-1': 'hasards-heureux', 'futur-1': 'vie-connectee', 'passe-2': 'piece-vide', 'futur-2': 'vingt-watts', 'passe-3': 'chaise-2100', 'futur-3': 'chambre-forte' }
   return `${BASE}/memoire/${slugs[space]}?${q}`
@@ -56,6 +57,7 @@ async function open(page, url) {
 async function stats(page) {
   return page.evaluate(async () => {
     const gl = window.__gl
+    if (!gl?.info) return { calls: 0, triangles: 0, textures: 0, ms: 0, gpu: 'no-gl' }
     // count the whole frame (every composer pass), not only the last render call
     gl.info.autoReset = false
     await new Promise((r) => requestAnimationFrame(r))
@@ -67,11 +69,11 @@ async function stats(page) {
     const t0 = performance.now()
     let n = 0
     await new Promise((r) => { const f = () => { n++; performance.now() - t0 < 2000 ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) })
-    const ctx = gl.getContext()
-    const dbg = ctx.getExtension('WEBGL_debug_renderer_info')
+    const ctx = gl.getContext?.()
+    const dbg = ctx?.getExtension?.('WEBGL_debug_renderer_info')
     return {
-      calls, triangles, textures: gl.info.memory.textures,
-      ms: +((performance.now() - t0) / n).toFixed(1), gpu: dbg ? ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?',
+      calls, triangles, textures: gl.info.memory?.textures ?? 0,
+      ms: +((performance.now() - t0) / Math.max(1, n)).toFixed(1), gpu: dbg ? ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?',
     }
   })
 }
