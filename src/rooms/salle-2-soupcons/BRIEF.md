@@ -47,10 +47,11 @@ A narrow frontier booth at night: a window, queue ropes for nobody, one desk lam
 
 **Contract.** `ctx.complete(result?)` ends the trial (calling it twice changes nothing). The final quiz is **off** by default: the trial itself is the test. `config.stage` says where your project sits on screen: stay inside `safeArea`.
 
-## 4. Place in the story (docs/DIRECTION.md is the truth)
+## 4. Place in the story (`prompts-v3/V3.md` is the truth)
 
-The whole site is the visitor's **memory** of a museum visited in 2046: *Dernier Croissant*, le musée des réussites de l'Humanité, 2006 to 2046. Selma, the curator (« Guide 100 % humaine »), is seen only from behind; her voice guides everything. Each trial is a door with a crescent: winning it sets your value 0 → 1 and opens the first memory room of your wing (La Pièce vide); visiting it opens the second (Vingt Watts).
-Mood: wonder, curiosity, tenderness. The museum is about **successes**: never cynical, never a horror game. Visitor text in French with accents; no exclamation marks in system text; no emoji.
+The whole site is the visitor's **memory** of a museum visited in 2046: *Dernier Croissant*, le musée des réussites de l'Humanité, 2006 to 2046, guided by a human curator (« Guide 100 % humain »).
+In V3, **To IA or not to BE** guards the 2046 door of **Room 3, L'IA générative** (`futur-2`, `/memoire/vingt-watts`, direct link `/salle/2`). **Inspecteur Turing-46 guards Room 3 and feeds the false trail**: throughout the visit the curator seems like he might be an AI, and at this door he steps back (« Qu'est-ce qui me prouve que vous êtes humain ? Asseyez-vous. Quelqu'un a des questions. »). Any verdict restores the 2046 memory (20 W chips, « Cent pour cent humain »), and the curator adds: « Il a douté de moi aussi, une fois. Je suis humain. Promis. »
+Mood: wonder, curiosity, tenderness. Never cynical, never a horror game. Visitor text in French with accents; no exclamation marks in system text; no emoji.
 
 ## 5. Recorded lines (use them exactly)
 
