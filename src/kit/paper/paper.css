@@ -195,7 +195,13 @@
 .p-steps button:hover i, .p-steps button:focus-visible i { transform: scale(1.4); }
 @keyframes p-pulse { 50% { opacity: .45; } }
 .p-memory { position: fixed; left: 0; top: 0; bottom: 0; width: min(40rem, 46vw); z-index: 20; overflow: auto; padding: 4.4rem 2rem 7rem 2.2rem;
-  background: linear-gradient(90deg, #000d, #000a 70%, #0000); color: #efe5d2; }
+  background: linear-gradient(90deg, #000d, #000a 70%, #0000); color: #efe5d2;
+  scrollbar-width: thin; scrollbar-color: #c8a26655 transparent; }
+/* hide the bright system scrollbar that cut the room picture in half */
+.p-memory::-webkit-scrollbar { width: 5px; }
+.p-memory::-webkit-scrollbar-track { background: transparent; }
+.p-memory::-webkit-scrollbar-thumb { background: #c8a26644; border-radius: 3px; }
+.p-memory::-webkit-scrollbar-thumb:hover { background: #c8a26677; }
 .p-memory h1 { font-family: var(--font-title); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.6rem); margin: 0 0 .2rem; color: #fff3dc; }
 .p-memory__meta { font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: #e2c28a; }
 .p-memory .p-cartel { margin: 1.6rem 0; }

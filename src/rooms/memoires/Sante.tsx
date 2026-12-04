@@ -39,7 +39,7 @@ function Street({ year }: { year: number }) {
       {shadows &&
         [0, 1, 2, 3].map((i) => (
           <mesh key={i} position={[-1.5 + i * 1.0, 0.55, 2.0]} material={darkMaterial()} rotation={[0, 0.2 * i, 0]}>
-            <capsuleGeometry args={[0.12, 0.5, 4, 8]} />
+            <cylinderGeometry args={[0.1, 0.12, 0.7, 8]} />
           </mesh>
         ))}
       {/* brass days on the floor */}

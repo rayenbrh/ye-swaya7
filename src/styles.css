@@ -225,3 +225,8 @@ code { font-size: .85em; background: #0003; padding: .1em .35em; border-radius: 
 .hand-item.is-calling { color: #9a3a24; }
 .skip-seq { background: none; }
 .plan__tools { text-align: right; margin: -1.6rem 0 1rem; font-size: .9rem; }
+.plan__slider { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .6rem 0 1rem; color: #6b5a44; font-size: .9rem; }
+.plan__slider input[type='range'] { flex: 1; min-width: 12rem; }
+.plan__objects { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .55rem; }
+.plan__objects li { font-size: .92rem; line-height: 1.35; }
+.plan__meta { font-size: .85rem; color: #6b5a44; }
