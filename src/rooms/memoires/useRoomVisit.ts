@@ -1,5 +1,5 @@
 // Shared visit state for the five memory rooms: phase, year slider, camera stations.
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { entryOf, type Phase, type VisitRoom } from '../../core/progress'
 import { useProgress } from '../../core/store'
 import { useFutureMemory, useMemoryLevel } from '../../kit/hooks'
@@ -8,10 +8,12 @@ import type { Shotlist, Station, Vec3 } from '../../museum/camera/types'
 
 export interface RoomObject {
   id: string
-  /** world position (past centre at z = −7) */
+  /** local position (past centre at 0; room group sits at world z = −7) */
   pos: Vec3
   label: string
 }
+
+const toWorld = (p: Vec3): Vec3 => [p[0], p[1], p[2] - 7]
 
 export interface RoomVisit {
   id: VisitRoom
@@ -46,8 +48,9 @@ export function visitShotlist(id: VisitRoom, objects: RoomObject[] = []): Shotli
   objects.forEach((o, i) => {
     const nextId = i < objects.length - 1 ? `obj-${objects[i + 1].id}` : 'door'
     const prevId = i === 0 ? 'arrival' : `obj-${objects[i - 1].id}`
+    const w = toWorld(o.pos)
     stations.push(
-      st(`obj-${o.id}`, [o.pos[0] * 0.4, 1.55, o.pos[2] + 2.2], [o.pos[0], o.pos[1] + 0.3, o.pos[2]], 40, o.label, [
+      st(`obj-${o.id}`, [w[0] * 0.4, 1.55, w[2] + 2.2], [w[0], w[1] + 0.3, w[2]], 40, o.label, [
         { to: nextId },
         { to: prevId },
       ]),
@@ -71,7 +74,8 @@ export function useRoomVisit(id: VisitRoom, objects: RoomObject[] = []): RoomVis
   const futureMemory = useFutureMemory(id)
   const entry = entryOf(id)!
   const [year, setYear] = useState(2016)
-  const shots = useMemo(() => visitShotlist(id, objects), [id, objects])
+  const objectKey = objects.map((o) => o.id).join(',')
+  const shots = useMemo(() => visitShotlist(id, objects), [id, objectKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const cam = useCamera.getState()
@@ -91,4 +95,12 @@ export function useRoomVisit(id: VisitRoom, objects: RoomObject[] = []): RoomVis
     fragmentId: entry.fragment,
     recordChoice: (value: string) => useProgress.getState().choose(entry.choice, value),
   }
+}
+
+const VisitCtx = createContext<RoomVisit | null>(null)
+export const VisitProvider = VisitCtx.Provider
+export const useVisit = () => {
+  const v = useContext(VisitCtx)
+  if (!v) throw new Error('useVisit outside RoomShell')
+  return v
 }

@@ -11,7 +11,7 @@ import { dendriteTubes, grow, mergeGrowths, Nerves, NerveAmbient, NerveLights, N
 import { Curator } from '../../museum/Curator'
 import { GlitchDoor, DOOR_LOCAL_Z } from './GlitchDoor'
 import { TimeRail } from './TimeRail'
-import { useRoomVisit, type RoomObject } from './useRoomVisit'
+import { useRoomVisit, VisitProvider, type RoomObject } from './useRoomVisit'
 
 /** Local z of the past centre (world −7). */
 export const PAST_LOCAL_Z = 0
@@ -117,48 +117,50 @@ export function RoomShell({
   const scrambled = visit.phase !== 'restored' && visit.phase !== 'past'
 
   return (
-    <group>
-      <color attach="background" args={[colors.night]} />
-      <ambientLight intensity={0.1 + 0.08 * visit.memory} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, PAST_LOCAL_Z]} material={surface('terrazzo')} receiveShadow>
-        <planeGeometry args={[9, 14]} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, FUTURE_LOCAL_Z]} material={surface('terrazzo', { memory: visit.futureMemory })} receiveShadow>
-        <planeGeometry args={[9, 14]} />
-      </mesh>
-      {([-4.4, 4.4] as const).map((x) => (
-        <mesh key={x} position={[x, 0.08, DOOR_LOCAL_Z]} material={surface('walnut', { tint: '#5a3a26' })}>
-          <boxGeometry args={[0.08, 0.16, 26]} />
+    <VisitProvider value={visit}>
+      <group>
+        <color attach="background" args={[colors.night]} />
+        <ambientLight intensity={0.1 + 0.08 * visit.memory} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, PAST_LOCAL_Z]} material={surface('terrazzo')} receiveShadow>
+          <planeGeometry args={[9, 14]} />
         </mesh>
-      ))}
-      <Nerves net={net} geometry={geo} castShadow living={{ museumLine: 2.2, bone: '#cdb9a6', plum: '#4a2433' }} />
-      <NerveLights nets={[net]} intensity={2.2} distance={4} />
-      <NerveAmbient net={net} sources={tips} min={5} max={9} />
-      <LampPool position={[-0.4, 5.2, 1]} target={[0, 0.8, 0]} intensity={55} angle={0.45} castShadow radius={2.4} />
-      <pointLight position={[0.5, 4.5, -2]} color={accent} intensity={4 + 6 * visit.memory} distance={12} decay={2} />
-      {visit.phase === 'restored' && (
-        <LampPool position={[0.2, 4.8, FUTURE_LOCAL_Z]} target={[0, 0.6, FUTURE_LOCAL_Z]} intensity={70} angle={0.5} castShadow radius={2.6} />
-      )}
-      <Plaque
-        position={[2.6, 1.45, 4.8]}
-        rotation={[0, -0.55, 0]}
-        title={room.title}
-        text={[room.wing, room.year].filter(Boolean).join(' · ')}
-        width={1}
-        memory={visit.memory}
-      />
-      <Bench position={[1.5, 0, 3.8]} rotation={[0, -0.3, 0]} memory={visit.memory} />
-      <ContactShadow position={[1.5, 0, 3.8]} size={[1.9, 0.55]} opacity={0.55} />
-      <Curator at={[-2.2, 0, 4.2]} facing={0.55} always />
-      <Spotlight position={[0, 5.5, 0]} target={[0, 1, 0]} intensity={12 + 20 * visit.memory} angle={0.4} />
-      <GlitchDoor phase={visit.phase} futureMemory={visit.futureMemory} />
-      <group>{past}</group>
-      <group visible={visit.phase !== 'past'}>
-        <group position={[scrambled ? 0.15 : 0, scrambled ? 0.05 : 0, scrambled ? 0.2 : 0]}>{future}</group>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, FUTURE_LOCAL_Z]} material={surface('terrazzo', { memory: visit.futureMemory })} receiveShadow>
+          <planeGeometry args={[9, 14]} />
+        </mesh>
+        {([-4.4, 4.4] as const).map((x) => (
+          <mesh key={x} position={[x, 0.08, DOOR_LOCAL_Z]} material={surface('walnut', { tint: '#5a3a26' })}>
+            <boxGeometry args={[0.08, 0.16, 26]} />
+          </mesh>
+        ))}
+        <Nerves net={net} geometry={geo} castShadow living={{ museumLine: 2.2, bone: '#cdb9a6', plum: '#4a2433' }} />
+        <NerveLights nets={[net]} intensity={2.2} distance={4} />
+        <NerveAmbient net={net} sources={tips} min={5} max={9} />
+        <LampPool position={[-0.4, 5.2, 1]} target={[0, 0.8, 0]} intensity={55} angle={0.45} castShadow radius={2.4} />
+        <pointLight position={[0.5, 4.5, -2]} color={accent} intensity={4 + 6 * visit.memory} distance={12} decay={2} />
+        {visit.phase === 'restored' && (
+          <LampPool position={[0.2, 4.8, FUTURE_LOCAL_Z]} target={[0, 0.6, FUTURE_LOCAL_Z]} intensity={70} angle={0.5} castShadow radius={2.6} />
+        )}
+        <Plaque
+          position={[2.6, 1.45, 4.8]}
+          rotation={[0, -0.55, 0]}
+          title={room.title}
+          text={[room.wing, room.year].filter(Boolean).join(' · ')}
+          width={1}
+          memory={visit.memory}
+        />
+        <Bench position={[1.5, 0, 3.8]} rotation={[0, -0.3, 0]} memory={visit.memory} />
+        <ContactShadow position={[1.5, 0, 3.8]} size={[1.9, 0.55]} opacity={0.55} />
+        <Curator at={[-2.2, 0, 4.2]} facing={0.55} always />
+        <Spotlight position={[0, 5.5, 0]} target={[0, 1, 0]} intensity={12 + 20 * visit.memory} angle={0.4} />
+        <GlitchDoor phase={visit.phase} futureMemory={visit.futureMemory} />
+        <group>{past}</group>
+        <group visible={visit.phase !== 'past'}>
+          <group position={[scrambled ? 0.15 : 0, scrambled ? 0.05 : 0, scrambled ? 0.2 : 0]}>{future}</group>
+        </group>
+        {visit.phase === 'restored' && fragment}
+        {showRail && visit.phase === 'past' && <TimeRail room={id} year={visit.year} onYear={visit.setYear} />}
       </group>
-      {visit.phase === 'restored' && fragment}
-      {showRail && visit.phase === 'past' && <TimeRail room={id} year={visit.year} onYear={visit.setYear} />}
-    </group>
+    </VisitProvider>
   )
 }
 
