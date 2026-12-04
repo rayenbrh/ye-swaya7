@@ -1,6 +1,6 @@
 // The only code that plays a voice. speak(id) shows the subtitle, plays /voices/<id>.mp3 if it exists,
 // with its live effect. A missing file is silent and causes no error.
-import { audioContext, duck, sfx, voiceChain } from './audio'
+import { duck, sfx } from './audio'
 import { useProgress, useSettings } from './store'
 import { useUi } from './ui'
 import { effectOf, lines, readingMs, voiceNames } from './voices'
@@ -101,15 +101,8 @@ export function speak(id: string, _opts: SpeakOptions = {}): Promise<void> {
         audio.preservesPitch = false
         audio.playbackRate = 0.9
       }
-      const c = audioContext()
-      const chain = voiceChain(effect)
-      if (c && chain) {
-        try {
-          c.createMediaElementSource(audio).connect(chain)
-        } catch {
-          /* play dry */
-        }
-      }
+      // played directly, never through the Web Audio graph: if that graph freezes, the voice still plays
+      audio.volume = Math.max(0, Math.min(1, useSettings.getState().volVoice ?? 1))
       current.audio = audio
       audio.onended = () => {
         if (seq === my) {
@@ -119,6 +112,21 @@ export function speak(id: string, _opts: SpeakOptions = {}): Promise<void> {
       }
       audio.onerror = () => fallback()
       audio.play().catch(() => fallback())
+      // watchdog: a voice that does not start in 2.5 s, or never ends, can never hold the story
+      const started = window.setTimeout(() => {
+        if (seq === my && current?.audio === audio && audio.currentTime === 0) {
+          audio.pause()
+          fallback()
+        }
+      }, 2500)
+      audio.onplaying = () => clearTimeout(started)
+      window.setTimeout(() => {
+        if (seq === my && current?.audio === audio) {
+          audio.pause()
+          current = null
+          finish()
+        }
+      }, readingMs(line.text) + 20000)
     })
   })
 }

@@ -1,4 +1,5 @@
 // Hall hotspots over the painted plate: five rooms, Galerie, Privé.
+import { useEffect } from 'react'
 import { OFFICE, type VisitRoom } from '../core/progress'
 import { navigate } from '../core/router'
 import { useProgress } from '../core/store'
@@ -80,6 +81,17 @@ export function PaintedHallDoors() {
 
 /** Exterior: « Entrer » opens the hall (sets entered). */
 export function PaintedEnter() {
+  // the first image of the visit: close on the door light, the camera pulls back until we see the brain
+  useEffect(() => {
+    if (!painted() || sessionStorage.getItem('dc:arrived')) return
+    sessionStorage.setItem('dc:arrived', '1')
+    document.body.classList.add('is-arriving')
+    const t = setTimeout(() => document.body.classList.remove('is-arriving'), 5200)
+    return () => {
+      clearTimeout(t)
+      document.body.classList.remove('is-arriving')
+    }
+  }, [])
   if (!painted()) return null
   return (
     <div className="painted-enter">
@@ -89,7 +101,8 @@ export function PaintedEnter() {
         onClick={() => {
           // a returning visitor skipped the opening screen: this click is where the sound comes back
           const st = useSettings.getState()
-          if (st.warned && !st.sound && soundWanted) allowSound(true)
+          // the first click of the visit is where the browser allows sound: first visit, or the last choice
+          if (!st.sound && (!st.warned || soundWanted)) allowSound(true)
           // walk the path: three steps on stone, then the door light fills the screen
           ;[0, 420, 840].forEach((t) => setTimeout(() => footstep('stone', 0.8), t))
           dive('50%', '59%', () => useUi.getState().set({ entered: true }))

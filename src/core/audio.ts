@@ -14,8 +14,38 @@ let heartTimer: number | null = null
 /** 0..1 how alive the pulse is; 0 stops it */
 let heartLevel = 1
 
+/** a context can stay "running" with its clock frozen (output device changed, tab in the background):
+ *  everything routed through it goes silent. When that happens, throw it away and build a new one. */
+let lastTick: { wall: number; t: number } | null = null
+let listening = false
+function frozen(c: AudioContext) {
+  if (c.state !== 'running' || document.hidden) {
+    lastTick = null
+    return false
+  }
+  const now = performance.now()
+  const was = lastTick
+  if (!was || c.currentTime !== was.t) {
+    lastTick = { wall: now, t: c.currentTime }
+    return false
+  }
+  return now - was.wall > 1200
+}
+
 function ensure(): AudioContext | null {
   if (!useSettings.getState().sound) return null
+  if (ctx && frozen(ctx)) {
+    try {
+      void ctx.close()
+    } catch {
+      /* already closed */
+    }
+    ctx = null
+    lastTick = null
+    reverb = null
+    airNodes = []
+    currentSpace = ''
+  }
   if (!ctx) {
     try {
       ctx = new AudioContext()
@@ -41,12 +71,14 @@ function ensure(): AudioContext | null {
       bus.steps!.connect(send)
       bus.objects!.connect(send)
       bus.voice!.connect(send)
-      if (typeof document !== 'undefined')
+      if (typeof document !== 'undefined' && !listening) {
+        listening = true
         document.addEventListener('visibilitychange', () => {
           if (!ctx) return
           if (document.hidden) void ctx.suspend()
           else if (useSettings.getState().sound) void ctx.resume()
         })
+      }
     } catch {
       return null
     }
