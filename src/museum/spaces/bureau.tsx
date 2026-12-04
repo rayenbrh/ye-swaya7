@@ -68,8 +68,9 @@ export function Bureau() {
   const moon = useMemo(() => crescentGeometry(0.2, 0.01), [])
   return (
     <group>
-      <color attach="background" args={['#050403']} />
-      <ambientLight intensity={0.05} />
+      <color attach="background" args={['#0a0806']} />
+      <ambientLight intensity={0.14} />
+      <hemisphereLight args={['#c8b89a', '#2a2018', 0.35]} />
       {/* floor, walls, ceiling */}
       <mesh position={[0, 0, -7]} rotation={[-Math.PI / 2, 0, 0]} material={surface('walnut', { tint: '#4a3020' })} receiveShadow>
         <planeGeometry args={[6, 7]} />
@@ -126,7 +127,8 @@ export function Bureau() {
             <coneGeometry args={[0.12, 0.14, 16, 1, true]} />
           </mesh>
         </group>
-        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={18} angle={0.7} distance={4} />
+        <LampPool position={[-0.55, 1.1, -0.1]} target={[0, 0.74, 0.1]} intensity={52} angle={0.75} distance={5.5} />
+        <pointLight position={[-0.5, 1.35, 0]} color="#ffc090" intensity={10} distance={5} decay={2} />
         {/* the letter on the desk */}
         <mesh position={[0.1, 0.775, 0.1]} rotation={[-Math.PI / 2, 0, 0.08]}>
           <planeGeometry args={[0.3, 0.42]} />
@@ -155,7 +157,7 @@ export function Bureau() {
                 <meshStandardMaterial color="#d9d4c8" roughness={1} />
               </mesh>
             )}
-            <Label position={[0, 0.5, 0.05]} title={r.title} text={r.text} w={0.42} />
+            <Label position={[0, -0.12, 0.22]} title={r.title} text={r.text} w={0.42} />
           </Relic>
         )
       })}
