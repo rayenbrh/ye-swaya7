@@ -245,8 +245,23 @@
   vertical-align: middle;
 }
 @media (max-width: 700px) {
-  .painted-door { font-size: 0.72rem; padding: 0.35rem 0.5rem; }
+  .painted-door { font-size: 0.72rem; padding: 0.35rem 0.5rem; min-width: 44px; min-height: 44px; }
   .painted-door__label { max-width: 6.5rem; white-space: normal; }
+}
+
+/* phone: image covers, hotspots stay tappable, UI clears */
+@media (max-width: 430px) {
+  .painted-rail {
+    left: 0.6rem;
+    right: 0.6rem;
+    width: auto;
+    bottom: 7.5rem;
+    transform: none;
+  }
+  .has-room .p-memory { bottom: 6.5rem; width: auto; right: 0.6rem; }
+  .has-room .p-corner--left { top: 3.2rem; }
+  .painted-spot { min-width: 44px; min-height: 44px; }
+  .painted-enter { bottom: 18%; }
 }
 
 /* room object hotspots */
@@ -319,3 +334,11 @@
 }
 
 .museum.is-painted .p-fragment { display: none; }
+
+/* office: dim for the 6 s reveal, then lights up */
+.painted-root.is-office-write .painted-plate,
+.painted-root.is-office-write .painted-fallback { filter: brightness(0.4); transition: filter 1.2s ease; }
+.painted-root.is-office-dark .painted-plate,
+.painted-root.is-office-dark .painted-fallback { filter: brightness(0.06); transition: filter 0.8s ease; }
+.painted-root.is-office-lit .painted-plate,
+.painted-root.is-office-lit .painted-fallback { filter: brightness(1.05); transition: filter 2s ease; }

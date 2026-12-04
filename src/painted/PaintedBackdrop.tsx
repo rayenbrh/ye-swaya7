@@ -107,15 +107,17 @@ export function PaintedBackdrop({
       ? `sepia(${((1 - pastT) * 0.55).toFixed(3)}) brightness(${(0.55 + pastT * 0.45).toFixed(3)}) saturate(${(0.65 + pastT * 0.35).toFixed(3)})`
       : undefined
 
-  const officeDim =
-    room === OFFICE && (officeStage === 'reveal' || officeStage === 'sealed')
-      ? 0.08
-      : room === OFFICE && officeStage === 'write'
-        ? 0.35
-        : 1
+  const officeClass =
+    room === OFFICE
+      ? officeStage === 'reveal' || officeStage === 'sealed'
+        ? ' is-office-dark'
+        : officeStage === 'office' || officeStage === 'end'
+          ? ' is-office-lit'
+          : ' is-office-write'
+      : ''
 
   return (
-    <div className="painted-root" aria-hidden="true">
+    <div className={`painted-root${officeClass}`} aria-hidden="true">
       {visit && phase === 'restored' ? (
         <>
           <Plate name={roomImageKey(ROOM_N[visit], 'past')} className={`painted-under${fade2046 ? ' is-out' : ''}`} />
@@ -125,7 +127,7 @@ export function PaintedBackdrop({
           />
         </>
       ) : (
-        <Plate name={name} broken={broken} style={pastFilter ? { filter: pastFilter } : room === OFFICE ? { filter: `brightness(${officeDim})` } : undefined} />
+        <Plate name={name} broken={broken} style={pastFilter ? { filter: pastFilter } : undefined} />
       )}
       <div className="painted-vignette" />
       <div className="painted-bottom" />
