@@ -15,6 +15,7 @@ import { HeldSheet, InkLink, Notice, PaperButton, Ticket } from '../kit/paper'
 import { useCamera } from './camera/store'
 import { enterRoom, phaseLabel } from './navigation'
 import { reaction } from './reactions'
+import { painted } from '../painted/mode'
 
 const inHall = () => useCamera.getState().shotlist?.space === 'hall'
 /** the room the guide suggests next: the first not restored, in order */
@@ -58,7 +59,9 @@ export function TicketDesk() {
   const space = useCamera((s) => s.shotlist?.space)
   const [name, setName] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  const show = !ticketed && space === 'hall' && station === 'hall-1'
+  const entered = useUi((s) => s.entered)
+  // painted mode has no camera: the desk is simply the first thing in the hall
+  const show = !ticketed && (painted() ? entered : space === 'hall' && station === 'hall-1')
   useEffect(() => {
     if (!show) return
     sfx('paper')
