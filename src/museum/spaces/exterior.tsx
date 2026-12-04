@@ -130,12 +130,11 @@ function CellBody() {
   const { drum, ribs } = useMemo(() => {
     const d = new THREE.CylinderGeometry(EXT.drum.r, EXT.drum.r + 0.6, EXT.drum.h, 96, 1, true)
     d.translate(0, EXT.drum.h / 2, 0)
-    // dome ribs: meridians of a sphere, leaving a 4 m slit over the crown from front to back
+    // dome ribs: thin dark meridians (were thick wedges / « spikes »)
     const ribs = []
-    const count = 20
+    const count = 16
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2
-      const side = Math.cos(a)
       const pts: V3[] = []
       for (let k = 0; k <= 16; k++) {
         const t = (k / 16) * (Math.PI / 2) * 0.93
@@ -144,8 +143,7 @@ function CellBody() {
         if (Math.abs(x) < 2.2 && t > 0.6) break // the slit
         pts.push([x, EXT.drum.h + EXT.dome.r * Math.sin(t) * 0.85, r * Math.cos(a)])
       }
-      if (pts.length > 2) ribs.push({ points: pts, radii: pts.map((_, k) => 0.55 - k * 0.02), edge: -1, forkDark: 0.1, lumpy: 0.15 })
-      void side
+      if (pts.length > 2) ribs.push({ points: pts, radii: pts.map((_, k) => 0.18 - k * 0.006), edge: -1, forkDark: 0.25, lumpy: 0.08 })
     }
     return { drum: d, ribs: tubesGeometry(ribs, 1, 9) }
   }, [])
@@ -168,7 +166,7 @@ function CellBody() {
         <meshStandardMaterial color="#20160f" emissive="#3a2410" emissiveIntensity={0.35} roughness={0.35} transparent opacity={0.82} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={ribs}>
-        <meshStandardMaterial color="#d7ccbb" roughness={0.85} vertexColors />
+        <meshStandardMaterial color="#3a322c" roughness={0.92} metalness={0.05} vertexColors />
       </mesh>
     </group>
   )
@@ -203,12 +201,12 @@ function Roots() {
       const a = (k / 8) * Math.PI * 2 + 0.3
       const dir: V3 = [Math.sin(a), -0.15, Math.cos(a)]
       const root: V3 = [Math.sin(a) * (EXT.drum.r - 1), 6, EXT.drum.z + Math.cos(a) * (EXT.drum.r - 1)]
-      list.push(grow({ seed: 90 + k, root, dir, length: 16, radius: 1.1, depth: 3, angle: 0.5, lengthDecay: 0.7, curl: 0.2, bias: [dir[0], -0.6, dir[2]], biasStrength: 0.4, density: 1.2 }))
-      // far away, thin branches rising again from the water, with a small light
+      list.push(grow({ seed: 90 + k, root, dir, length: 16, radius: 0.7, depth: 3, angle: 0.5, lengthDecay: 0.7, curl: 0.2, bias: [dir[0], -0.6, dir[2]], biasStrength: 0.4, density: 1.2 }))
+      // far away, thinner branches rising from the water
       const fr = 120 + (k % 3) * 25
       const far: V3 = [Math.sin(a) * fr, -1, EXT.drum.z + Math.cos(a) * fr]
-      list.push(grow({ seed: 200 + k, root: far, dir: [0, 1, 0], length: 9, radius: 0.5, depth: 3, angle: 0.8, lengthDecay: 0.7, curl: 0.4, bias: [0, 1, 0], biasStrength: 0.3, density: 1 }))
-      if (k % 2 === 0) lights.push([far[0], 6 + (k % 3) * 2, far[2]])
+      list.push(grow({ seed: 200 + k, root: far, dir: [0, 1, 0], length: 8, radius: 0.28, depth: 2, angle: 0.7, lengthDecay: 0.7, curl: 0.35, bias: [0, 1, 0], biasStrength: 0.3, density: 1 }))
+      if (k % 2 === 0) lights.push([far[0], 5 + (k % 3) * 1.5, far[2]])
     }
     const { branches, graph } = mergeGrowths(list)
     return { net: new NerveNetwork(graph), geo: tubesGeometry(dendriteTubes(branches, { spines: false }), 0, 7), lights }
@@ -330,8 +328,13 @@ function Sky() {
       fragmentShader: /* glsl */ `
         uniform vec3 uMoon; varying vec3 vD;
         void main(){
-          float h = clamp(vD.y, 0.0, 1.0);
-          vec3 c = mix(vec3(0.045, 0.06, 0.10), vec3(0.008, 0.011, 0.02), pow(h, 0.45));
+          float h = clamp(vD.y * 0.5 + 0.5, 0.0, 1.0);
+          // soft horizon band so water and sky meet without a hard black line
+          vec3 low = vec3(0.035, 0.045, 0.07);
+          vec3 mid = vec3(0.018, 0.024, 0.04);
+          vec3 high = vec3(0.006, 0.008, 0.016);
+          vec3 c = mix(low, mid, smoothstep(0.0, 0.35, h));
+          c = mix(c, high, smoothstep(0.3, 1.0, h));
           c += vec3(0.05, 0.055, 0.07) * pow(max(dot(vD, uMoon), 0.0), 24.0);
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
@@ -401,6 +404,7 @@ export function Exterior({ quality = 'medium' }: { quality?: 'low' | 'medium' | 
   return (
     <group>
       <color attach="background" args={['#04060b']} />
+      <fog attach="fog" args={['#04060b', 28, 180]} />
       <Water quality={quality} />
       <Causeway />
       <CellBody />
