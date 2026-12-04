@@ -137,16 +137,18 @@ export function TicketCorner() {
   }, [goal])
   // the first time in the hall, after the welcome, the ticket opens by itself for 3 s: this is where help is
   const welcomed = p.heard.includes('welcome:done')
+  const atHall = useUi((s) => s.entered) && location.pathname === '/'
   useEffect(() => {
-    if (!painted() || !welcomed || location.pathname !== '/' || localStorage.getItem('dc:ticket-taught')) return
-    localStorage.setItem('dc:ticket-taught', '1')
-    const open = setTimeout(() => useUi.getState().set({ panel: 'plan' }), 1500)
-    const shut = setTimeout(() => useUi.getState().panel === 'plan' && useUi.getState().set({ panel: null }), 4500)
-    return () => {
-      clearTimeout(open)
-      clearTimeout(shut)
-    }
-  }, [welcomed])
+    if (!painted() || !welcomed || !atHall || localStorage.getItem('dc:ticket-taught')) return
+    // after the hall's title card (3 s); marked as taught only when it really opens
+    const open = setTimeout(() => {
+      if (localStorage.getItem('dc:ticket-taught') || useUi.getState().panel) return
+      localStorage.setItem('dc:ticket-taught', '1')
+      useUi.getState().set({ panel: 'plan' })
+      setTimeout(() => useUi.getState().panel === 'plan' && useUi.getState().set({ panel: null }), 3000)
+    }, 3600)
+    return () => clearTimeout(open)
+  }, [welcomed, atHall])
   if (!p.ticketed) return null
   const m = memory(p)
   const n = VISIT.filter((v) => p.phases[v.room] === 'restored').length
