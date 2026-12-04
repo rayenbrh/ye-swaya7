@@ -7,6 +7,7 @@ import { useSettings } from '../../core/store'
 import { Spring3, springStep } from './spring'
 import { bob, breath, feetProgress, gazeProgress } from './walk'
 import { footstep, type Material } from '../../core/audio'
+import { reaction } from '../reactions'
 
 import { isPortrait, live, stationOf, useCamera } from './store'
 import { lensToFov, type Vec3 } from './types'
@@ -15,6 +16,7 @@ const DEG = Math.PI / 180
 const materialOf = (space?: string): Material => (space === 'exterior' ? 'stone' : space === 'hall' ? 'terrazzo' : space === 'axone' ? 'stone' : 'boards')
 const look = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, tYaw: 0, tPitch: 0, lastInput: 0, parX: 0, parY: 0 }
 let wheelVel = 0
+let lookTravel = 0
 
 /** Head offset requested by input, in degrees (clamped by the station's headroom). */
 export function addLook(dYaw: number, dPitch: number) {
@@ -23,6 +25,12 @@ export function addLook(dYaw: number, dPitch: number) {
   look.tYaw = Math.max(-h.yaw, Math.min(h.yaw, look.tYaw + dYaw))
   look.tPitch = Math.max(-h.pitch, Math.min(h.pitch, look.tPitch + dPitch))
   look.lastInput = performance.now()
+  // looking around: enough free look and the guide notices
+  lookTravel += Math.abs(dYaw) + Math.abs(dPitch) * 0.5
+  if (lookTravel > 28) {
+    lookTravel = 0
+    reaction('look')
+  }
 }
 
 /** Wheel or touch: move along the current path (metres). */

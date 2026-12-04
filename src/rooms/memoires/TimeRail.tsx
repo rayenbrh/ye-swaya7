@@ -4,6 +4,7 @@ import { Html } from '@react-three/drei'
 import { entryOf, type VisitRoom } from '../../core/progress'
 import { useProgress } from '../../core/store'
 import { sfx } from '../../core/audio'
+import { reaction } from '../../museum/reactions'
 
 const MIN = 2006
 const MAX = 2026
@@ -41,12 +42,15 @@ export function TimeRail({
   const onInput = (raw: number) => {
     const now = performance.now()
     const dt = Math.max(0.016, (now - last.current.t) / 1000)
-    const speed = Math.abs(raw - last.current.y) / dt
+    const delta = raw - last.current.y
+    const speed = Math.abs(delta) / dt
     last.current = { y: raw, t: now }
     // catch up faster when the visitor drags quickly
     const k = Math.min(1, 0.18 + speed * 0.02)
     setSmooth((s) => s + (raw - s) * k)
     onYear(raw)
+    if (speed > 8) reaction('fast')
+    if (delta < -0.15) reaction('back')
   }
 
   const stop = (raw: number) => {

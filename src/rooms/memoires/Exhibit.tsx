@@ -4,9 +4,14 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { Cartel } from '../../content/rooms'
-import { live, useCamera } from '../../museum/camera/store'
-import { Stamp } from '../../kit/paper'
 import { sfx } from '../../core/audio'
+import { live, useCamera } from '../../museum/camera/store'
+import { reaction } from '../../museum/reactions'
+import { Stamp } from '../../kit/paper'
+
+/** clicks on the same exhibit in this visit (4 → re-same) */
+const clicks = new Map<string, number>()
+const isTouch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
 export function Exhibit({
   cartel,
@@ -24,6 +29,7 @@ export function Exhibit({
   const [hot, setHot] = useState(false)
   const [open, setOpen] = useState(false)
   const warm = useRef(0)
+  const hovered = useRef(false)
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffb95a', emissive: '#ffb95a', emissiveIntensity: 0, transparent: true, opacity: 0.0 }), [])
 
   useFrame((_, dt) => {
@@ -46,6 +52,11 @@ export function Exhibit({
     onOpen?.()
     sfx('paper')
     lean()
+    const n = (clicks.get(cartel.id) ?? 0) + 1
+    clicks.set(cartel.id, n)
+    if (n === 4) reaction('click-same')
+    // on touch, tap stands in for hover
+    if (isTouch()) reaction('hover')
   }
 
   const future = /2046/.test(cartel.mark)
@@ -57,6 +68,10 @@ export function Exhibit({
           e.stopPropagation()
           setHot(true)
           document.body.style.cursor = 'pointer'
+          if (!isTouch() && !hovered.current) {
+            hovered.current = true
+            reaction('hover')
+          }
         }}
         onPointerOut={() => {
           setHot(false)
