@@ -104,6 +104,8 @@ export function OfficeOverlay() {
     muteReactions(true)
     const st = useProgress.getState()
     if (searchParam('scene') === 'fin') {
+      // the jury sees a complete visit: every memory restored
+      for (const v of VISIT) if (st.p.phases[v.room] !== 'restored') st.restore(v.room)
       if (!st.p.letter) st.writeLetter('Rester curieux. Écrire moi-même. Revenir.', actionCards()[0]?.id ?? null)
       st.reveal()
       setStage('end')
@@ -186,7 +188,7 @@ function TheEnd() {
         {found.map((v) => (
           <li key={v.room}>
             {v.title}
-            {p.choices[v.choice] && <> · <em>{p.choices[v.choice]}</em></>}
+            {p.choices[v.choice] && <> · <em>{showChoice(v.choice, p.choices[v.choice])}</em></>}
           </li>
         ))}
         {p.fragments.length > 0 && <li>{p.fragments.length} {p.fragments.length > 1 ? 'objets trouvés' : 'objet trouvé'}</li>}
@@ -199,4 +201,11 @@ function TheEnd() {
       </p>
     </section>
   )
+}
+
+const VOTE_WORDS: Record<string, string> = { pour: 'pour', contre: 'contre', pourquoi: 'je demande pourquoi' }
+/** a recorded choice, as a visitor reads it (votes are stored as "pour,contre,pourquoi") */
+function showChoice(key: string, value: string) {
+  if (key === 'votes') return value.split(',').map((w) => VOTE_WORDS[w] ?? w).join(', ')
+  return value
 }
