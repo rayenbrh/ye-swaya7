@@ -5,7 +5,8 @@ import { useProgress } from '../core/store'
 import { useUi } from '../core/ui'
 import { enterRoom } from '../museum/navigation'
 import { goToRoom } from '../museum/Paperwork'
-import { useSettings } from '../core/store'
+import { soundWanted, useSettings } from '../core/store'
+import { allowSound } from '../museum/Intro'
 import { painted } from './mode'
 
 /** push the hall toward the door, then go (skipped under reduced motion) */
@@ -83,7 +84,12 @@ export function PaintedEnter() {
       <button
         type="button"
         className="paper painted-enter__btn"
-        onClick={() => useUi.getState().set({ entered: true })}
+        onClick={() => {
+          // a returning visitor skipped the opening screen: this click is where the sound comes back
+          const st = useSettings.getState()
+          if (st.warned && !st.sound && soundWanted) allowSound(true)
+          useUi.getState().set({ entered: true })
+        }}
       >
         Entrer
       </button>

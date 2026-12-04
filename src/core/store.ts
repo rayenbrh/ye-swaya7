@@ -162,6 +162,9 @@ export const defaultSettings = (): Settings => ({
   subtitles: true,
 })
 
+/** the sound choice from the last visit: browsers block audio until a click, so it is switched back on at the first click (Entrer) */
+export let soundWanted = false
+
 function loadSettings(): Settings {
   const d = defaultSettings()
   try {
@@ -170,6 +173,7 @@ function loadSettings(): Settings {
     const s = JSON.parse(raw)
     if (typeof s !== 'object' || s === null) return d
     delete s.mascot
+    soundWanted = s.sound === true
     return { ...d, ...s, sound: false }
   } catch {
     return d
