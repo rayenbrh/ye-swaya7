@@ -113,10 +113,16 @@ function Past() {
   const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
   return (
     <group>
+      <hemisphereLight args={['#c8b8a0', '#1a1410', 0.45]} />
       <CityScreens year={year} />
       <Pedestal position={[0, 0, 2.8]} height={0.85} />
-      <mesh position={[0, 1.05, 2.8]} material={darkMaterial()}>
-        <boxGeometry args={[0.22, 0.4, 0.04]} />
+      {/* phone on pedestal: brass frame + dim screen, not a plastic black slab */}
+      <mesh position={[0, 1.05, 2.8]} material={surface('brass')}>
+        <boxGeometry args={[0.26, 0.44, 0.05]} />
+      </mesh>
+      <mesh position={[0, 1.05, 2.83]}>
+        <planeGeometry args={[0.2, 0.36]} />
+        <meshStandardMaterial color="#1a2230" emissive="#5fa8dc" emissiveIntensity={0.35} toneMapped={false} />
       </mesh>
       <Exhibit cartel={byId.mpesa} position={OBJECTS[0].pos} onOpen={() => recordChoice('Messages')}>
         <mesh material={pearlMaterial(1)}><boxGeometry args={[0.18, 0.34, 0.04]} /></mesh>
@@ -127,8 +133,10 @@ function Past() {
       <Exhibit cartel={byId['grand-mere']} position={OBJECTS[3].pos} onOpen={() => recordChoice('Appel vidéo')}>
         <mesh material={darkMaterial()}><boxGeometry args={[0.4, 0.28, 0.03]} /></mesh>
       </Exhibit>
-      <group position={OBJECTS[2].pos} onClick={() => recordChoice('Cartes')}>
-        <mesh material={surface('paper')} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.5, 0.4]} /></mesh>
+      {/* map on a low stand — was a floating paper plane */}
+      <Pedestal position={[OBJECTS[2].pos[0], 0, OBJECTS[2].pos[2]]} height={0.72} />
+      <group position={[OBJECTS[2].pos[0], 0.78, OBJECTS[2].pos[2]]} onClick={() => recordChoice('Cartes')}>
+        <mesh material={surface('paper')} rotation={[-Math.PI / 2, 0, 0.12]}><planeGeometry args={[0.5, 0.4]} /></mesh>
         <mesh position={[0.05, 0.02, 0]} material={amberMaterial(1)}><sphereGeometry args={[0.03, 8, 8]} /></mesh>
       </group>
       <ScrollRibbon />

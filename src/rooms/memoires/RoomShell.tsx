@@ -120,7 +120,8 @@ export function RoomShell({
     <VisitProvider value={visit}>
       <group>
         <color attach="background" args={[colors.night]} />
-        <ambientLight intensity={0.1 + 0.08 * visit.memory} />
+        <ambientLight intensity={0.22 + 0.1 * visit.memory} />
+        <hemisphereLight args={['#b8a890', '#1a1612', 0.35]} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, PAST_LOCAL_Z]} material={surface('terrazzo')} receiveShadow>
           <planeGeometry args={[9, 14]} />
         </mesh>
@@ -135,8 +136,8 @@ export function RoomShell({
         <Nerves net={net} geometry={geo} castShadow living={{ museumLine: 2.2, bone: '#cdb9a6', plum: '#4a2433' }} />
         <NerveLights nets={[net]} intensity={2.2} distance={4} />
         <NerveAmbient net={net} sources={tips} min={5} max={9} />
-        <LampPool position={[-0.4, 5.2, 1]} target={[0, 0.8, 0]} intensity={55} angle={0.45} castShadow radius={2.4} />
-        <pointLight position={[0.5, 4.5, -2]} color={accent} intensity={4 + 6 * visit.memory} distance={12} decay={2} />
+        <LampPool position={[-0.4, 5.2, 1]} target={[0, 0.8, 0]} intensity={75} angle={0.55} castShadow radius={3.2} />
+        <pointLight position={[0.5, 4.5, -2]} color={accent} intensity={6 + 8 * visit.memory} distance={14} decay={2} />
         {visit.phase === 'restored' && (
           <LampPool position={[0.2, 4.8, FUTURE_LOCAL_Z]} target={[0, 0.6, FUTURE_LOCAL_Z]} intensity={70} angle={0.5} castShadow radius={2.6} />
         )}
@@ -151,7 +152,7 @@ export function RoomShell({
         <Bench position={[1.5, 0, 3.8]} rotation={[0, -0.3, 0]} memory={visit.memory} />
         <ContactShadow position={[1.5, 0, 3.8]} size={[1.9, 0.55]} opacity={0.55} />
         <Curator at={[-2.2, 0, 4.2]} facing={0.55} always />
-        <Spotlight position={[0, 5.5, 0]} target={[0, 1, 0]} intensity={12 + 20 * visit.memory} angle={0.4} />
+        <Spotlight position={[0, 5.5, 0]} target={[0, 1, 0]} intensity={18 + 22 * visit.memory} angle={0.45} />
         <GlitchDoor phase={visit.phase} futureMemory={visit.futureMemory} />
         <group>{past}</group>
         <group visible={visit.phase !== 'past'}>
