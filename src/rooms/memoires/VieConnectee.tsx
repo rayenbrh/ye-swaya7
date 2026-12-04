@@ -72,16 +72,7 @@ function ScrollRibbon() {
   }, [])
   const glass = useMemo(
     () =>
-      new THREE.MeshPhysicalMaterial({
-        color: '#c8d8e8',
-        transparent: true,
-        opacity: 0.12,
-        roughness: 0.05,
-        metalness: 0.05,
-        transmission: 0.85,
-        thickness: 0.08,
-        depthWrite: false,
-      }),
+      new THREE.MeshStandardMaterial({ color: '#d8e4ee', transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0.1, depthWrite: false }),
     [],
   )
   useFrame((_, dt) => {
@@ -124,7 +115,7 @@ function ScrollRibbon() {
         <pointLight position={[0, 0.2, 0]} color="#ffc090" intensity={done ? 1.5 : 6} distance={1.4} decay={2} />
       </group>
       {done && <Plaque position={[0, 1.55, 0.15]} title="Félicitations" text="En 2026, vous n’auriez jamais vu cet écran." width={0.85} />}
-      <pointLight position={[0, 1.3, 0.3]} color="#ffc090" intensity={done ? 2 : 8} distance={4} decay={2} />
+      <pointLight position={[0, 1.3, 0.3]} color="#ffc090" intensity={done ? 1 : 3} distance={4} decay={2} />
     </group>
   )
 }

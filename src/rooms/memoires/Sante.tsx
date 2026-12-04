@@ -26,19 +26,22 @@ function StreetHero({ year }: { year: number }) {
   )
   const positions = useMemo(() => {
     const out: [number, number, number][] = []
-    for (let i = 0; i < 18; i++) out.push([-2.4 + (i % 6) * 0.95, 1.15 + Math.floor(i / 6) * 0.7, -0.15])
+    for (let i = 0; i < 18; i++) out.push([-2.4 + (i % 6) * 0.95, 0.9 + Math.floor(i / 6) * 0.8, -3.0])
     return out
   }, [])
   const dark = year >= 2020 && year < 2021
   const labs = year >= 2021
   useFrame(() => {
-    mat.emissiveIntensity = dark ? 0.015 : labs ? 0.9 : 0.45
+    mat.emissiveIntensity = dark ? 0.01 : labs ? 0.55 : 0.32
     mat.emissive.set(labs ? '#a8c8ff' : '#ffcf8a')
   })
   const lampN = labs ? Math.min(8, 1 + Math.floor((year - 2021) * 2)) : year < 2020 ? 0 : 0
   return (
     <group>
-      {/* facade wall of windows — the hero, centre of arrival */}
+      {/* a street facade at night: the windows sit in a dark wall, back in the fog */}
+      <mesh position={[0, 1.55, -3.1]} material={surface('concrete', { tint: '#1a1917' })}>
+        <boxGeometry args={[6.4, 3.3, 0.16]} />
+      </mesh>
       <Instanced geometry={geo} material={mat} positions={positions} />
       {/* walking shadows before 2020 */}
       {year < 2020 &&
