@@ -27,7 +27,8 @@ function CityScreens({ year }: { year: number }) {
     for (let i = 0; i < 48; i++) {
       const col = i % 8
       const row = Math.floor(i / 8)
-      out.push([-3.2 + col * 0.9, 1.1 + (row % 3) * 0.7, 2.5 - row * 0.85])
+      // flush to a facade wall at z = −4.55 so screens never float in void
+      out.push([-3.15 + col * 0.9, 0.95 + (row % 3) * 0.7, -4.52])
     }
     return out
   }, [])
@@ -36,7 +37,18 @@ function CityScreens({ year }: { year: number }) {
     mat.emissiveIntensity = lit * (year >= 2020 ? 1.4 : 0.9)
     mat.emissive = new THREE.Color(year >= 2020 ? '#f0c8a0' : '#5fa8dc')
   })
-  return <Instanced geometry={geo} material={mat} positions={positions} />
+  return (
+    <group>
+      <mesh position={[0, 2.0, -4.62]} material={surface('concrete', { tint: '#2a2830' })} receiveShadow>
+        <boxGeometry args={[7.4, 4.0, 0.18]} />
+      </mesh>
+      <mesh position={[0, 0.02, -3.6]} rotation={[-Math.PI / 2, 0, 0]} material={surface('concrete', { tint: '#3a3834' })} receiveShadow>
+        <planeGeometry args={[7.4, 2.2]} />
+      </mesh>
+      <Instanced geometry={geo} material={mat} positions={positions} />
+      <pointLight position={[0, 2.4, -3.8]} color="#ffc090" intensity={6} distance={8} decay={2} />
+    </group>
+  )
 }
 
 function ScrollRibbon() {
