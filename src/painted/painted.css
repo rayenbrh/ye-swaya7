@@ -248,3 +248,74 @@
   .painted-door { font-size: 0.72rem; padding: 0.35rem 0.5rem; }
   .painted-door__label { max-width: 6.5rem; white-space: normal; }
 }
+
+/* room object hotspots */
+.painted-spots {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+}
+.painted-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: #fff3dc;
+  font: 0.78rem/1.2 var(--font-body, system-ui);
+  text-shadow: 0 0 8px #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.painted-spot i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffd7a0;
+  box-shadow: 0 0 10px #ffb95a, 0 0 20px #ffb95a66;
+}
+.painted-spot span { max-width: 7rem; text-align: center; }
+.painted-spot--frag span { display: none; }
+.painted-spot--frag i { width: 8px; height: 8px; opacity: 0.55; }
+
+.painted-cartel-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  background: #0008;
+  pointer-events: auto;
+}
+.painted-cartel {
+  width: min(26rem, 92vw);
+  max-height: 80vh;
+  overflow: auto;
+  padding: 1.2rem 1.4rem;
+  color: var(--p-ink, #2a1f14);
+}
+.painted-cartel h3 {
+  font-family: var(--font-title, Georgia, serif);
+  font-weight: 400;
+  margin: 0.4rem 0 0.2rem;
+}
+.painted-cartel__who { color: var(--p-ink-soft, #5a4a38); font-size: 0.9rem; }
+.painted-cartel__src { font-size: 0.85rem; }
+.painted-cartel__close {
+  margin-top: 0.8rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid #6b5a4466;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.museum.is-painted .p-fragment { display: none; }

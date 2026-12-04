@@ -30,6 +30,7 @@ import { UI } from '../content/texts'
 import { painted } from '../painted/mode'
 import { PaintedBackdrop } from '../painted/PaintedBackdrop'
 import { PaintedEnter, PaintedHallDoors } from '../painted/PaintedHall'
+import { PaintedHotspots } from '../painted/PaintedHotspots'
 import { usePaintedWelcome } from '../painted/PaintedWelcome'
 
 export function Museum({ room, dev = false, gallery = false }: { room: RoomId | null; dev?: boolean; gallery?: boolean }) {
@@ -120,7 +121,12 @@ export function Museum({ room, dev = false, gallery = false }: { room: RoomId | 
           </group>
         </World>
       )}
-      {shown && !capture && (isOffice ? <OfficeOverlay key={shown} /> : isVisitRoom(shown) ? <VisitRoomOverlay key={shown} id={shown} /> : null)}
+      {shown && !capture && (isOffice ? <OfficeOverlay key={shown} /> : isVisitRoom(shown) ? (
+        <>
+          <VisitRoomOverlay key={shown} id={shown} />
+          {isPainted && <PaintedHotspots id={shown} />}
+        </>
+      ) : null)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
       {!ready && !capture && !isPainted && (
         <div className="loader">
