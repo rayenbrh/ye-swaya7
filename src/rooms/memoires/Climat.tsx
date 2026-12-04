@@ -1,0 +1,189 @@
+// Room 4 · Le Climat (passe-3): islands in rising water, then the empty chair for 2100.
+import { Html } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { rooms, type MemoryRoom } from '../../content/rooms'
+import type { VisitRoom } from '../../core/progress'
+import { Instanced, Bench, darkMaterial, pearlMaterial, amberMaterial } from '../../kit'
+import { surface } from '../../kit/three/surface'
+import { useCamera } from '../../museum/camera/store'
+import { Exhibit } from './Exhibit'
+import { FUTURE_LOCAL_Z, RoomShell } from './RoomShell'
+import { useVisit, type RoomObject } from './useRoomVisit'
+
+const OBJECTS: RoomObject[] = [
+  { id: 'de-brum', pos: [-2.4, 0.9, 0.8], label: 'Tony de Brum' },
+  { id: 'accord', pos: [2.2, 0.9, -0.6], label: 'Le stylo' },
+  { id: 'retrait', pos: [-1.8, 0.9, -2.8], label: 'Le graphique' },
+  { id: 'galles', pos: [1.9, 0.9, -4.0], label: '2100' },
+]
+
+function Basin({ year }: { year: number }) {
+  const waterY = 0.08 + Math.max(0, (year - 2006) / 20) * 0.35
+  const desks = year >= 2015
+  const deskGeo = useMemo(() => new THREE.BoxGeometry(0.18, 0.12, 0.12), [])
+  const waterMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a6a88', transparent: true, opacity: 0.65, roughness: 0.2 }), [])
+  const positions = useMemo(() => {
+    const out: [number, number, number][] = []
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2
+      out.push([Math.cos(a) * 2.6, 0.2, Math.sin(a) * 2.6 - 1.5])
+    }
+    return out
+  }, [])
+  return (
+    <group position={[0, 0, -1.2]}>
+      <mesh material={surface('concrete')} receiveShadow>
+        <cylinderGeometry args={[2.2, 2.3, 0.35, 48]} />
+      </mesh>
+      <mesh position={[0, waterY, 0]} material={waterMat}>
+        <cylinderGeometry args={[2.05, 2.05, 0.08, 48]} />
+      </mesh>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh key={i} position={[Math.cos(i * 1.4) * 0.7, waterY + 0.12, Math.sin(i * 1.4) * 0.7]} material={surface('plaster', { tint: '#c9b89a' })}>
+          <boxGeometry args={[0.25, 0.12, 0.35]} />
+        </mesh>
+      ))}
+      {desks && <Instanced geometry={deskGeo} material={surface('walnut')} positions={positions} />}
+      {desks &&
+        positions.filter((_, i) => i % 4 === 0).map((p, i) => (
+          <pointLight key={i} position={[p[0], 0.45, p[2]]} color="#ffb95a" intensity={1.2} distance={1.2} />
+        ))}
+    </group>
+  )
+}
+
+function SmallChair() {
+  const [sat, setSat] = useState(false)
+  return (
+    <group position={[0, 0, FUTURE_LOCAL_Z + 0.5]}>
+      <group
+        position={[0, sat ? -0.15 : 0, 0]}
+        onClick={() => {
+          setSat(true)
+          useCamera.getState().walkPose({ eye: [0, 0.95, -19.2], look: [0, 0.9, -20.5], lens: 40 }, { seconds: 1.6, ease: 'drift' })
+        }}
+      >
+        <mesh material={surface('walnut', { tint: '#5a3a26' })} position={[0, 0.35, 0]}>
+          <boxGeometry args={[0.28, 0.04, 0.28]} />
+        </mesh>
+        {([-0.1, 0.1] as const).map((x) =>
+          ([-0.1, 0.1] as const).map((z) => (
+            <mesh key={`${x}${z}`} position={[x, 0.16, z]} material={surface('brass')}>
+              <cylinderGeometry args={[0.015, 0.015, 0.32, 6]} />
+            </mesh>
+          )),
+        )}
+        <mesh position={[0, 0.55, -0.12]} material={surface('walnut', { tint: '#5a3a26' })}>
+          <boxGeometry args={[0.28, 0.35, 0.04]} />
+        </mesh>
+      </group>
+      <Html position={[0, 1.0, 0]} center style={{ color: '#e2c28a', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+        Réservé : les habitants de 2100
+      </Html>
+    </group>
+  )
+}
+
+function Votes() {
+  const { recordChoice } = useVisit()
+  const [picked, setPicked] = useState<string[]>([])
+  const options = ['pour', 'pourquoi', 'pourtant']
+  return (
+    <Html position={[1.9, 1.6, -4.0]} center style={{ width: '11rem' }}>
+      <div className="paper" style={{ padding: '0.5rem', background: '#0c0e12ee' }}>
+        <p style={{ color: '#e2c28a', margin: 0, fontSize: '0.8rem' }}>Trois votes</p>
+        {options.map((o) => (
+          <button
+            key={o}
+            type="button"
+            className="p-btn"
+            style={{ display: 'block', width: '100%', marginTop: 4 }}
+            disabled={picked.includes(o)}
+            onClick={() => {
+              const next = [...picked, o]
+              setPicked(next)
+              if (next.length === 3) recordChoice(next.join(','))
+            }}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+    </Html>
+  )
+}
+
+function Past() {
+  const { year } = useVisit()
+  const room = rooms['passe-3'] as MemoryRoom
+  const byId = Object.fromEntries(room.archives.map((c) => [c.id, c]))
+  return (
+    <group>
+      <Basin year={year} />
+      <Exhibit cartel={byId['de-brum']} position={OBJECTS[0].pos}>
+        <mesh material={surface('walnut')}><boxGeometry args={[0.35, 0.55, 0.35]} /></mesh>
+      </Exhibit>
+      <Exhibit cartel={byId.accord} position={OBJECTS[1].pos}>
+        <mesh material={surface('brass')} rotation={[0, 0, 0.4]}><cylinderGeometry args={[0.01, 0.01, 0.28, 8]} /></mesh>
+      </Exhibit>
+      <Exhibit cartel={byId.retrait} position={OBJECTS[2].pos}>
+        <mesh material={pearlMaterial(1)}><planeGeometry args={[0.55, 0.4]} /></mesh>
+      </Exhibit>
+      <group position={OBJECTS[3].pos}>
+        <Votes />
+      </group>
+      <mesh position={[-3.2, 1.2, -1]} material={surface('brass')}>
+        <boxGeometry args={[0.08, 1.4, 0.08]} />
+      </mesh>
+      <Html position={[-3.2, 2.0, -1]} center style={{ color: '#9fd6c6', fontSize: '0.7rem' }}>
+        {((year - 2006) * 0.08 + 0.8).toFixed(1)} m
+      </Html>
+    </group>
+  )
+}
+
+function Future() {
+  const room = rooms['passe-3'] as MemoryRoom
+  const sea = useRef<THREE.Mesh>(null)
+  const seaMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a5a78', transparent: true, opacity: 0.7 }), [])
+  useFrame(({ clock }) => {
+    if (sea.current) sea.current.position.y = 1.4 + Math.sin(clock.elapsedTime * 0.4) * 0.05
+  })
+  return (
+    <group position={[0, 0, FUTURE_LOCAL_Z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} material={surface('terrazzo')} receiveShadow>
+        <circleGeometry args={[3.5, 48]} />
+      </mesh>
+      <Bench position={[1.4, 0, 0.8]} memory={1} />
+      <mesh ref={sea} position={[0, 1.4, -3.2]} material={seaMat}>
+        <planeGeometry args={[8, 2.5]} />
+      </mesh>
+      <SmallChair />
+      <Exhibit cartel={room.futur[0]} position={[-1.8, 0.9, 1.0]}>
+        <mesh material={surface('paper')}><boxGeometry args={[0.35, 0.45, 0.02]} /></mesh>
+      </Exhibit>
+      <pointLight position={[0, 2.5, 0]} color="#9fd6c6" intensity={8} distance={8} />
+    </group>
+  )
+}
+
+function ShoesFrag() {
+  return (
+    <group position={[0.35, 0.08, FUTURE_LOCAL_Z + 0.9]}>
+      {[-0.08, 0.08].map((x) => (
+        <mesh key={x} position={[x, 0.04, 0]} rotation={[0.1, 0.2, 0]} material={darkMaterial()}>
+          <boxGeometry args={[0.1, 0.06, 0.22]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.01, 0]} material={amberMaterial(0.3)}>
+        <sphereGeometry args={[0.04, 6, 6]} />
+      </mesh>
+    </group>
+  )
+}
+
+export default function Climat({ id }: { id: VisitRoom }) {
+  return <RoomShell id={id} objects={OBJECTS} past={<Past />} future={<Future />} fragment={<ShoesFrag />} light="night" />
+}
