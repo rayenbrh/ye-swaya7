@@ -345,3 +345,17 @@
 
 /* rooms: the ticket sits clear under « Retour au hall » */
 .is-painted.has-room .p-corner--left { top: 4.6rem; }
+
+/* frosted paper: over a painting, the cards let it show through, blurred */
+.is-painted .paper {
+  background:
+    linear-gradient(170deg, rgb(246 238 222 / 0.72), rgb(236 226 204 / 0.62) 55%, rgb(221 208 179 / 0.58));
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgb(255 248 230 / 0.35);
+  box-shadow: 0 1px 0 #fff5 inset, 0 18px 40px -16px #000d;
+}
+/* no blur support: stay solid enough to read */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .is-painted .paper { background: linear-gradient(170deg, #f2e9d6f2, #ece2ccf0 55%, #ddd0b3ee); }
+}
