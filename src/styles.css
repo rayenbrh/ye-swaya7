@@ -236,3 +236,8 @@ code { font-size: .85em; background: #0003; padding: .1em .35em; border-radius: 
 .p-memory__word label { display: block; color: #e2c28a; font-size: .8rem; margin-bottom: .25rem; }
 .p-memory__word input { width: 100%; min-height: 36px; background: transparent; border: 0; border-bottom: 1px solid #c8a26688; color: #fff3dc; font: inherit; }
 .p-memory__word p { margin: .4rem 0 0; color: #efe5d2; font-size: .85rem; }
+
+/* room caption clears the ticket and the year rail (demo path) */
+.has-room .p-corner--left { bottom: auto; top: 3.4rem; left: 1rem; }
+.has-room .p-memory { bottom: 5.8rem; z-index: 35; }
+.has-room .p-corner--right { bottom: 5.2rem; }
