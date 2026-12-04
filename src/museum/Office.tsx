@@ -3,16 +3,18 @@
 import { useEffect, useState } from 'react'
 import { LETTER_MAX, VISIT, memory, signature, ticketName } from '../core/progress'
 import { navigate, searchParam } from '../core/router'
-import { skipLine, speak } from '../core/speak'
-import { useProgress } from '../core/store'
+import { say, skipLine, speak } from '../core/speak'
+import { useProgress, useSettings } from '../core/store'
 import { setAirLayers, sfx, theme } from '../core/audio'
 import { actionCards } from '../content/rooms'
 import { UI } from '../content/texts'
 import { InkLink, PaperButton, Stamp } from '../kit/paper'
 import { muteReactions } from './reactions'
+import { cue } from '../painted/cineSound'
+import type { VisitRoom } from '../core/progress'
 
 /** The office lights things up one by one: the 3D reads this. */
-export const officeStage = { value: 'write' as 'write' | 'sealed' | 'reveal' | 'office' | 'end' }
+export const officeStage = { value: 'write' as 'write' | 'sealed' | 'years' | 'reveal' | 'office' | 'end' }
 const listeners = new Set<() => void>()
 const setStage = (s: typeof officeStage.value) => {
   officeStage.value = s
@@ -94,17 +96,42 @@ function downloadTicket() {
   a.click()
 }
 
+/** Wait that a click or a key can cut short. */
+function hold(ms: number, signal: { skip: boolean }) {
+  return new Promise<void>((resolve) => {
+    const t0 = performance.now()
+    const step = () => (signal.skip || performance.now() - t0 >= ms ? resolve() : requestAnimationFrame(step))
+    requestAnimationFrame(step)
+  })
+}
+
+/** The clock of twenty years: ticks that run faster and faster, then slow down to one last tick. */
+function clockOfYears(ms: number, signal: { skip: boolean }) {
+  const ticks: number[] = []
+  for (let i = 0, t = 0; t < ms - 400; i++) {
+    const k = t / ms
+    t += Math.max(38, 520 * Math.pow(Math.abs(k - 0.55) * 1.8, 1.6) + 38)
+    ticks.push(t)
+  }
+  const ids = ticks.map((t) => window.setTimeout(() => !signal.skip && sfx('tick'), t))
+  return () => ids.forEach(clearTimeout)
+}
+
 export function OfficeOverlay() {
   const stage = useOfficeStage()
+  const calm = useSettings((s) => s.reducedMotion)
   const [text, setText] = useState('')
   const [card, setCard] = useState<string | null>(null)
+  const [step, setStep] = useState(0)
+  const [lookUp, setLookUp] = useState(false)
+  const [lit, setLit] = useState(0)
+  const [lampClose, setLampClose] = useState(false)
 
   // where to start: a reload keeps the place; ?scene=fin jumps to the end for the jury
   useEffect(() => {
     muteReactions(true)
     const st = useProgress.getState()
     if (searchParam('scene') === 'fin') {
-      // the jury sees a complete visit: every memory restored
       for (const v of VISIT) if (st.p.phases[v.room] !== 'restored') st.restore(v.room)
       if (!st.p.letter) st.writeLetter('Rester curieux. Écrire moi-même. Revenir.', actionCards()[0]?.id ?? null)
       st.reveal()
@@ -114,41 +141,136 @@ export function OfficeOverlay() {
     return () => muteReactions(false)
   }, [])
 
-  // the reveal: no word, no music, 6 s, all ambience out; then free to read
+  // a sequence can always be cut short with one click or one key
+  const [signal] = useState(() => ({ skip: false }))
+  useEffect(() => {
+    if (stage !== 'sealed' && stage !== 'years') return
+    signal.skip = false
+    const cut = () => (signal.skip = true)
+    addEventListener('pointerdown', cut)
+    addEventListener('keydown', cut)
+    return () => {
+      removeEventListener('pointerdown', cut)
+      removeEventListener('keydown', cut)
+    }
+  }, [stage, signal])
+
+  // the letter asks for nothing for 40 s; then the lamp comes closer; at 75 s, one gentle line, once
+  useEffect(() => {
+    if (stage !== 'write') return
+    let idle = 0
+    let said = false
+    const reset = () => {
+      idle = 0
+      setLampClose(false)
+    }
+    const iv = setInterval(() => {
+      if (document.hidden) return
+      idle++
+      if (idle === 40) setLampClose(true)
+      if (idle === 75 && !said) {
+        said = true
+        void say('Une phrase suffit. Même de travers.')
+      }
+    }, 1000)
+    addEventListener('keydown', reset)
+    return () => {
+      clearInterval(iv)
+      removeEventListener('keydown', reset)
+    }
+  }, [stage])
+
+  // the pen follows the real typing rhythm and stops when the hand stops
+  const [lastPen, setLastPen] = useState(0)
+  const pen = () => {
+    const now = performance.now()
+    if (now - lastPen < 70) return
+    setLastPen(now)
+    sfx('pencil')
+  }
+
+  // the seal: fold, fold, fold, wax, stamp, drawer open, paper in, drawer closed. Each sound ends before the next.
+  const seal = async () => {
+    useProgress.getState().writeLetter(text, card)
+    skipLine()
+    setStage('sealed')
+    const k = calm ? 0.4 : 1
+    const beats: [number, () => void][] = [
+      [0, () => (setStep(1), sfx('fold'))],
+      [450, () => (setStep(2), sfx('fold'))],
+      [450, () => (setStep(3), sfx('fold'))],
+      [650, () => (setStep(4), sfx('grains'))],
+      [600, () => (setStep(5), sfx('stamp'))],
+      [1000, () => (setStep(6), cue('drawer'))],
+      [800, () => (setStep(7), sfx('paper'))],
+      [700, () => (setStep(8), sfx('door'))],
+    ]
+    for (const [wait, act] of beats) {
+      await hold(wait * k, signal)
+      act()
+    }
+    await hold(1600 * k, signal)
+    await speak('letter-sealed')
+    setStage('years')
+  }
+
+  // twenty years: the drawer does not move, the light of the window turns, the lamp goes out and someone
+  // turns it on again, every year. No text. Then the second drawer.
+  useEffect(() => {
+    if (stage !== 'years') return
+    const ms = calm ? 1500 : 7200
+    const stop = clockOfYears(ms, signal)
+    let alive = true
+    void hold(ms, signal).then(() => {
+      if (!alive) return
+      cue('drawer', 0.7)
+      setStage('reveal')
+    })
+    return () => {
+      alive = false
+      stop()
+    }
+  }, [stage, calm, signal])
+
+  // the old letter: total silence, long enough to read all of it; « Lever les yeux » comes late and small
   useEffect(() => {
     if (stage !== 'reveal') return
     skipLine()
     setAirLayers(0)
-    const t = setTimeout(() => {
-      useProgress.getState().reveal()
-      setStage('office')
-    }, 6000)
+    setLookUp(false)
+    const len = useProgress.getState().p.letter?.text.length ?? 0
+    const t = setTimeout(() => setLookUp(true), calm ? 1500 : Math.min(15000, 6000 + len * 45))
     return () => clearTimeout(t)
-  }, [stage])
+  }, [stage, calm])
 
+  // looking up: the lamps come on one by one, each shows one thing the visitor chose; skipped rooms stay
+  // under a cloth. The theme resolves here for the first time. Then the only line, in a gap of the melody.
   useEffect(() => {
     if (stage !== 'office') return
     setAirLayers(1)
-    const t = setTimeout(() => void speak(useProgress.getState().p.letter?.text.trim() ? 'office-read' : 'letter-empty'), 900)
-    return () => clearTimeout(t)
-  }, [stage])
+    setLit(0)
+    const gap = calm ? 200 : 1100
+    const ts: number[] = []
+    ts.push(window.setTimeout(() => theme(true), 600))
+    VISIT.forEach((_, i) => ts.push(window.setTimeout(() => (setLit(i + 1), sfx('filament')), 900 + i * gap)))
+    ts.push(
+      window.setTimeout(
+        () => void speak(useProgress.getState().p.letter?.text.trim() ? 'office-read' : 'letter-empty'),
+        900 + VISIT.length * gap + 1400,
+      ),
+    )
+    return () => ts.forEach(clearTimeout)
+  }, [stage, calm])
 
-  const seal = async () => {
-    sfx('stamp')
-    useProgress.getState().writeLetter(text, card)
-    setStage('sealed')
-    await speak('letter-sealed')
-    setTimeout(() => setStage('reveal'), 1200)
-  }
-
+  const shown = stage === 'write' || stage === 'end'
   return (
-    <div className="room-overlay p-office">
-      {stage !== 'reveal' && <InkLink className="p-back no-glitch" onClick={() => navigate('/')}>{UI.backToHall}</InkLink>}
+    <div className={`room-overlay p-office is-${stage}`}>
+      {shown && <InkLink className="p-back no-glitch" onClick={() => navigate('/')}>{UI.backToHall}</InkLink>}
       {stage === 'write' && (
-        <form className="p-letter paper" onSubmit={(e) => { e.preventDefault(); void seal() }} aria-labelledby="letter-title">
+        <form className={`p-letter paper${lampClose ? ' is-lamp-close' : ''}`} onSubmit={(e) => { e.preventDefault(); void seal() }} aria-labelledby="letter-title">
           <h2 id="letter-title">À 2046</h2>
           <label htmlFor="letter" className="sr-only">Votre lettre</label>
-          <textarea id="letter" dir="auto" maxLength={LETTER_MAX} rows={7} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id="letter" dir="auto" maxLength={LETTER_MAX} rows={7} value={text} onChange={(e) => { setText(e.target.value); pen() }} />
           <p className="p-letter__count" aria-live="polite">{text.length} / {LETTER_MAX}</p>
           <fieldset>
             <legend>Une promesse, si vous voulez</legend>
@@ -162,19 +284,61 @@ export function OfficeOverlay() {
           <PaperButton type="submit">{UI.seal}</PaperButton>
         </form>
       )}
-      {stage === 'sealed' && <p className="p-wax" aria-live="polite">La lettre est scellée.</p>}
-      {(stage === 'reveal' || stage === 'office') && (
-        <div className={`p-reveal${stage === 'office' ? ' is-free' : ''}`}>
+      {stage === 'sealed' && (
+        <div className="p-seal" data-step={step} aria-live="polite">
+          <div className="p-seal__drawer" aria-hidden="true" />
+          <div className="p-seal__paper" aria-hidden="true">
+            <i className="p-seal__wax" />
+          </div>
+          <p className="sr-only">La lettre est scellée et rangée dans le tiroir.</p>
+        </div>
+      )}
+      {stage === 'years' && (
+        <div className="p-years" aria-hidden="true">
+          <div className="p-years__window" />
+          <div className="p-years__lamp" />
+          <div className="p-years__drawer" />
+        </div>
+      )}
+      {stage === 'reveal' && (
+        <div className="p-reveal">
           <OldLetter />
-          {stage === 'office' && (
-            <p className="p-memory__actions">
-              <PaperButton onClick={() => { theme(true); setStage('end') }}>La suite</PaperButton>
+          {lookUp && (
+            <p className="p-lookup">
+              <InkLink onClick={() => setStage('office')}>Lever les yeux</InkLink>
             </p>
           )}
         </div>
       )}
+      {stage === 'office' && <Lamps lit={lit} onNext={() => setStage('end')} />}
       {stage === 'end' && <TheEnd />}
     </div>
+  )
+}
+
+/** The office wall: one lamp per room, each lighting what the visitor chose there. */
+function Lamps({ lit, onNext }: { lit: number; onNext: () => void }) {
+  const p = useProgress((s) => s.p)
+  return (
+    <section className="p-lamps" aria-label="Le bureau">
+      <ol>
+        {VISIT.map((v, i) => {
+          const back = p.phases[v.room as VisitRoom] === 'restored'
+          const choice = p.choices[v.choice]
+          return (
+            <li key={v.room} className={`p-lamp${i < lit ? ' is-on' : ''}${back ? '' : ' is-cloth'}`}>
+              <span className="p-lamp__title">{v.title}</span>
+              {back ? <em>{choice ? showChoice(v.choice, choice) : 'Restaurée'}</em> : <em>Sous un drap</em>}
+            </li>
+          )
+        })}
+      </ol>
+      {lit >= VISIT.length && (
+        <p className="p-lamps__next">
+          <PaperButton onClick={onNext}>La suite</PaperButton>
+        </p>
+      )}
+    </section>
   )
 }
 

@@ -162,7 +162,9 @@ export function Cinema({ space, room }: { space: SpaceId; room: RoomId | null })
   // sound beds: ambience per place; the reveal is near silence; the end has the music
   useEffect(() => {
     if (!sound) return bed(null)
-    if (room === OFFICE && (officeStage === 'reveal' || officeStage === 'sealed')) return bed('reveal')
+    // the seal keeps the dry office; twenty years is only the clock; the old letter is total silence
+    if (room === OFFICE && (officeStage === 'years' || officeStage === 'reveal')) return bed(null)
+    if (room === OFFICE && officeStage === 'sealed') return bed('reveal')
     if (room === OFFICE && officeStage === 'end') return bed('ending', 'music')
     bed(AMBIENCE(space, room))
   }, [space, room, officeStage, sound])
@@ -194,7 +196,7 @@ export function Cinema({ space, room }: { space: SpaceId; room: RoomId | null })
   const endCard = useCallback(() => setCard(null), [])
   const endTear = useCallback(() => setTear(false), [])
   const endSweep = useCallback(() => setSweep(false), [])
-  const letterbox = tear || (room === OFFICE && (officeStage === 'reveal' || officeStage === 'office'))
+  const letterbox = tear || (room === OFFICE && (officeStage === 'years' || officeStage === 'reveal'))
 
   return (
     <>

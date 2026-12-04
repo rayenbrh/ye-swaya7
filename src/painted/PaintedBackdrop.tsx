@@ -109,7 +109,7 @@ export function PaintedBackdrop({
 
   const officeClass =
     room === OFFICE
-      ? officeStage === 'reveal' || officeStage === 'sealed'
+      ? officeStage === 'reveal' || officeStage === 'sealed' || officeStage === 'years'
         ? ' is-office-dark'
         : officeStage === 'office' || officeStage === 'end'
           ? ' is-office-lit'

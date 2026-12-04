@@ -663,3 +663,80 @@ body:has(.painted-cartel) .painted-plate img { filter: brightness(.68); transiti
   .painted-over.is-in { animation: none; }
   .is-breathe, .painted-spot.is-glint i, .painted-door.is-private-ready::after { animation: none !important; }
 }
+
+/* ================= the letter, twenty years, looking up ================= */
+
+/* writing: the paper fills the frame, the lamp is warm on one side */
+.is-painted .p-office.is-write .p-letter {
+  width: min(44rem, 92vw); max-height: 86vh; overflow: auto;
+  background: linear-gradient(100deg, rgb(255 236 200 / .92), rgb(240 226 198 / .86) 40%, rgb(214 198 166 / .8));
+  box-shadow: -40px 0 90px -30px #ffbe6a66, 0 30px 60px -20px #000e;
+  transition: box-shadow 3s ease, transform 3s ease;
+}
+.is-painted .p-office.is-write .p-letter.is-lamp-close { box-shadow: -60px 0 140px -20px #ffbe6aaa, 0 30px 60px -20px #000e; transform: scale(1.01); }
+.is-painted .p-office.is-write .p-letter textarea { background: transparent; border: 0; border-bottom: 1px solid #6b5a4455; font-family: 'Segoe Print', 'Bradley Hand', cursive; font-size: 1.15rem; line-height: 1.7; color: #1f1a33; }
+
+/* the seal: three folds, wax, stamp, into the drawer */
+.p-seal { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; pointer-events: none; }
+.p-seal__paper {
+  position: relative; width: min(26rem, 70vw); aspect-ratio: 3 / 4; background: linear-gradient(170deg, #f4ead6, #e2d3b4);
+  box-shadow: 0 20px 40px -14px #000d; transform-origin: 50% 0; transition: transform .42s cubic-bezier(.5,0,.3,1), opacity .5s ease, translate .9s cubic-bezier(.6,0,.4,1);
+}
+.p-seal[data-step='1'] .p-seal__paper { transform: scaleY(.66); }
+.p-seal[data-step='2'] .p-seal__paper, .p-seal[data-step='3'] .p-seal__paper { transform: scaleY(.34); }
+.p-seal[data-step='3'] .p-seal__paper { transform: scaleY(.34) scaleX(.92); }
+.p-seal[data-step='4'] .p-seal__paper, .p-seal[data-step='5'] .p-seal__paper, .p-seal[data-step='6'] .p-seal__paper { transform: scaleY(.34) scaleX(.92); }
+.p-seal[data-step='7'] .p-seal__paper, .p-seal[data-step='8'] .p-seal__paper { transform: scaleY(.34) scaleX(.92); translate: 0 46vh; opacity: 0; }
+.p-seal__wax { position: absolute; left: 50%; top: 82%; width: 3.2rem; height: 3.2rem; translate: -50% -50%; border-radius: 50%; scale: 1 2.9;
+  background: radial-gradient(circle at 40% 35%, #c0473a, #7d1f18 70%); box-shadow: 0 2px 4px #0008; opacity: 0; transition: opacity .2s; }
+.p-seal[data-step='4'] .p-seal__wax, .p-seal[data-step='5'] .p-seal__wax, .p-seal[data-step='6'] .p-seal__wax, .p-seal[data-step='7'] .p-seal__wax { opacity: 1; }
+.p-seal[data-step='5'] { animation: seal-shake .18s steps(3) 1; }
+@keyframes seal-shake { 33% { transform: translate(3px, -2px); } 66% { transform: translate(-3px, 2px); } }
+.p-seal__drawer { position: absolute; left: 50%; bottom: -2vh; width: min(34rem, 86vw); height: 14vh; translate: -50% 100%;
+  background: linear-gradient(#3b2a1c, #1d140d); border-top: 3px solid #6b4a2c; box-shadow: 0 -10px 30px #000c; transition: translate .9s cubic-bezier(.3,0,.2,1); }
+.p-seal[data-step='6'] .p-seal__drawer, .p-seal[data-step='7'] .p-seal__drawer { translate: -50% 0; }
+
+/* twenty years: the light of the window turns, the lamp goes out, somebody turns it on again */
+.p-years { position: fixed; inset: 0; z-index: 35; pointer-events: none; background: #07050399; }
+.p-years__window { position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 30%, #ffe3b033 45%, #ffe3b011 55%, transparent 70%);
+  animation: years-sun 7.2s cubic-bezier(.4,0,.6,1) both; mix-blend-mode: screen; }
+@keyframes years-sun {
+  0% { transform: translateX(-60%); } 18% { transform: translateX(40%); } 19% { transform: translateX(-60%); }
+  30% { transform: translateX(40%); } 31% { transform: translateX(-60%); } 38% { transform: translateX(40%); } 39% { transform: translateX(-60%); }
+  44% { transform: translateX(40%); } 45% { transform: translateX(-60%); } 50% { transform: translateX(40%); } 51% { transform: translateX(-60%); }
+  60% { transform: translateX(40%); } 61% { transform: translateX(-60%); } 76% { transform: translateX(40%); } 77% { transform: translateX(-60%); }
+  100% { transform: translateX(10%); }
+}
+.p-years__lamp { position: absolute; left: 22%; top: 30%; width: 50vmin; height: 50vmin; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(circle, #ffcf8a55, transparent 65%); animation: years-lamp 7.2s steps(1) both; }
+@keyframes years-lamp { 0% { opacity: 1; } 22% { opacity: 0; } 27% { opacity: 1; } 47% { opacity: 0; } 50% { opacity: 1; } 66% { opacity: 0; } 71% { opacity: 1; } 88% { opacity: 0; } 94% { opacity: 1; } }
+.p-years__drawer { position: absolute; left: 50%; bottom: max(18vh, calc((100vh - 100vw / 2.39) / 2 + 4vh)); width: min(34rem, 86vw); height: 14vh; translate: -50% 0;
+  background: linear-gradient(#3b2a1c, #1d140d); border-top: 3px solid #6b4a2c; animation: years-dust 7.2s ease both; }
+@keyframes years-dust { to { filter: sepia(.6) brightness(.8) contrast(.9); } }
+
+/* the old letter: nothing else on screen; « Lever les yeux » arrives late and small */
+.p-office.is-reveal ~ *, body:has(.p-office.is-reveal) .p-corner, body:has(.p-office.is-reveal) .p-subtitle,
+body:has(.p-office.is-years) .p-corner, body:has(.p-office.is-sealed) .p-corner { opacity: 0 !important; pointer-events: none; }
+.p-lookup { position: fixed; left: 0; right: 0; bottom: 12vh; text-align: center; z-index: 36; font-size: .9rem; opacity: 0; animation: cine-rise 2.4s ease .2s forwards; }
+.p-lookup a, .p-lookup button { color: #e9dcc2; }
+
+/* looking up: one lamp per room, each lights what the visitor chose; skipped rooms under a cloth */
+.p-lamps { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 2.4rem; pointer-events: none; }
+.p-lamps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 11rem)); gap: 1.4rem; }
+.p-lamp { position: relative; padding: 3.2rem .6rem 1rem; text-align: center; color: #f3e6cf; opacity: .12; transition: opacity 1s ease; }
+.p-lamp::before { content: ''; position: absolute; left: 50%; top: 0; width: 9rem; height: 9rem; translate: -50% -30%; border-radius: 50%;
+  background: radial-gradient(circle, #ffd59a66, transparent 65%); opacity: 0; transition: opacity .25s ease; }
+.p-lamp.is-on { opacity: 1; }
+.p-lamp.is-on::before { opacity: 1; }
+.p-lamp__title { display: block; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: #c9a86a; }
+.p-lamp em { display: block; margin-top: .5rem; font-family: var(--font-title, Georgia, serif); font-style: normal; font-size: 1.25rem; text-shadow: 0 0 18px #000; }
+.p-lamp.is-cloth em { color: #9a8f80; font-style: italic; font-size: 1rem; }
+.p-lamp.is-cloth::before { background: radial-gradient(circle, #c9c1b033, transparent 65%); }
+.p-lamps__next { pointer-events: auto; text-align: center; animation: cine-rise 1.6s ease 1.8s backwards; }
+@media (max-width: 760px) {
+  .p-lamps ol { grid-template-columns: 1fr 1fr; gap: .4rem 1rem; }
+  .p-lamp { padding: 1.6rem .4rem .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-years__window, .p-years__lamp, .p-seal[data-step='5'] { animation: none; }
+}
