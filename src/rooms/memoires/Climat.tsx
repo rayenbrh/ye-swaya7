@@ -36,15 +36,16 @@ function Basin({ year }: { year: number }) {
   }, [])
   return (
     <group position={[0, 0, -1.0]}>
-      <mesh material={surface('concrete', { tint: '#6a6862' })} receiveShadow castShadow>
+      <mesh material={surface('concrete', { tint: '#2a2824' })} receiveShadow castShadow>
         <cylinderGeometry args={[2.1, 2.25, 0.38, 40]} />
       </mesh>
       <mesh position={[0, waterY, 0]} material={waterMat} receiveShadow>
         <cylinderGeometry args={[1.95, 1.95, 0.08, 40]} />
       </mesh>
+      {/* atolls in the basin — low sand discs, not floating boxes */}
       {[0, 1, 2, 3, 4].map((i) => (
-        <mesh key={i} position={[Math.cos(i * 1.4) * 0.65, waterY + 0.08, Math.sin(i * 1.4) * 0.65]} material={surface('plaster', { tint: '#c9b89a' })}>
-          <boxGeometry args={[0.24, 0.08, 0.32]} />
+        <mesh key={i} position={[Math.cos(i * 1.4) * 0.65, waterY + 0.03, Math.sin(i * 1.4) * 0.65]} material={surface('concrete', { tint: '#8a7a5a' })}>
+          <cylinderGeometry args={[0.14, 0.18, 0.06, 10]} />
         </mesh>
       ))}
       {desks && <Instanced geometry={deskGeo} material={surface('walnut', { tint: '#5a3a26' })} positions={positions} />}
