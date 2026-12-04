@@ -21,3 +21,4 @@ voices-eleven/backup/
 # old edge-tts voices and voice tests (local only)
 public/voices-backup/
 scripts/voice-tests/
+server.mjs
