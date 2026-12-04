@@ -1,0 +1,12 @@
+/* La peau du musée : mêmes polices, même papier, même lampe */
+@font-face{font-family:Titre;src:url(../fonts/titre.woff2) format("woff2")}
+@font-face{font-family:Texte;src:url(../fonts/texte.woff2) format("woff2")}
+@font-face{font-family:Texte;font-weight:700;src:url(../fonts/texte-gras.woff2) format("woff2")}
+@font-face{font-family:Main;src:url(../fonts/main.woff2) format("woff2")}
+:root{--night:#05080f;--cream:#ece8df;--ink:#1a140e;--paper:#e9dfc8;--paper-2:#ddd0b4;--gold:#b8813a;--gold-2:#ffbf69;--red:#7a241d;--serif:Titre,Georgia,serif;--sans:Texte,system-ui,sans-serif}
+html,body{background:#05080f}
+:focus-visible{outline:2px solid #ffbf69;outline-offset:4px}
+/* Casse-site dans le musée : « Quitter » est en haut à droite, le reste de leur parcours est masqué */
+.dans-musee .g-hud{padding-right:150px}
+.dans-musee #g-voice,.dans-musee [data-a=title],.dans-musee [data-a=quick-next],.dans-musee [data-a=door]{display:none}
+.dans-musee #g-loading{background:#05080f}

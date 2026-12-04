@@ -1,0 +1,98 @@
+/* All in : la roue et le tapis */
+@font-face{font-family:Titre;src:url(../fonts/titre.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Texte;src:url(../fonts/texte.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Texte;font-weight:700;src:url(../fonts/texte-gras.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Main;src:url(../fonts/main.woff2) format("woff2");font-display:swap}
+:root{--night:#05080f;--bone:#ece8df;--ink:#1a140e;--lamp:#ffbf69;--blood:#7a241d;--paper:#e9dfc8;--soft:cubic-bezier(.22,.7,.2,1);--fs:18px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:var(--bone);overflow:hidden;font:400 var(--fs)/1.5 Texte,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:6px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Titre,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes breathe{50%{opacity:.55}}
+.row{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:1.4em;align-items:baseline}
+.lnk{font-weight:700;border-bottom:2px solid var(--lamp);padding:.35em 0 .2em;min-height:40px}
+.lnk:hover{color:var(--lamp)}
+.lnk.q{font-weight:400;border-color:rgba(236,232,223,.4)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes unfold{from{opacity:0;transform:perspective(1200px) rotateX(38deg) translateY(50px)}}
+@keyframes print{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+.slot{position:absolute;inset:0;background:rgba(3,4,9,.74);display:grid;place-items:center;z-index:5}
+.slot .quit{position:absolute;right:26px;top:20px;z-index:2;background:var(--paper);color:var(--ink);padding:9px 18px;font-weight:700;min-height:44px}
+.task{width:min(760px,90vw);max-height:84vh;overflow:auto;animation:rise .8s var(--soft);padding:6px}
+.task h2{font-size:clamp(2.1rem,5vw,4rem);margin-bottom:.35em}
+.task .say{font-size:1.2em;min-height:3.2em;max-width:34em}
+.opts{display:grid;margin-top:20px}
+.opts button{border-top:1px solid rgba(236,232,223,.28);padding:14px 4px;min-height:50px;font:400 1.3rem Titre,serif;transition:.25s}
+.opts button:hover:not(:disabled),.opts button:focus-visible{color:var(--lamp);padding-left:16px}
+.opts button:disabled{opacity:.45;cursor:default}
+.stamp{display:inline-block;border:3px double var(--blood);color:var(--blood);font:400 1.1rem Titre,serif;padding:6px 13px;transform:rotate(-7deg)}
+.big{--fs:22px}
+@media(max-width:700px){.name{max-width:88vw}.rail{width:calc(100vw - 232px)}.rail output{font-size:1.35rem}.cartel{bottom:118px;max-height:66vh;overflow:auto}.veil.l,.veil.r{background:linear-gradient(transparent 5%,rgba(4,6,12,.92) 48%)}#sub{bottom:108px;font-size:1.08em}.wall{position:absolute;inset:100px 16px 190px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.mem{position:static;width:auto}.slot .quit{top:10px;right:12px}}
+@media(max-height:560px){.cartel{bottom:84px}.cartel h2{font-size:1.5rem}#sub{bottom:80px}}
+.calm *,.calm *:before{animation-duration:.01s!important;transition-duration:.2s!important}
+@media(hover:none){.spot span{opacity:.9;transform:translate(-50%,0);font-size:.85rem}}
+@media(max-width:700px){.wall{overflow-x:hidden}}
+@media(max-height:620px){.open h1{font-size:min(10vw,19vh)}.open p{font-size:1.05rem;margin:.8em 0 1em}.open footer{bottom:12px;font-size:.8rem}.go+button{margin-top:.3em}}
+@media(max-height:400px){.open footer{display:none}}
+@media(min-width:701px){.mem{width:clamp(112px,10.6vw,176px);padding:9px 11px 10px;border-width:6px;font-size:.78rem}.mem strong{font-size:clamp(.95rem,1.25vw,1.2rem)}}
+.plein{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.plein>.task{position:relative;z-index:1}
+.aide{opacity:.75;font-size:.95rem;margin:.4em 0 1.2em}
+.qui{font-size:.9rem;opacity:.7}
+.choix{display:grid}
+.choix label{display:flex;gap:.8em;align-items:center;padding:.5em 0;min-height:44px;cursor:pointer;font-size:1.15rem}
+.choix input,.mises input{accent-color:var(--lamp);width:20px;height:20px;margin:0;flex:none}
+.casino{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);gap:4vw;padding:7vh 5vw 6vh;background:radial-gradient(ellipse 60% 80% at 28% 45%,rgba(22,84,60,.75),rgba(5,20,15,.95) 70%),#05110d;overflow:auto}
+.roue-boite{width:100%;display:grid;place-items:center}
+.roue{width:min(100%,82vh);aspect-ratio:1;border-radius:50%;box-shadow:0 40px 90px rgba(0,0,0,.7)}
+.cote{width:100%;max-width:560px}
+.cote h2{font-size:clamp(2rem,4vw,3.4rem);margin-bottom:.35em}
+.cote .opts button small{display:block;font:400 .95rem/1.3 Texte,sans-serif;opacity:.75}
+.dit{font:400 1.2rem/1.35 Titre,serif;min-height:2.7em}
+.chance{display:flex;align-items:baseline;gap:.5em;margin:.2em 0}
+.chance strong{font:400 clamp(2.4rem,4.4vw,4rem)/1 Titre,serif;color:var(--bone);white-space:nowrap}
+.chance .plein-pot{color:var(--lamp)}
+.indice{font:400 1.55rem/1.2 Main,cursive;color:var(--lamp);min-height:2.4em}
+.tapis{position:relative;border:2px solid rgba(230,205,150,.5);border-radius:14px;padding:18px 20px 24px;margin:.5em 0 1em;background:rgba(18,88,61,.55)}
+.nom{display:flex;gap:12px;align-items:baseline;background:var(--paper);color:var(--ink);padding:9px 14px;width:max-content;max-width:100%;transform:rotate(-1deg)}
+.nom span{font:400 1.2rem Titre,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.nom input{width:190px;min-width:0;border:0;border-bottom:1px solid currentColor;background:none;font:400 1.2rem Main,cursive}
+.jetons{display:flex;gap:10px;margin:16px 0;min-height:46px;width:max-content}
+.jetons button{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#efe3c8 0 33%,transparent 35%),repeating-conic-gradient(#8c2a20 0 30deg,#efe3c8 30deg 45deg);box-shadow:0 4px 0 #4b130d,0 8px 12px rgba(0,0,0,.4);transition:transform .2s}
+.jetons button:hover{transform:translateY(-4px)}
+.cartes{display:flex;gap:9px;width:max-content;max-width:100%}
+.cartes button{width:62px;height:86px;border-radius:5px;background:repeating-linear-gradient(45deg,#5e1b16 0 5px,#7a2a20 5px 10px);border:4px solid #efe3c8;box-shadow:0 5px 10px rgba(0,0,0,.45);transition:transform .2s;display:grid;place-content:center;text-align:center}
+.cartes button:hover{transform:translateY(-5px)}
+.cartes .face{background:#efe3c8;color:var(--ink)}
+.cartes b{font-size:1.5rem;line-height:1}
+.cartes span{font-size:.66rem;line-height:1.1}
+.tache{position:absolute;right:26px;bottom:34px;width:54px;height:46px;border-radius:58% 42% 60% 40%/50% 60% 40% 50%;background:radial-gradient(circle at 45% 45%,#5fd08a,rgba(58,160,104,.75) 45%,rgba(40,120,80,.15) 75%);opacity:.6}
+.tapis .montre{animation:montre 1.6s ease-in-out infinite}
+@keyframes montre{50%{filter:brightness(1.5) drop-shadow(0 0 14px var(--lamp))}}
+.mises{display:flex;flex-wrap:wrap;gap:4px 16px}
+.mises label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.gagne .an{font:400 clamp(4rem,9vw,8rem)/.9 Titre,serif;color:var(--lamp)}
+.casino .row{align-items:center}
+@media(max-width:860px){.poste,.casino{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px;padding:64px 20px 90px}.pv{min-height:0;transform:none}.roue{width:min(78vw,40vh)}.cote{max-width:none}.jetons{margin:12px 0}.cartes button{width:52px;height:74px}.tache{right:16px;bottom:auto;top:70px}.insp{min-height:0}.audition h2{font-size:1.6rem}}
+@media(max-height:760px) and (min-width:861px){.casino{padding-block:56px 16px}.dit{font-size:1.05rem;min-height:1.4em}.indice{font-size:1.35rem;min-height:1.3em}.tapis{padding:12px 18px 16px;margin:.3em 0 .6em}.jetons{margin:10px 0}.cartes button{height:74px}.poste{padding-block:60px 20px}.pv{min-height:340px}}
+.plein:has(.jeu-debut) .jeu{opacity:.1}
+.lnk.fort{background:var(--lamp);color:#2a1706;border:0;padding:.55em 1.1em;min-height:44px;transition:transform .2s,opacity .2s}
+.lnk.fort:hover{transform:translateY(-2px)}
+.lnk.fort:disabled{opacity:.4;transform:none}
+@media(max-width:860px){.casino{padding-top:58px;gap:12px}.roue{width:min(66vw,31vh)}.tapis{padding:12px 16px 56px}.tache{top:auto;bottom:5px;right:50%}.chance{align-items:center;line-height:1.2}.dit{font-size:1.1rem;min-height:2.7em}.indice{font-size:1.4rem}.nom input{width:150px}.pv{width:100%}body:has(.plein) #ticket{display:none}}
+.table3d{position:fixed;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.en3d .table3d{opacity:1}
+.en3d .roue{visibility:hidden}
+.en3d.casino{background:#07060a}
+.en3d .cote{position:relative;text-shadow:0 1px 12px #000,0 0 30px #000}
+.en3d .tapis{background:rgba(10,52,36,.82);text-shadow:none}
+.en3d:after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 42%,rgba(4,5,9,.86) 62%)}
+.en3d .cote{z-index:1}
+@media(max-width:860px){.en3d:after{background:linear-gradient(transparent 22%,rgba(4,5,9,.9) 46%)}}
+html,body{background:#05110d}

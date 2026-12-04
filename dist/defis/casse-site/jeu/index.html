@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Musée muré — Musée des Réussites de l'Humanité</title>
+  <link rel="stylesheet" href="jeu.css">
+  <link rel="stylesheet" href="../../musee.css">
+</head>
+<body>
+  <div id="g-3d" class="g-3d"></div>
+
+  <header class="g-hud" id="g-hud" hidden>
+    <div class="g-room"><span id="g-salle">Salle I</span><b id="g-year">2007</b><em id="g-era"></em></div>
+    <div class="g-score"><span>Souvenirs</span><b id="g-score">0</b><i id="g-combo"></i></div>
+    <div class="g-right">
+      <div class="g-fx" id="g-fx"></div>
+      <div class="g-tickets" id="g-lives" aria-label="Billets restants"></div>
+      <button type="button" class="g-icon" id="g-voice" title="Voix du conservateur" aria-pressed="true">🎙</button>
+      <button type="button" class="g-icon" id="g-snd" title="Musique">♪</button>
+      <button type="button" class="g-icon" id="g-pause" title="Pause (P)">❚❚</button>
+    </div>
+  </header>
+  <div class="g-assist" id="g-assist" role="status" aria-live="polite" hidden></div>
+  <p class="g-hint" id="g-hint" hidden></p>
+
+  <aside class="g-obj" id="g-obj" hidden>
+    <p class="k">Objectif</p>
+    <p class="g-goal" id="g-goal"></p>
+    <div class="g-gauge"><div class="g-gl"><span id="g-memlabel">Souvenir reconstitué</span><b id="g-memp">0 %</b></div><div class="g-bar"><i id="g-mem"></i></div></div>
+    <div class="g-gauge oubli"><div class="g-gl"><span>Oubli</span><b>⏳</b></div><div class="g-bar"><i id="g-oub"></i></div></div>
+  </aside>
+
+  <div class="g-guide off" id="g-guide" hidden aria-live="polite">
+    <div class="g-ava" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#15120f" stroke="#b8913f" stroke-width="2"/><path d="M26 14h12M28 14v-3h8v3M24 20h16l-2 4h-12z" fill="none" stroke="#d9b76c" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 24h14l3 22H22z" fill="#2a2118" stroke="#d9b76c" stroke-width="2.5" stroke-linejoin="round"/><ellipse class="g-flame" cx="32" cy="37" rx="5" ry="7" fill="#ffcf7a"/><path d="M20 46h24v4H20z" fill="#d9b76c"/></svg></div>
+    <div class="g-gtxt"><b>Le conservateur · guide 100 % humain</b><p id="g-say"></p></div>
+  </div>
+
+  <nav class="g-inv" id="g-inv" hidden aria-label="Objets récupérés : vos pouvoirs"></nav>
+  <div class="g-story" id="g-story" hidden aria-live="polite"></div>
+
+  <div class="g-warp" id="g-warp" hidden><span class="g-warp-n" id="g-warp-n"></span><span class="g-warp-y" id="g-warp-y"></span></div>
+  <div class="g-pops" id="g-pops" aria-hidden="true"></div>
+
+  <div class="g-layer" id="g-layer"></div>
+  <div class="g-toasts" id="g-toasts" aria-live="polite"></div>
+  <div class="g-fade" id="g-fade"></div>
+  <div class="g-loading" id="g-loading">Ouverture des portes…</div>
+
+  <script src="../../musee.js"></script>
+  <script src="../audio.js"></script>
+  <script type="importmap">
+    { "imports": {
+        "three": "../../three/three.module.min.js",
+        "three/addons/": "../../three/jsm/"
+    } }
+  </script>
+  <script type="module" src="jeu.js"></script>
+</body>
+</html>
